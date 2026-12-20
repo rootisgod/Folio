@@ -2,9 +2,9 @@
 
 Browse your Logos library on virtual bookshelves. Find a commentary by its spine, rediscover a book you’d forgotten about, or gather a few titles for your next study.
 
-**[Download Folio.zip (5.8 MB)](https://github.com/rootisgod/Folio/releases/latest/download/Folio.zip)** · For desktop browsers
+**[Download Folio.zip (5.8 MB)](https://github.com/rootisgod/Folio/releases/latest/download/Folio.zip)** · [Printable quick start (PDF)](output/pdf/Folio-Quick-Start.pdf)
 
-Folio runs in your browser. The download contains one file and starts with empty shelves. You can browse offline once you’ve imported your library.
+Folio runs in your desktop browser. The download contains one file and starts with empty shelves. You can browse offline once you’ve imported your library.
 
 ## Quick start
 
