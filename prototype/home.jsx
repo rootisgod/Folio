@@ -1,0 +1,221 @@
+// Three ways to start browsing the same library. Open ?variant=A, B or C for comparison.
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, ChevronRight, Plus, ArrowLeft, Shuffle, Folder, ChevronLeft, X } from 'lucide-react'
+import { useLibrary, roomIcons, oneLine } from './ui.jsx'
+import { rooms, count, qty } from './catalogue.js'
+import { Featured, discoveries, BindingPreview } from './shelves.jsx'
+import { Cover } from './bindings.jsx'
+
+export function Artwork({ art }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="room-image"
+      style={{ '--col': art % 3, '--row': Math.floor(art / 3) }}
+    />
+  )
+}
+function ProjectPreview({ project }) {
+  const { lib } = useLibrary()
+  const items = project.ids
+    .map((id) => lib.byId.get(id))
+    .filter(Boolean)
+    .slice(0, 9)
+  return items.length ? <BindingPreview items={items} zoom={0.71} /> : <Folder className="folder-art" />
+}
+function RoomGallery({ compact = false }) {
+  const { lib, navigate, create, workspace, dropProps } = useLibrary()
+  return (
+    <section>
+      <div className="section-title">
+        <h2>Library rooms</h2>
+        <div className="hairline" />
+        <button className="text-btn" onClick={() => create()}>
+          <Plus />
+          New room
+        </button>
+      </div>
+      <div className={'gallery ' + (compact ? 'compact' : '')}>
+        {workspace.projects.map((p) => (
+          <button
+            className="room project"
+            key={p.id}
+            onClick={() => navigate(p.id)}
+            style={{ '--tint': p.color }}
+            {...dropProps(p.id)}
+          >
+            <ProjectPreview project={p} />
+            <span className="room-title">{p.name}</span>
+            <span className="room-count">{count(p.ids.filter((id) => lib.byId.has(id)).length)}</span>
+            <ArrowRight />
+          </button>
+        ))}
+        {rooms.map((r) => (
+          <button className="room" key={r.id} onClick={() => navigate(r.id)}>
+            <Artwork art={r.art} />
+            <span className="room-title">{r.name}</span>
+            <span className="room-count">{count(lib.roomBooks[r.id].length)}</span>
+            <ArrowRight />
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function HomeTitle({ shuffle, options }) {
+  const { lib } = useLibrary()
+  return (
+    <div className="home-title heading">
+      <div>
+        <h1>My library</h1>
+        <p>
+          {count(lib.books.length, 'resource')} <i /> {count(lib.authors.length, 'author')} <i />{' '}
+          {qty(lib.series.length)} series
+        </p>
+      </div>
+      <div className="controls">
+        {options}
+        <button className="btn light" onClick={shuffle}>
+          <Shuffle />
+          Shuffle shelf
+        </button>
+      </div>
+    </div>
+  )
+}
+export function BookshelfHome({ books, shuffle }) {
+  return (
+    <>
+      <HomeTitle shuffle={shuffle} />
+      <Featured books={books} />
+      <RoomGallery />
+    </>
+  )
+}
+export function ReadingRoomHome({ books, shuffle }) {
+  const { lib, navigate } = useLibrary()
+  const [room, setRoom] = useState(rooms[0])
+  const selected = useMemo(() => books.filter((b) => b.rooms.includes(room.id)), [books, room])
+  return (
+    <>
+      <HomeTitle shuffle={shuffle} />
+      <div className="directory">
+        <div className="directory-list">
+          <h2>Library rooms</h2>
+          {rooms.map((r, i) => {
+            const Icon = roomIcons[i]
+            return (
+              <button className={r === room ? 'chosen' : ''} key={r.id} onClick={() => setRoom(r)}>
+                <Icon />
+                {r.name}
+                <span>{lib.roomBooks[r.id].length}</span>
+              </button>
+            )
+          })}
+        </div>
+        <div>
+          <div className="directory-hero">
+            <Artwork art={room.art} />
+            <h1>{room.name}</h1>
+            <button className="btn" onClick={() => navigate(room.id)}>
+              Enter room <ArrowRight />
+            </button>
+          </div>
+          {selected.length > 0 ? (
+            <Featured books={selected} tag="In this room" />
+          ) : (
+            <p>No matching resources</p>
+          )}
+        </div>
+      </div>
+    </>
+  )
+}
+export function ReadingTableHome({ books, shuffle }) {
+  const { inspect, navigate } = useLibrary()
+  const top = books[0]
+  return (
+    <>
+      <HomeTitle shuffle={shuffle} />
+      <div className="table-layout">
+        <div className="spotlight">
+          <button className="spot-book" onClick={(e) => inspect(top, e)}>
+            <Cover book={top} />
+          </button>
+          <div>
+            <span className="eyebrow">In focus</span>
+            <h2>{top.title}</h2>
+            <p>{oneLine(top)}</p>
+            <button className="btn light" onClick={(e) => inspect(top, e)}>
+              Inspect book <ArrowRight />
+            </button>
+          </div>
+        </div>
+        <div className="suggestions">
+          {books.slice(1, 5).map((b) => (
+            <button key={b.id} onClick={(e) => inspect(b, e)}>
+              <Cover book={b} />
+              <span>
+                <strong>{b.title}</strong>
+                <small>{oneLine(b)}</small>
+              </span>
+              <ChevronRight />
+            </button>
+          ))}
+        </div>
+      </div>
+      <RoomGallery compact />
+    </>
+  )
+}
+export const variants = {
+  A: ['Bookshelf', BookshelfHome],
+  B: ['Room directory', ReadingRoomHome],
+  C: ['Reading table', ReadingTableHome],
+}
+export function Home() {
+  const { lib, seed, setSeed, variant, compareMode, setDesign } = useLibrary()
+  const books = useMemo(() => discoveries(lib, seed), [lib, seed])
+  const [label, Variant] = variants[variant]
+  function cycle(by) {
+    setDesign(Object.keys(variants)[(Object.keys(variants).indexOf(variant) + by + 3) % 3], true)
+  }
+  useEffect(() => {
+    if (!compareMode) return
+    const handle = (e) => {
+      if (
+        document.querySelector('dialog[open]') ||
+        e.target.closest('input,select,textarea,.spine,[contenteditable]')
+      )
+        return
+      if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault()
+        cycle(e.key === 'ArrowLeft' ? -1 : 1)
+      }
+    }
+    window.addEventListener('keydown', handle)
+    return () => window.removeEventListener('keydown', handle)
+  })
+  return (
+    <div className="home">
+      <Variant books={books} shuffle={() => setSeed((s) => s + 1)} />
+      {compareMode && (
+        <div className="compare-bar">
+          <button onClick={() => cycle(-1)} aria-label="Previous layout">
+            <ChevronLeft />
+          </button>
+          <span>
+            {variant} · {label}
+          </span>
+          <button onClick={() => cycle(1)} aria-label="Next layout">
+            <ChevronRight />
+          </button>
+          <button aria-label="Keep this layout" onClick={() => setDesign(variant, false)}>
+            <X />
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

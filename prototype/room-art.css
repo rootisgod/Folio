@@ -1,0 +1,6 @@
+.room-image::before {
+  background-image: url('./assets/rooms.png');
+}
+.rack::before {
+  background-image: url('./assets/shelf.png');
+}

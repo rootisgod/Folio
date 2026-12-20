@@ -1,0 +1,1335 @@
+[
+  {
+    "id": "sp",
+    "name": "Sacra Pagina",
+    "mark": "SP",
+    "press": "LP",
+    "layout": "portrait",
+    "field": "#f3ddb1",
+    "ink": "#7c231f",
+    "accent": "#344778",
+    "width": 41,
+    "height": 243,
+    "aliases": [
+      "Sacra Pagina Series",
+      "Sacra Pagina Commentary",
+      "Sacra Pagina New Testament Series"
+    ],
+    "cues": "Parchment paper with blue heading and red title. A framed illuminated initial suggests the miniature on the cover.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel of Matthew"
+        ],
+        "url": "https://bestcommentaries.com/book/4587/0814658032-the-gospel-of-matthew-daniel-j-harrington",
+        "by": "Harrington"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel of Mark"
+        ],
+        "url": "https://bestcommentaries.com/book/4602/0814658040-the-gospel-of-mark-john-r-donahue",
+        "by": "Donahue"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel of Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/4597/0814659667-the-gospel-of-luke-luke-timothy-johnson",
+        "by": "Johnson"
+      }
+    ],
+    "chart": 61
+  },
+  {
+    "id": "shbc",
+    "name": "Smyth & Helwys Bible Commentary",
+    "mark": "SHBC",
+    "press": "S&H",
+    "layout": "scroll",
+    "field": "#f8f6ec",
+    "ink": "#4a391f",
+    "accent": "#b97631",
+    "width": 44,
+    "height": 254,
+    "aliases": [
+      "Smyth and Helwys Commentaries",
+      "Smyth & Helwys Bible Commentary Series",
+      "Smyth and Helwys Commentary"
+    ],
+    "cues": "A thin salmon border and a broken strip of ochre over cream, finished with a tiny unrolled scroll.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis 1–25A"
+        ],
+        "url": "https://bestcommentaries.com/book/22085/genesis-kathleen-m-oconnor",
+        "by": "O'Connor"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus 20–40"
+        ],
+        "url": "https://bestcommentaries.com/book/22086/exodus-william-johnstone",
+        "by": "Johnstone"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus–Numbers"
+        ],
+        "url": "https://bestcommentaries.com/book/4443/157312060X-leviticus-numbers-lloyd-r-bailey",
+        "by": "Bailey"
+      }
+    ],
+    "chart": 62
+  },
+  {
+    "id": "src",
+    "name": "Socio-Rhetorical Commentary",
+    "mark": "SRC",
+    "press": "E",
+    "layout": "temple",
+    "field": "#183948",
+    "ink": "#f6eed9",
+    "accent": "#ab9063",
+    "alternates": [
+      "#702831",
+      "#535942"
+    ],
+    "width": 40,
+    "height": 245,
+    "aliases": [
+      "Socio-Rhetorical Commentaries",
+      "A Socio-Rhetorical Commentary",
+      "Witherington Socio-Rhetorical Commentary"
+    ],
+    "cues": "A coloured type panel sits against a suggestion of stonework and an arch. The panel varies from blue to wine to sage.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel of Matthew: A Socio-Rhetorical Commentary"
+        ],
+        "url": "https://bestcommentaries.com/book/16397/0802864988-the-gospel-of-matthew-a-socio-rhetorica-craig-s-keener",
+        "by": "Keener"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel of Mark: A Socio-Rhetorical Commentary"
+        ],
+        "url": "https://bestcommentaries.com/book/3842/0802845037-the-gospel-of-mark-a-socio-rhetorical-c-ben-witherington-iii",
+        "by": "Witherington III"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Acts of the Apostles: A Socio-Rhetorical Commentary"
+        ],
+        "url": "https://bestcommentaries.com/book/3843/0802845010-the-acts-of-the-apostles-a-socio-rhetor-ben-witherington-iii",
+        "by": "Witherington III"
+      }
+    ],
+    "chart": 63
+  },
+  {
+    "id": "spurgeon",
+    "name": "Spurgeon Commentary Series",
+    "mark": "CHS",
+    "press": "L",
+    "layout": "cameo",
+    "field": "#212023",
+    "ink": "#f2eee9",
+    "accent": "#b54342",
+    "width": 39,
+    "height": 237,
+    "aliases": [
+      "Spurgeon Commentary",
+      "Spurgeon Commentaries",
+      "Spurgeon Commentaries Series",
+      "Spurgeon Commentary Collection"
+    ],
+    "cues": "A black linen field and muted graphite oval carry red title accents, spaced pale letters and a thin scarlet foot.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Galatians",
+          "Philippians",
+          "2 Thessalonians, 2 Timothy, Titus",
+          "Hebrews"
+        ],
+        "url": "https://ccrbooks.org/products/spurgeon-commentaries-series-7-volume-set"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Song of Solomon and Jonah"
+        ],
+        "url": "https://bestcommentaries.com/book/25015/168359892X-spurgeon-commentary-song-of-solomon-and-charles-h-spurgeon",
+        "by": "Spurgeon"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Galatians"
+        ],
+        "url": "https://bestcommentaries.com/book/25019/1683599411-spurgeon-commentary-galatians-charles-h-spurgeon",
+        "by": "Spurgeon"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Philippians"
+        ],
+        "url": "https://bestcommentaries.com/book/25021/1683599454-spurgeon-commentary-philippians-charles-h-spurgeon",
+        "by": "Spurgeon"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "2 Thessalonians, 2 Timothy, Titus"
+        ],
+        "url": "https://bestcommentaries.com/book/25018/168359939X-spurgeon-commentary-2-thessalonians-2-t-charles-h-spurgeon",
+        "by": "Spurgeon"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Hebrews"
+        ],
+        "url": "https://bestcommentaries.com/book/25020/1683599438-spurgeon-commentary-hebrews-charles-h-spurgeon",
+        "by": "Spurgeon"
+      }
+    ],
+    "previewLabels": [
+      "Galatians",
+      "Philippians",
+      "2 Thessalonians & Pastorals"
+    ]
+  },
+  {
+    "id": "staec",
+    "name": "St. Andrew’s Expository Commentary",
+    "mark": "STAEC",
+    "press": "R",
+    "layout": "type",
+    "field": "#ebe7de",
+    "ink": "#8f341f",
+    "accent": "#63594f",
+    "width": 40,
+    "height": 239,
+    "aliases": [
+      "St Andrews Expository Commentary",
+      "Saint Andrew’s Expository Commentary",
+      "St. Andrew’s Expositional Commentary"
+    ],
+    "cues": "Large ghosted text in stone grey with a shorter, saturated book title in the foreground.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Matthew"
+        ],
+        "url": "https://bestcommentaries.com/book/10860/1433531755-matthew-r-c-sproul",
+        "by": "Sproul"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Mark"
+        ],
+        "url": "https://bestcommentaries.com/book/10662/1567692656-mark-r-c-sproul",
+        "by": "Sproul"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke: An Expositional Commentary"
+        ],
+        "url": "https://bestcommentaries.com/book/22726/1642892815-luke-an-expositional-commentary-r-c-sproul",
+        "by": "Sproul"
+      }
+    ],
+    "bookInks": {
+      "Matthew": "#875720",
+      "Mark": "#a12d20",
+      "Luke": "#087361"
+    }
+  },
+  {
+    "id": "sgbc",
+    "name": "The Story of God Bible Commentary",
+    "mark": "SGBC",
+    "press": "Z",
+    "layout": "split",
+    "field": "#f3eedf",
+    "ink": "#54582a",
+    "accent": "#828741",
+    "width": 42,
+    "height": 244,
+    "aliases": [
+      "Story of God Commentary",
+      "Story of God Bible Commentary Series"
+    ],
+    "cues": "Cream over olive, split by a near-black stripe. A faint inset rule traces the paper edge.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis"
+        ],
+        "url": "https://bestcommentaries.com/book/12531/0310496071-genesis-tremper-longman-iii",
+        "by": "Longman III"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus"
+        ],
+        "url": "https://bestcommentaries.com/book/12532/0310490693-exodus-christopher-j-h-wright",
+        "by": "Wright"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus"
+        ],
+        "url": "https://bestcommentaries.com/book/12533/0310490731-leviticus-jerry-e-shepherd",
+        "by": "Shepherd"
+      }
+    ],
+    "chart": 64
+  },
+  {
+    "id": "sbt",
+    "name": "Studies in Biblical Theology",
+    "mark": "SBT",
+    "press": "SCM",
+    "layout": "folio",
+    "field": "#e3d8bf",
+    "ink": "#343437",
+    "accent": "#384153",
+    "width": 32,
+    "height": 219,
+    "aliases": [
+      "Studies in Biblical Theology, First Series",
+      "Studies in Biblical Theology Second Series"
+    ],
+    "cues": "These early paperbacks have plain buff covers, a widely spaced series heading and fine black rules at the ends.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Early Christian Worship"
+        ],
+        "url": "https://www.rarebookcellar.com/pages/books/47332/oscar-cullmann/early-christian-workship-studies-in-biblical-theology-no-10"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Baptism in the New Testament"
+        ],
+        "url": "https://www.ebay.com/itm/175789632331"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Old Testament Against Its Environment"
+        ],
+        "url": "https://www.abebooks.com/OLD-TESTAMENT-AGAINST-ENVIRONMENT-Studies-Biblical/30990201955/bd"
+      }
+    ]
+  },
+  {
+    "id": "everett",
+    "name": "Study Notes on the Holy Scriptures",
+    "mark": "SNHS",
+    "press": "GHE",
+    "layout": "ribbon",
+    "field": "#efefed",
+    "ink": "#873a12",
+    "accent": "#d8650b",
+    "width": 36,
+    "height": 232,
+    "aliases": [
+      "Gary H. Everett’s Study Notes on the Holy Scriptures",
+      "Study Notes on the Holy Scriptures Series"
+    ],
+    "cues": "White cover with an orange paper ribbon that turns back on itself, a soft grey edge and small russet type.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "1 & 2 Chronicles"
+        ],
+        "url": "https://www.logos.com/product/160970/the-books-of-1-and-2-chronicles"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Ezra"
+        ],
+        "url": "https://www.logos.com/product/160971/the-book-of-ezra"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Jonah"
+        ],
+        "url": "https://www.logos.com/product/160988/the-book-of-jonah"
+      }
+    ]
+  },
+  {
+    "id": "living",
+    "name": "Swindoll’s Living Insights New Testament Commentary",
+    "mark": "INSIGHTS",
+    "press": "T",
+    "layout": "vista",
+    "field": "#103869",
+    "ink": "#f7f4e3",
+    "accent": "#91aacb",
+    "width": 42,
+    "height": 252,
+    "aliases": [
+      "Swindoll’s Living Insights",
+      "Living Insights",
+      "Living Insights New Testament Commentary",
+      "Swindoll’s New Testament Insights"
+    ],
+    "cues": "The dark blue centre has white capitals between narrow blue lines, with a slice of landscape at each end.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Matthew 16–28",
+          "Mark",
+          "Luke",
+          "John",
+          "Acts",
+          "Romans"
+        ],
+        "url": "https://store.insight.org/category/swindolls-living-insights-bible-commentaries"
+      }
+    ],
+    "chart": 41
+  },
+  {
+    "id": "ttc",
+    "name": "Teach the Text Commentary Series",
+    "mark": "TTC",
+    "press": "Baker",
+    "layout": "triptych",
+    "field": "#f8f4e9",
+    "ink": "#735726",
+    "accent": "#0c355e",
+    "width": 42,
+    "height": 248,
+    "aliases": [
+      "Teach the Text",
+      "Teach the Text Commentary",
+      "Teach the Text Commentaries",
+      "TTCS"
+    ],
+    "cues": "Light paper and gold serif letters over three slim picture tiles and a navy block.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus"
+        ],
+        "url": "https://bestcommentaries.com/book/22724/0801092140-exodus-t-desmond-alexander",
+        "by": "Alexander"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus and Numbers"
+        ],
+        "url": "https://bestcommentaries.com/book/10924/0801092337-leviticus-and-numbers-joe-m-sprinkle",
+        "by": "Sprinkle"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Joshua"
+        ],
+        "url": "https://bestcommentaries.com/book/10928/0801092175-joshua-kenneth-a-mathews",
+        "by": "Mathews"
+      }
+    ],
+    "chart": 65
+  },
+  {
+    "id": "towbc",
+    "name": "Theology of Work Bible Commentary",
+    "mark": "TOWBC",
+    "press": "H",
+    "layout": "engraved",
+    "field": "#282d2f",
+    "ink": "#19222a",
+    "accent": "#41c4cf",
+    "width": 39,
+    "height": 230,
+    "aliases": [
+      "Theology of Work Bible Commentary Series",
+      "Theology of Work Bible Commentary, Volumes 1–5"
+    ],
+    "cues": "A monochrome background is broken up by a vivid title ticket in turquoise, red or lime, with condensed modern type.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis–Deuteronomy"
+        ],
+        "url": "https://bestcommentaries.com/book/14864/1619706601-theology-of-work-bible-commentary-volum-"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Joshua–Song of Songs"
+        ],
+        "url": "https://bestcommentaries.com/book/14865/1619707098-theology-of-work-bible-commentary-volum-"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Isaiah–Malachi"
+        ],
+        "url": "https://bestcommentaries.com/book/14866/1619707500-theology-of-work-bible-commentary-volum-"
+      }
+    ],
+    "accentVariants": [
+      "#eb5c75",
+      "#a6de31"
+    ],
+    "wholeChart": 33,
+    "titles": [
+      "Theology of Work Bible Commentary",
+      "Theology of Work Bible Commentary: One-Volume Edition"
+    ]
+  },
+  {
+    "id": "ttb",
+    "name": "Thru the Bible Commentary",
+    "mark": "TTB",
+    "press": "Nelson",
+    "layout": "cap",
+    "field": "#e9dba9",
+    "ink": "#13223a",
+    "accent": "#13233f",
+    "width": 31,
+    "height": 221,
+    "aliases": [
+      "Thru the Bible",
+      "Thru the Bible Commentary Series",
+      "Thru the Bible with J. Vernon McGee",
+      "Thru the Bible with J. Vernon McGee: Commentary",
+      "Thru the Bible with J. Vernon McGee, Vols. 1–5"
+    ],
+    "cues": "The sixty-volume run uses slim straw paperbacks with dark blue letters, a volume number and a navy strip near the foot.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Volume 1",
+          "Volume 2",
+          "Volume 3",
+          "Volume 4"
+        ],
+        "url": "https://www.abebooks.com/Thru-The-Bible-Commentary-Series-60-Book-Set/32022902398/bd"
+      }
+    ],
+    "chart": 66
+  },
+  {
+    "id": "transforming-series",
+    "name": "The Transforming Word Series",
+    "mark": "TTW",
+    "press": "ACU",
+    "layout": "engraved",
+    "field": "#922535",
+    "ink": "#f8eee1",
+    "accent": "#352920",
+    "alternates": [
+      "#f2b535",
+      "#42ca58"
+    ],
+    "width": 43,
+    "height": 238,
+    "aliases": [
+      "Transforming Word Series",
+      "The Transforming Word"
+    ],
+    "cues": "The newer volumes pair a red, yellow or green field with a charcoal engraving. The earlier one-volume edition has its own orange design.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Pentateuch"
+        ],
+        "url": "https://store.acupressbooks.com/products/the-transforming-word-series-volume-1-the-pentateuch-from-genesis-to-deuteronomy"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Stories and Songs"
+        ],
+        "url": "https://www.logos.com/product/392946/stories-and-songs-from-joshua-to-song-of-songs"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Prophets"
+        ],
+        "url": "https://www.logos.com/product/392947/the-prophets-from-isaiah-to-malachi"
+      }
+    ],
+    "volumeFields": [
+      "#922535",
+      "#f2b535",
+      "#42ca58"
+    ]
+  },
+  {
+    "id": "thntc",
+    "name": "The Two Horizons New Testament Commentary",
+    "mark": "THNTC",
+    "press": "E",
+    "layout": "horizons",
+    "field": "#f7f4ea",
+    "ink": "#241c1b",
+    "accent": "#201517",
+    "width": 39,
+    "height": 244,
+    "aliases": [
+      "Two Horizons New Testament Commentaries",
+      "Two Horizons Commentary on the New Testament"
+    ],
+    "cues": "An amber and brown vignette over a white panel, with a black side column and oversized translucent lettering.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Matthew"
+        ],
+        "url": "https://bestcommentaries.com/book/5485/0802825664-matthew-jeannine-k-brown-and-kyle-a-roberts",
+        "by": "Brown"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/5487/080282563X-luke-f-scott-spencer",
+        "by": "Spencer"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Philippians"
+        ],
+        "url": "https://bestcommentaries.com/book/3850/0802825516-philippians-stephen-e-fowl",
+        "by": "Fowl"
+      }
+    ],
+    "pair": "horizons",
+    "testament": "NT",
+    "chart": 67
+  },
+  {
+    "id": "thotc",
+    "name": "The Two Horizons Old Testament Commentary",
+    "mark": "THOTC",
+    "press": "E",
+    "layout": "horizons",
+    "field": "#faf5ed",
+    "ink": "#271f1e",
+    "accent": "#b02327",
+    "width": 39,
+    "height": 244,
+    "aliases": [
+      "Two Horizons Old Testament Commentaries",
+      "Two Horizons Commentary on the Old Testament"
+    ],
+    "cues": "The ochre vignette sits above white paper and a red side column. The black column belongs to the companion series.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis"
+        ],
+        "url": "https://bestcommentaries.com/book/3854/0802827055-genesis-james-mckeown",
+        "by": "McKeown"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Joshua"
+        ],
+        "url": "https://bestcommentaries.com/book/7226/0802827020-joshua-j-gordon-mcconville-and-stephen-williams",
+        "by": "McConville"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Judges"
+        ],
+        "url": "https://bestcommentaries.com/book/5480/0802827012-judges-david-j-h-beldman",
+        "by": "Beldman"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Ruth"
+        ],
+        "url": "https://www.olivetree.com/store/product/45456"
+      }
+    ],
+    "pair": "horizons",
+    "testament": "OT",
+    "chart": 67
+  },
+  {
+    "id": "ubcs",
+    "name": "Understanding the Bible Commentary Series",
+    "mark": "UBCS",
+    "press": "Baker",
+    "layout": "triptych",
+    "field": "#fefdf7",
+    "ink": "#893f25",
+    "accent": "#dda936",
+    "width": 40,
+    "height": 236,
+    "aliases": [
+      "Understanding the Bible Commentary",
+      "Understanding the Bible New Testament",
+      "Understanding the Bible Old Testament",
+      "Understanding the Bible Commentary Series: New Testament",
+      "Understanding the Bible Commentary Series: Old Testament",
+      "UBNT",
+      "UBOT",
+      "UBC"
+    ],
+    "cues": "The later Baker jackets have white space, a slim yellow or lime band and a small grid of landscapes at the foot.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Mark"
+        ],
+        "url": "https://thebookroom.bischopsford.co.za/products/mark-understanding-the-bible-commentary-series"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Romans"
+        ],
+        "url": "https://clcphilippines.com/product/romans"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "Joshua, Judges, Ruth"
+        ],
+        "url": "https://koorong.com/product/joshua-judges-ruth-understanding-the-bible-commentary-series_9780801046506"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus"
+        ],
+        "url": "https://www.olivetree.com/store/product/21385"
+      }
+    ],
+    "ntAccent": "#bcca61",
+    "ntInk": "#24546d",
+    "chart": 69
+  },
+  {
+    "id": "welwyn",
+    "name": "Welwyn Commentary Series",
+    "mark": "WCS",
+    "press": "EP",
+    "layout": "glass",
+    "field": "#101617",
+    "ink": "#f2ece4",
+    "accent": "#298bb5",
+    "width": 36,
+    "height": 225,
+    "aliases": [
+      "Welwyn Commentary",
+      "Welwyn Commentaries",
+      "Welwyn Bible Commentary Series"
+    ],
+    "cues": "Black jacket with an illustration cut into a window of small coloured panes. The large book title changes colour.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Book of Origins: Genesis Simply Explained"
+        ],
+        "url": "https://bestcommentaries.com/book/5104/0852344848-the-book-of-origins-genesis-simply-expl-philip-h-eveson",
+        "by": "Eveson"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Travelling Homeward, Exodus Simply Explained"
+        ],
+        "url": "https://bestcommentaries.com/book/5105/0852344295-travelling-homeward-exodus-simply-expla-michael-bentley",
+        "by": "Bentley"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Beauty of Holiness: The book of Leviticus simply explained"
+        ],
+        "url": "https://bestcommentaries.com/book/11832/0852346409-beauty-of-holiness-the-book-of-leviticu-philip-h-eveson",
+        "by": "Eveson"
+      }
+    ],
+    "bookInks": {
+      "Genesis": "#ee884d",
+      "Exodus": "#d9f2f0",
+      "Leviticus": "#6becbd"
+    },
+    "previewLabels": [
+      "Origins",
+      "Travelling Homeward",
+      "Beauty of Holiness"
+    ]
+  },
+  {
+    "id": "wesley",
+    "name": "Wesleyan Bible Commentary",
+    "mark": "WES",
+    "press": "E",
+    "layout": "spectrum",
+    "field": "#eae5d6",
+    "ink": "#222524",
+    "accent": "#2e6190",
+    "width": 47,
+    "height": 247,
+    "aliases": [
+      "Wesleyan Bible Commentary Eerdmans",
+      "WesBC-Eerd",
+      "Wesleyan Bible Commentary, Volumes 1–6",
+      "WesBC"
+    ],
+    "cues": "The older Eerdmans set uses a cream jacket with curved green and blue blocks separated by a wide white cross.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis–Deuteronomy (Vol. 1 Part 1)"
+        ],
+        "url": "https://bestcommentaries.com/book/5183/0913573345-genesis-deuteronomy-vol-1-part-1-lee-haines-lee-haines-armor-d-peisker-howard-a-han",
+        "by": "Haines"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Joshua–Esther (Vol. 1, Part 2)"
+        ],
+        "url": "https://bestcommentaries.com/book/5189/0801024080-joshua-esther-vol-1-part-2-charles-r-wilson",
+        "by": "Wilson"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Job–Song of Solomon (Vol. 2)"
+        ],
+        "url": "https://bestcommentaries.com/book/5190/0913573353-job-song-of-solomon-vol-2-charles-w-carter-w-ralph-thompson-george-herbert-l",
+        "by": "Carter"
+      }
+    ],
+    "previewLabels": [
+      "Genesis – Deuteronomy",
+      "Joshua – Esther",
+      "Job – Song of Songs"
+    ]
+  },
+  {
+    "id": "wbs",
+    "name": "Wesleyan Bible Study Commentary",
+    "mark": "WBSC",
+    "press": "WPH",
+    "layout": "glass",
+    "field": "#0e1230",
+    "ink": "#f1dc91",
+    "accent": "#c84964",
+    "width": 39,
+    "height": 233,
+    "aliases": [
+      "Wesleyan Bible Study",
+      "Wesleyan Bible Commentary Study Series",
+      "Wesleyan Bible Study Commentary Series",
+      "Wesleyan Bible Study Commentaries",
+      "Wesleyan Bible Commentary WPH"
+    ],
+    "cues": "Midnight blue, thin gold lettering and a narrow horizontal strip of bright abstract colour near the head.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis: A Bible Commentary in the Wesleyan Tradition"
+        ],
+        "url": "https://bestcommentaries.com/book/5180/089827205X-genesis-a-bible-commentary-in-the-wesle-wilbur-glenn-william",
+        "by": "William"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Psalms: A Bible Commentary in the Wesleyan Tradition"
+        ],
+        "url": "https://bestcommentaries.com/book/5182/0898272041-psalms-a-bible-commentary-in-the-wesley-stephen-lennox",
+        "by": "Lennox"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Proverbs: A Bible Commentary in the Wesleyan Tradition"
+        ],
+        "url": "https://bestcommentaries.com/book/5181/0898271975-proverbs-a-bible-commentary-in-the-wesl-stephen-lennox",
+        "by": "Lennox"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Mark"
+        ],
+        "url": "https://wphstore.com/products/wbc-mark"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "1 & 2 Timothy, Titus, Philemon"
+        ],
+        "url": "https://wphstore.com/products/wbc-1-2-timothy-titus-philemon"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Galatians, Philippians, Colossians"
+        ],
+        "url": "https://wphstore.com/products/wbc-galatians-philippians-colossians"
+      }
+    ],
+    "chart": 71
+  },
+  {
+    "id": "wiersbe",
+    "name": "The Wiersbe Bible Commentary",
+    "mark": "WIERSBE",
+    "press": "Cook",
+    "layout": "split",
+    "field": "#efe6cf",
+    "ink": "#302934",
+    "accent": "#bda569",
+    "width": 52,
+    "height": 258,
+    "aliases": [
+      "Wiersbe Bible Commentary Old and New Testament",
+      "Wiersbe Bible Commentary Series"
+    ],
+    "cues": "Pale photographic head, wide central type band, and a round OT or NT device in a squared foot. The New Testament uses violet.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Wiersbe Bible Commentary: Old Testament"
+        ],
+        "url": "https://bestcommentaries.com/book/14067/078144540X-the-wiersbe-bible-commentary-old-testam-warren-w-wiersbe",
+        "by": "Wiersbe"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Wiersbe Bible Commentary: New Testament"
+        ],
+        "url": "https://bestcommentaries.com/book/14068/0781445396-the-wiersbe-bible-commentary-new-testam-warren-w-wiersbe",
+        "by": "Wiersbe"
+      }
+    ],
+    "ntAccent": "#5a4978",
+    "wholeChart": 38,
+    "previewLabels": [
+      "Old Testament",
+      "New Testament"
+    ]
+  },
+  {
+    "id": "be",
+    "name": "Wiersbe’s “Be” Series",
+    "mark": "BE",
+    "press": "Cook",
+    "layout": "vista",
+    "field": "#926023",
+    "ink": "#fdf1cc",
+    "accent": "#e6b650",
+    "width": 36,
+    "height": 228,
+    "aliases": [
+      "The BE Series",
+      "BE Series",
+      "Warren Wiersbe’s Be Series",
+      "Wiersbe Be Series",
+      "Wiersbe’s BE Commentary Series"
+    ],
+    "cues": "Huge amber BE initials over an ochre texture. A small landscape and coloured index tab distinguish the volume.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Be Basic (Genesis 1-11): Believing the Simple Truth of God's Word (The BE Series Commentary)"
+        ],
+        "url": "https://bestcommentaries.com/book/7069/1434766357-be-basic-genesis-1-11--believing-the-si-warren-w-wiersbe",
+        "by": "Wiersbe"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Be Obedient (Genesis 12-25): Learning the Secret of Living by Faith (The BE Series Commentary)"
+        ],
+        "url": "https://bestcommentaries.com/book/7071/1434766322-be-obedient-genesis-12-25--learning-the-warren-w-wiersbe",
+        "by": "Wiersbe"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Be Delivered (Exodus): Finding Freedom by Following God (The BE Series Commentary)"
+        ],
+        "url": "https://bestcommentaries.com/book/7055/1434765032-be-delivered-exodus--finding-freedom-by-warren-w-wiersbe",
+        "by": "Wiersbe"
+      }
+    ]
+  },
+  {
+    "id": "wisdom",
+    "name": "Wisdom Commentary Series",
+    "mark": "WISDOM",
+    "press": "LP",
+    "layout": "gallery",
+    "field": "#144b86",
+    "ink": "#e8f0f6",
+    "accent": "#b73c47",
+    "width": 44,
+    "height": 247,
+    "aliases": [
+      "Wisdom Commentary",
+      "Wisdom Commentary Series, Liturgical Press"
+    ],
+    "cues": "Cobalt with thin white letters, a broad band of abstract reds and yellows and faint overlapping shapes.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus"
+        ],
+        "url": "https://bestcommentaries.com/book/16756/0814681022-leviticus-s-tamar-kamionkowski",
+        "by": "Kamionkowski"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Judges"
+        ],
+        "url": "https://bestcommentaries.com/book/16768/0814681069-judges-mercedes-l-garc%c3%ada-bachmann",
+        "by": "García-Bachmann"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Ruth"
+        ],
+        "url": "https://bestcommentaries.com/book/16764/0814681077-ruth-alice-l-laffey-and-mahri-leonard-fleckman",
+        "by": "Laffey"
+      }
+    ]
+  },
+  {
+    "id": "wbc",
+    "name": "Word Biblical Commentary",
+    "mark": "WBC",
+    "press": "Word",
+    "layout": "steps",
+    "field": "#101a24",
+    "ink": "#f7f3de",
+    "accent": "#1483a1",
+    "width": 44,
+    "height": 253,
+    "aliases": [
+      "Word Biblical Commentaries",
+      "Word Biblical Commentary Series",
+      "Word Biblical Commentary Old Testament",
+      "Word Biblical Commentary New Testament",
+      "Word Biblical Commentary (WBC)"
+    ],
+    "cues": "Black at the head, then horizontal stripes increase in thickness to blue in the Old Testament or green in the New.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis 1–15"
+        ],
+        "url": "https://bestcommentaries.com/book/3967/genesis-gordon-j-wenham",
+        "by": "Wenham"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus"
+        ],
+        "url": "https://bestcommentaries.com/book/3969/0849902029-exodus-john-i-durham",
+        "by": "Durham"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus"
+        ],
+        "url": "https://bestcommentaries.com/book/3970/0849902037-leviticus-john-e-hartley",
+        "by": "Hartley"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "Volume 45",
+          "Volume 46",
+          "Volume 47",
+          "Volume 48",
+          "Volume 49"
+        ],
+        "url": "https://mg.olx.com.br/belo-horizonte-e-regiao/livros-e-revistas/word-biblical-commentary-28-volumes-1478046519"
+      }
+    ],
+    "ntAccent": "#138054",
+    "previewNames": [
+      "Genesis 1–15",
+      "Exodus",
+      "Volume 45"
+    ],
+    "previewTestaments": [
+      "OT",
+      "OT",
+      "NT"
+    ],
+    "chart": 72
+  },
+  {
+    "id": "wec",
+    "name": "Wycliffe Exegetical Commentary",
+    "mark": "WEC",
+    "press": "Moody",
+    "layout": "label",
+    "field": "#dbdacf",
+    "ink": "#f5f6ee",
+    "accent": "#193464",
+    "width": 40,
+    "height": 241,
+    "aliases": [
+      "Wycliffe Exegetical Commentaries",
+      "Wycliffe Exegetical Commentary Series"
+    ],
+    "cues": "A dark navy rectangle with thin double edging and tall white serif type on grey or ivory paper.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Numbers"
+        ],
+        "url": "https://bestcommentaries.com/book/4991/0802492614-numbers-r-k-harrison",
+        "by": "Harrison"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Joel, Amos, Obadiah"
+        ],
+        "url": "https://bestcommentaries.com/book/4993/0802492622-joel-amos-obadiah-thomas-j-finley",
+        "by": "Finley"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Nahum, Habakkuk, Zephaniah"
+        ],
+        "url": "https://bestcommentaries.com/book/4992/0802492649-nahum-habakkuk-zephaniah-richard-d-patterson",
+        "by": "Patterson"
+      }
+    ],
+    "chart": 73
+  },
+  {
+    "id": "zecnt",
+    "name": "Zondervan Exegetical Commentary on the New Testament",
+    "mark": "ZECNT",
+    "press": "Z",
+    "layout": "rail",
+    "field": "#fefcf6",
+    "ink": "#211e1b",
+    "accent": "#426820",
+    "width": 45,
+    "height": 257,
+    "aliases": [
+      "Zondervan Exegetical Commentary on the NT",
+      "Zondervan Exegetical Commentary: New Testament",
+      "Zondervan Exegetical New Testament Commentary"
+    ],
+    "cues": "Clean white ground with a tall green edge, two fine horizontal lines and open dark sans-serif lettering.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Matthew"
+        ],
+        "url": "https://bestcommentaries.com/book/6584/0310243572-matthew-grant-r-osborne",
+        "by": "Osborne"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Mark"
+        ],
+        "url": "https://bestcommentaries.com/book/5020/0310243580-mark-mark-l-strauss",
+        "by": "Strauss"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/5021/0310243599-luke-david-e-garland",
+        "by": "Garland"
+      }
+    ],
+    "pair": "zec",
+    "testament": "NT",
+    "chart": 74
+  },
+  {
+    "id": "zecot",
+    "name": "Zondervan Exegetical Commentary on the Old Testament",
+    "mark": "ZECOT",
+    "press": "Z",
+    "layout": "rail",
+    "field": "#464340",
+    "ink": "#faf6ec",
+    "accent": "#832135",
+    "width": 45,
+    "height": 257,
+    "aliases": [
+      "Zondervan Exegetical Commentary on the OT",
+      "Zondervan Exegetical Commentary: Old Testament",
+      "Zondervan Exegetical Old Testament Commentary"
+    ],
+    "cues": "Graphite with white lettering and a narrow oxblood stripe. The Leviticus example uses green along the edge.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus"
+        ],
+        "url": "https://bestcommentaries.com/book/18914/0310942187-leviticus-jay-a-sklar",
+        "by": "Sklar"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Judges"
+        ],
+        "url": "https://bestcommentaries.com/book/19016/0310942217-judges-mark-j-boda-and-mary-l-conway",
+        "by": "Boda"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Ruth"
+        ],
+        "url": "https://bestcommentaries.com/book/14952/0310282985-ruth-daniel-i-block",
+        "by": "Block"
+      }
+    ],
+    "pair": "zec",
+    "testament": "OT",
+    "bookAccents": {
+      "Leviticus": "#546833"
+    },
+    "chart": 74
+  },
+  {
+    "id": "zibbc",
+    "name": "Zondervan Illustrated Bible Backgrounds Commentary",
+    "mark": "ZIBBC",
+    "press": "Z",
+    "layout": "triptych",
+    "field": "#cf8539",
+    "ink": "#251c19",
+    "accent": "#442922",
+    "width": 47,
+    "height": 259,
+    "aliases": [
+      "Zondervan Illustrated Bible Backgrounds Commentary: New Testament",
+      "Zondervan Illustrated Bible Backgrounds Commentary: Old Testament",
+      "Zondervan Illustrated Bible Backgrounds Commentary OT",
+      "Zondervan Illustrated Bible Backgrounds Commentary NT",
+      "ZIBBCOT",
+      "ZIBBCNT"
+    ],
+    "cues": "Ochre or blue jackets combine a thin landscape, three small archaeological details and a darker title block.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis"
+        ],
+        "url": "https://bestcommentaries.com/book/11072/0310492084-genesis-john-h-walton",
+        "by": "Walton"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis, Exodus, Leviticus, Numbers, Deuteronomy"
+        ],
+        "url": "https://bestcommentaries.com/book/11240/0310255732-genesis-exodus-leviticus-numbers-deuter-john-h-walton-bruce-wells-roy-e-gane-r-dennis-cole"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Joshua, Judges, Ruth, 1 and 2 Samuel"
+        ],
+        "url": "https://bestcommentaries.com/book/11217/0310255740-joshua-judges-ruth-1-and-2-samuel-richard-s-hess-daniel-i-block-v-philips-long-and-d"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Matthew, Mark, Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/10760/0310218063-matthew-mark-luke-michael-j-wilkins-david-e-garland-and-mark-l-strau"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "John, Acts [Withdrawn]"
+        ],
+        "url": "https://bestcommentaries.com/book/10764/0310218071-john-acts-withdrawn-andreas-j-k%c3%b6stenberger-and-clint-arnold"
+      }
+    ],
+    "ntField": "#344b77",
+    "ntInk": "#fffaee",
+    "previewLabels": [
+      "Genesis",
+      "Genesis – Deuteronomy",
+      "Joshua – 2 Samuel"
+    ],
+    "chart": 75
+  }
+]

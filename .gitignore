@@ -1,0 +1,9 @@
+node_modules/
+/libraries/
+Folio-rooms-*.json
+/Folio.html
+/Folio-blank.html
+/Spine-Guide.html
+/output/pdf/Folio-Spine-Guide.pdf
+/tmp/pdfs/
+/local/

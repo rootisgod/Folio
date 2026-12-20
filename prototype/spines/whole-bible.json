@@ -1,0 +1,1141 @@
+[
+  {
+    "id": "clarke-abridged",
+    "name": "Adam Clarke’s Commentary on the Bible",
+    "mark": "CLARKE",
+    "press": "B",
+    "layout": "type",
+    "field": "#faf8ef",
+    "ink": "#241e19",
+    "accent": "#80532f",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "The abridged edition has oversized black type on an ivory field with scattered ochre flecks and a green credit.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Adam Clarke’s Commentary on the Bible"
+        ],
+        "url": "https://www.abebooks.com/Adam-Clarkes-Commentary-Bible-Ralph-Earle/32459180703/bd"
+      }
+    ],
+    "single": true,
+    "wholeChart": 1,
+    "titles": [
+      "Adam Clarke’s Commentary on the Bible",
+      "Adam Clarke’s Commentary on the Bible, Abridged by Ralph Earle",
+      "Clarke’s Commentary on the Bible"
+    ],
+    "spineTitle": "Clarke’s Bible Commentary"
+  },
+  {
+    "id": "africa",
+    "name": "Africa Bible Commentary",
+    "mark": "ABC",
+    "press": "Word",
+    "layout": "mosaic",
+    "field": "#bb8d5a",
+    "ink": "#302122",
+    "accent": "#8f2322",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "An ochre ground, a red silhouette and vivid woven stripes recall the map and cloth on the jacket.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Africa Bible Commentary"
+        ],
+        "url": "https://www.kobo.com/ww/en/ebook/africa-bible-commentary"
+      }
+    ],
+    "single": true,
+    "wholeChart": 2,
+    "titles": [
+      "Africa Bible Commentary",
+      "Africa Bible Commentary: A One-Volume Commentary Written by 70 African Scholars"
+    ]
+  },
+  {
+    "id": "asbury",
+    "name": "Asbury Bible Commentary",
+    "mark": "ABC",
+    "press": "Z",
+    "layout": "abbey",
+    "field": "#1c233a",
+    "ink": "#f9f8f5",
+    "accent": "#87b8ce",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "A small blue cross centred in navy cloth with fine white capitals.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Asbury Bible Commentary"
+        ],
+        "url": "https://books.apple.com/us/book/asbury-bible-commentary/id6443276165"
+      }
+    ],
+    "single": true,
+    "wholeChart": 3,
+    "titles": [
+      "Asbury Bible Commentary",
+      "Asbury Bible Commentary: A One-Volume Evangelical Commentary on the Bible"
+    ]
+  },
+  {
+    "id": "baker-whole",
+    "name": "Baker Commentary on the Bible",
+    "mark": "BCB",
+    "press": "Baker",
+    "layout": "cap",
+    "field": "#f8f2d9",
+    "ink": "#4b2469",
+    "accent": "#4e1373",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Plum header above a pale cream field of faint printed texture and a narrow purple credit.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Baker Commentary on the Bible"
+        ],
+        "url": "https://www.goodreads.com/book/show/1710259.Baker_Commentary_on_the_Bible"
+      }
+    ],
+    "single": true,
+    "wholeChart": 4,
+    "titles": [
+      "Baker Commentary on the Bible"
+    ]
+  },
+  {
+    "id": "baker-illustrated",
+    "name": "The Baker Illustrated Bible Commentary",
+    "mark": "BIBC",
+    "press": "Baker",
+    "layout": "split",
+    "field": "#f2e7ce",
+    "ink": "#371e16",
+    "accent": "#843b1d",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "A buff title field and copper lower panel separated by a narrow strip of landscape.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "The Baker Illustrated Bible Commentary"
+        ],
+        "url": "https://www.ebay.com/p/109092958"
+      }
+    ],
+    "single": true,
+    "wholeChart": 5,
+    "titles": [
+      "The Baker Illustrated Bible Commentary",
+      "Baker Illustrated Bible Commentary"
+    ],
+    "spineTitle": "Baker Illustrated Commentary"
+  },
+  {
+    "id": "believers",
+    "name": "Believer’s Bible Commentary",
+    "mark": "BBC",
+    "press": "Nelson",
+    "layout": "badge",
+    "field": "#352f31",
+    "ink": "#f6f2ed",
+    "accent": "#83bad3",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Pale blue emphasis on charcoal, an icy blue subtitle strip and wide white capitals.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Believer’s Bible Commentary"
+        ],
+        "url": "https://www.thomasnelson.com/9780840719720/believers-bible-commentary/"
+      }
+    ],
+    "single": true,
+    "wholeChart": 6,
+    "titles": [
+      "Believer’s Bible Commentary",
+      "Believer’s Bible Commentary: Old and New Testaments"
+    ]
+  },
+  {
+    "id": "bible-knowledge",
+    "name": "The Bible Knowledge Commentary",
+    "mark": "BKC",
+    "press": "Victor",
+    "layout": "horizon",
+    "field": "#6d302a",
+    "ink": "#fff0d5",
+    "accent": "#ca7657",
+    "width": 52,
+    "height": 256,
+    "aliases": [],
+    "cues": "A glowing copper sky over a dark silhouette, framed ivory title and rust-coloured author line.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Bible Knowledge Commentary"
+        ],
+        "url": "https://www.zvab.com/Bible-Knowledge-Commentary-Exposition-Scriptures-Dallas/31782761434/bd"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Bible Knowledge Commentary",
+      "Bible Knowledge Commentary",
+      "The Bible Knowledge Commentary: An Exposition of the Scriptures"
+    ],
+    "wholeChart": 7
+  },
+  {
+    "id": "jfb-short",
+    "name": "Commentary Critical and Explanatory on the Whole Bible",
+    "mark": "JFB",
+    "press": "FL",
+    "layout": "split",
+    "field": "#742344",
+    "ink": "#ffd966",
+    "accent": "#1582a1",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "The single-volume jacket pairs bright cyan and plum with oversized gold lettering. The multi-volume set has its own design.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Commentary Critical and Explanatory on the Whole Bible"
+        ],
+        "url": "https://www.ebay.com/itm/267333232928"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Commentary Critical and Explanatory on the Whole Bible",
+      "A Commentary, Critical and Explanatory, on the Old and New Testaments",
+      "Jamieson, Fausset, and Brown’s Commentary on the Whole Bible"
+    ],
+    "wholeChart": 16,
+    "spineTitle": "Critical & Explanatory Commentary"
+  },
+  {
+    "id": "williams",
+    "name": "The Complete Bible Commentary",
+    "mark": "CBC",
+    "press": "K",
+    "layout": "stone",
+    "field": "#54311f",
+    "ink": "#f8eed2",
+    "accent": "#d5a46a",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "A weathered sandstone block above a dark copper panel with serif title in ivory.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Complete Bible Commentary"
+        ],
+        "url": "https://www.kregel.com/bible-commentaries/the-complete-bible-commentary/"
+      }
+    ],
+    "single": true,
+    "wholeChart": 8,
+    "titles": [
+      "The Complete Bible Commentary",
+      "The Complete Bible Commentary: A Verse-by-Verse Commentary on the Entire Bible",
+      "Williams’ Complete Bible Commentary"
+    ]
+  },
+  {
+    "id": "eerdmans-commentary",
+    "name": "Eerdmans Commentary on the Bible",
+    "mark": "ECB",
+    "press": "E",
+    "layout": "folio",
+    "field": "#8caaae",
+    "ink": "#4c2124",
+    "accent": "#763437",
+    "width": 54,
+    "height": 259,
+    "aliases": [],
+    "cues": "This pale blue cloth spine uses dark red, widely spaced capitals and a small red imprint at the base.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Eerdmans Commentary on the Bible"
+        ],
+        "url": "https://www.ebay.com/itm/286716548217"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Eerdmans Commentary on the Bible"
+    ],
+    "wholeChart": 9
+  },
+  {
+    "id": "morgan",
+    "name": "An Exposition of the Whole Bible",
+    "mark": "EWB",
+    "press": "Revell",
+    "layout": "marble",
+    "field": "#34635d",
+    "ink": "#f7eccb",
+    "accent": "#8fa9a1",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Faded teal cloth with off-white serif capitals and a single dark caption band.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "An Exposition of the Whole Bible"
+        ],
+        "url": "https://www.bibleanalyzer.com/store/morgan-exposition"
+      }
+    ],
+    "single": true,
+    "wholeChart": 10,
+    "titles": [
+      "An Exposition of the Whole Bible",
+      "An Exposition of the Whole Bible: Chapter by Chapter in One Volume",
+      "Exposition of the Whole Bible"
+    ]
+  },
+  {
+    "id": "ebc-ab",
+    "name": "The Expositor’s Bible Commentary: Abridged Edition",
+    "mark": "EBC",
+    "press": "Z",
+    "layout": "portrait",
+    "field": "#486889",
+    "ink": "#fbf4dc",
+    "accent": "#181a21",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Soft blue cloth with a long black title block and a small pair of arched sunset windows at the foot.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Old Testament",
+          "New Testament"
+        ],
+        "url": "https://www.etsy.com/listing/1879094372/the-expositors-bible-commentary-1994"
+      }
+    ],
+    "single": true,
+    "wholeChart": 11,
+    "titles": [
+      "The Expositor’s Bible Commentary: Abridged Edition",
+      "The Expositor’s Bible Commentary, Abridged",
+      "Expositor’s Bible Commentary Abridged Edition: Old Testament",
+      "Expositor’s Bible Commentary Abridged Edition: New Testament"
+    ]
+  },
+  {
+    "id": "global",
+    "name": "Global Bible Commentary",
+    "mark": "GBC",
+    "press": "A",
+    "layout": "triptych",
+    "field": "#f9f7ec",
+    "ink": "#202620",
+    "accent": "#24633c",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "White field with a compact black and green title and a row of three small coloured panels inspired by the globes.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Global Bible Commentary"
+        ],
+        "url": "https://www.logos.com/product/167775/global-bible-commentary"
+      }
+    ],
+    "single": true,
+    "wholeChart": 12,
+    "titles": [
+      "Global Bible Commentary"
+    ]
+  },
+  {
+    "id": "harper",
+    "name": "HarperCollins Bible Commentary",
+    "mark": "HBC",
+    "press": "HC",
+    "layout": "portrait",
+    "field": "#196184",
+    "ink": "#f0d99a",
+    "accent": "#932f29",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Deep blue between red ends with a tiny framed tree and gold lettering.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "HarperCollins Bible Commentary"
+        ],
+        "url": "https://anovelidea-lss.com/products/the-harper-collins-bible-commentary-by-james-l-mays"
+      }
+    ],
+    "single": true,
+    "wholeChart": 13,
+    "titles": [
+      "HarperCollins Bible Commentary",
+      "HarperCollins Bible Commentary, Revised Edition",
+      "Harper’s Bible Commentary"
+    ]
+  },
+  {
+    "id": "holman-ill",
+    "name": "Holman Illustrated Bible Commentary",
+    "mark": "HIBC",
+    "press": "H",
+    "layout": "triptych",
+    "field": "#08425d",
+    "ink": "#fbf2d9",
+    "accent": "#bd8550",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Bright ivory type on deep blue over a compact grid of maps, landscape and stonework.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Holman Illustrated Bible Commentary"
+        ],
+        "url": "https://www.walmart.com/ip/117186053"
+      }
+    ],
+    "single": true,
+    "wholeChart": 14,
+    "titles": [
+      "Holman Illustrated Bible Commentary"
+    ]
+  },
+  {
+    "id": "courson",
+    "name": "Jon Courson’s Application Commentary",
+    "mark": "JCAC",
+    "press": "Nelson",
+    "layout": "marble",
+    "field": "#754024",
+    "ink": "#f4e0b6",
+    "accent": "#ce995a",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Mottled rust surrounds a cream heading, with a small golden inset recalling the jacket portrait.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Old Testament, volume 1",
+          "Old Testament, volume 2",
+          "New Testament"
+        ],
+        "url": "https://lifebible.com/store/1024"
+      }
+    ],
+    "single": true,
+    "wholeChart": 17,
+    "titles": [
+      "Jon Courson’s Application Commentary",
+      "Jon Courson’s Application Commentary: New Testament",
+      "Jon Courson’s Application Commentary: Old Testament",
+      "Courson’s Application Commentary"
+    ]
+  },
+  {
+    "id": "mac-whole",
+    "name": "The MacArthur Bible Commentary",
+    "mark": "MAC",
+    "press": "Nelson",
+    "layout": "horizon",
+    "field": "#2e356a",
+    "ink": "#f7f6f2",
+    "accent": "#1176a9",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Indigo centre panel with pale serif title below a blue sea and sky, framed by thin gold rules.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The MacArthur Bible Commentary"
+        ],
+        "url": "https://books.apple.com/us/book/the-macarthur-bible-commentary/id614831493"
+      }
+    ],
+    "single": true,
+    "wholeChart": 19,
+    "titles": [
+      "The MacArthur Bible Commentary",
+      "MacArthur Bible Commentary"
+    ]
+  },
+  {
+    "id": "henry-complete",
+    "name": "Matthew Henry’s Commentary on the Whole Bible",
+    "mark": "MHC",
+    "press": "H",
+    "layout": "vista",
+    "field": "#26351f",
+    "ink": "#e8d4a0",
+    "accent": "#c99138",
+    "width": 56,
+    "height": 258,
+    "aliases": [],
+    "cues": "Green textured field, gold capitals and a narrow strip of wheat against the setting sun.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Matthew Henry’s Commentary on the Whole Bible"
+        ],
+        "url": "https://shopee.com.my/Matthew-Henry%E2%80%99s-Commentary-on-the-Whole-Bible-1-Volume-Edition-Complete-and-Unabridged-%28Hendrickson%29-i.120774983.7937182545"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Matthew Henry’s Commentary on the Whole Bible: Complete and Unabridged in One Volume",
+      "Matthew Henry’s Commentary on the Whole Bible",
+      "Matthew Henry’s Complete Commentary on the Whole Bible"
+    ],
+    "wholeChart": 20,
+    "spineTitle": "Matthew Henry’s Commentary"
+  },
+  {
+    "id": "moody",
+    "name": "The Moody Bible Commentary",
+    "mark": "MBC",
+    "press": "Moody",
+    "layout": "cap",
+    "field": "#f4eee7",
+    "ink": "#273357",
+    "accent": "#1a2747",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Cream jacket with two navy tabs, navy capitals and small coloured medallions.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Moody Bible Commentary"
+        ],
+        "url": "https://koorong.com/products/the-moody-bible-commentary-385232"
+      }
+    ],
+    "single": true,
+    "wholeChart": 21,
+    "titles": [
+      "The Moody Bible Commentary",
+      "Moody Bible Commentary"
+    ]
+  },
+  {
+    "id": "new-bible-commentary",
+    "name": "New Bible Commentary",
+    "mark": "NBC",
+    "press": "IVP",
+    "layout": "seal",
+    "field": "#5e0a22",
+    "ink": "#f5d687",
+    "accent": "#eeebe1",
+    "width": 54,
+    "height": 259,
+    "aliases": [],
+    "cues": "Ivory head and marbled wine-red paper with a circular sunset vignette and narrow gold lettering.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "New Bible Commentary"
+        ],
+        "url": "https://www.thegoodbook.co.uk/new-bible-commentary-21st-century-edition"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The New Bible Commentary",
+      "New Bible Commentary: 21st Century Edition",
+      "New Bible Commentary"
+    ],
+    "wholeChart": 22
+  },
+  {
+    "id": "collegeville-whole",
+    "name": "The New Collegeville Bible Commentary",
+    "mark": "NCBC",
+    "press": "LP",
+    "layout": "gallery",
+    "field": "#124b8d",
+    "ink": "#fff6da",
+    "accent": "#d07c27",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Navy title panel and a mosaic of orange and blue recall the full edition’s illustrated page.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The New Collegeville Bible Commentary"
+        ],
+        "url": "https://search.worldcat.org/title/The-new-Collegeville-Bible-commentary/oclc/948175949"
+      }
+    ],
+    "single": true,
+    "wholeChart": 23,
+    "titles": [
+      "The New Collegeville Bible Commentary",
+      "New Collegeville Bible Commentary: One-Volume Edition"
+    ],
+    "spineTitle": "New Collegeville Commentary"
+  },
+  {
+    "id": "bruce",
+    "name": "New International Bible Commentary",
+    "mark": "NIBC",
+    "press": "Z",
+    "layout": "column",
+    "field": "#f2edd6",
+    "ink": "#27231b",
+    "accent": "#cab28c",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Cream jacket and navy rule below a temple in warm stone against a blue sky.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "New International Bible Commentary"
+        ],
+        "url": "https://www.thenile.com.au/books/ff-bruce/new-international-bible-commentary/9780310220206"
+      }
+    ],
+    "single": true,
+    "wholeChart": 24,
+    "titles": [
+      "New International Bible Commentary",
+      "New International Bible Commentary: Based on the NIV",
+      "New International Bible Commentary: Based on the New International Version"
+    ]
+  },
+  {
+    "id": "nib-whole",
+    "name": "The New Interpreter’s Bible One-Volume Commentary",
+    "mark": "NIB",
+    "press": "A",
+    "layout": "label",
+    "field": "#0c4771",
+    "ink": "#f7e0a7",
+    "accent": "#092d51",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "A square darker inset on deep blue, with narrow gold lines and a small fan above the title.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The New Interpreter’s Bible One-Volume Commentary"
+        ],
+        "url": "https://www.americanbookwarehouse.com/2581571/"
+      }
+    ],
+    "single": true,
+    "wholeChart": 25,
+    "titles": [
+      "The New Interpreter’s Bible One-Volume Commentary",
+      "The New Interpreter’s Commentary",
+      "The New Interpreter’s Bible: One Volume Commentary"
+    ],
+    "spineTitle": "New Interpreter’s Bible"
+  },
+  {
+    "id": "jerome",
+    "name": "The New Jerome Biblical Commentary",
+    "mark": "NJBC",
+    "press": "PH",
+    "layout": "portrait",
+    "field": "#524743",
+    "ink": "#f8d670",
+    "accent": "#a77142",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Warm grey paper with gold type and a small framed portrait lit in red and amber.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The New Jerome Biblical Commentary"
+        ],
+        "url": "https://www.ebay.com/itm/135788833415"
+      }
+    ],
+    "single": true,
+    "wholeChart": 26,
+    "titles": [
+      "The New Jerome Biblical Commentary",
+      "New Jerome Biblical Commentary"
+    ]
+  },
+  {
+    "id": "new-layman",
+    "name": "The New Layman’s Bible Commentary",
+    "mark": "LBC",
+    "press": "Z",
+    "layout": "seal",
+    "field": "#c8c5ab",
+    "ink": "#1b3953",
+    "accent": "#9a402b",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "A pale marbled surface, blue title, red series line and bright central diamond ornament.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The New Layman’s Bible Commentary"
+        ],
+        "url": "https://www.ebay.com/itm/186620424552"
+      }
+    ],
+    "single": true,
+    "wholeChart": 27,
+    "titles": [
+      "The New Layman’s Bible Commentary",
+      "New Layman’s Bible Commentary"
+    ]
+  },
+  {
+    "id": "niv-study",
+    "name": "NIV Bible Study Commentary",
+    "mark": "NIV",
+    "press": "Z",
+    "layout": "label",
+    "field": "#345471",
+    "ink": "#25343e",
+    "accent": "#f1eddf",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "A wide cream nameplate, bold NIV initials, muted blue background and small monochrome vignette.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "NIV Bible Study Commentary"
+        ],
+        "url": "https://www.ebay.com/itm/388538868651"
+      }
+    ],
+    "single": true,
+    "wholeChart": 28,
+    "titles": [
+      "NIV Bible Study Commentary",
+      "The NIV Bible Study Commentary"
+    ]
+  },
+  {
+    "id": "peake",
+    "name": "Peake’s Commentary on the Bible",
+    "mark": "PEAKE",
+    "press": "Nelson",
+    "layout": "split",
+    "field": "#1d1918",
+    "ink": "#fff1d4",
+    "accent": "#be4219",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "The older jacket has black above burnt orange with a slim line of white at the join.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Peake’s Commentary on the Bible"
+        ],
+        "url": "https://bookbot.com/a/2542111"
+      }
+    ],
+    "single": true,
+    "wholeChart": 29,
+    "titles": [
+      "Peake’s Commentary on the Bible",
+      "Peake’s Commentary"
+    ]
+  },
+  {
+    "id": "south-asia",
+    "name": "South Asia Bible Commentary",
+    "mark": "SABC",
+    "press": "Z",
+    "layout": "lace",
+    "field": "#751442",
+    "ink": "#f5dba3",
+    "accent": "#b78839",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Gold over rich magenta, a fine patterned band and a darker purple foot.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "South Asia Bible Commentary"
+        ],
+        "url": "https://christianbooksworld.com/product/christian-books/english/biblical-commentary"
+      }
+    ],
+    "single": true,
+    "wholeChart": 30,
+    "titles": [
+      "South Asia Bible Commentary"
+    ]
+  },
+  {
+    "id": "teacher",
+    "name": "The Teacher’s Bible Commentary",
+    "mark": "TBC",
+    "press": "B",
+    "layout": "frame",
+    "field": "#d3afad",
+    "ink": "#43203d",
+    "accent": "#714d67",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Muted rose and mauve with an inset stepped frame and condensed dark title.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Teacher’s Bible Commentary"
+        ],
+        "url": "https://www.logos.com/product/7293/the-teachers-bible-commentary"
+      }
+    ],
+    "single": true,
+    "wholeChart": 31,
+    "titles": [
+      "The Teacher’s Bible Commentary",
+      "Teacher’s Bible Commentary"
+    ]
+  },
+  {
+    "id": "theological",
+    "name": "Theological Bible Commentary",
+    "mark": "TBC",
+    "press": "WJK",
+    "layout": "sprig",
+    "field": "#627b45",
+    "ink": "#fcfae8",
+    "accent": "#eee5b5",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "A single olive branch, sage field and ochre ends surround widely spaced pale capitals.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Theological Bible Commentary"
+        ],
+        "url": "https://bookscape.com/product-details/theological-bible-commentary-9780664267711"
+      }
+    ],
+    "single": true,
+    "wholeChart": 32,
+    "titles": [
+      "Theological Bible Commentary",
+      "The Theological Bible Commentary"
+    ]
+  },
+  {
+    "id": "tony-evans",
+    "name": "The Tony Evans Bible Commentary",
+    "mark": "TE",
+    "press": "H",
+    "layout": "frame",
+    "field": "#2d211e",
+    "ink": "#e7b756",
+    "accent": "#96683c",
+    "width": 53,
+    "height": 258,
+    "aliases": [],
+    "cues": "Nearly black brown leather with a thin recessed frame, small crown-like ornament and gold serif letters.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Tony Evans Bible Commentary"
+        ],
+        "url": "https://www.lifeway.com/en/product-family/nasb-tony-evans-study-bible"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Tony Evans Bible Commentary",
+      "Tony Evans Bible Commentary"
+    ],
+    "wholeChart": 35
+  },
+  {
+    "id": "transforming-word",
+    "name": "The Transforming Word: A One-Volume Commentary on the Bible",
+    "mark": "TTW",
+    "press": "ACU",
+    "layout": "engraved",
+    "field": "#c96529",
+    "ink": "#2c211c",
+    "accent": "#603520",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "The one-volume work uses an orange heading and fine sepia engraving, with dark narrow lettering.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Transforming Word: A One-Volume Commentary on the Bible"
+        ],
+        "url": "https://www.abebooks.com/Transforming-Word-One-Volume-Commentary-Bible-General/32010916891/bd"
+      }
+    ],
+    "single": true,
+    "wholeChart": 34,
+    "titles": [
+      "The Transforming Word: A One-Volume Commentary on the Bible",
+      "The Transforming Word",
+      "The Transforming Word: One-Volume Commentary on the Bible"
+    ],
+    "spineTitle": "The Transforming Word"
+  },
+  {
+    "id": "tyndale-concise",
+    "name": "Tyndale Concise Bible Commentary",
+    "mark": "TCBC",
+    "press": "T",
+    "layout": "seal",
+    "field": "#ebd8a9",
+    "ink": "#67372a",
+    "accent": "#a43f2c",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Pale tan paper with a curved red cap, fine burgundy letters and a diamond ornament.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Tyndale Concise Bible Commentary"
+        ],
+        "url": "https://knihobot.cz/a/1995786"
+      }
+    ],
+    "single": true,
+    "wholeChart": 36,
+    "titles": [
+      "Tyndale Concise Bible Commentary",
+      "Tyndale Bible Commentary"
+    ]
+  },
+  {
+    "id": "wesley-whole",
+    "name": "Wesley One Volume Commentary",
+    "mark": "WES",
+    "press": "A",
+    "layout": "label",
+    "field": "#0b4932",
+    "ink": "#26201e",
+    "accent": "#f9f7ed",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Fir-green surround and a tall white rectangle with dark serif lettering and a slim grey band.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Wesley One Volume Commentary"
+        ],
+        "url": "https://www.abingdonpress.com/product/9781501823916/"
+      }
+    ],
+    "single": true,
+    "wholeChart": 37,
+    "titles": [
+      "Wesley One Volume Commentary",
+      "Wesley One-Volume Commentary",
+      "Wesley’s One-Volume Commentary"
+    ]
+  },
+  {
+    "id": "wycliffe",
+    "name": "The Wycliffe Bible Commentary",
+    "mark": "WBC",
+    "press": "Moody",
+    "layout": "seal",
+    "field": "#16181c",
+    "ink": "#f3ddb7",
+    "accent": "#207ba1",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "A large blue circular device with a red centre on black, framed by thin gold lines.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Wycliffe Bible Commentary"
+        ],
+        "url": "https://www.ebay.com/itm/226021023253"
+      }
+    ],
+    "single": true,
+    "wholeChart": 39,
+    "titles": [
+      "The Wycliffe Bible Commentary",
+      "Wycliffe Bible Commentary"
+    ]
+  },
+  {
+    "id": "zondervan",
+    "name": "Zondervan Bible Commentary",
+    "mark": "ZBC",
+    "press": "Z",
+    "layout": "triptych",
+    "field": "#f2e7ca",
+    "ink": "#302420",
+    "accent": "#97522b",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Pale parchment between a row of ancient objects and warm bands inspired by desert dunes.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Zondervan Bible Commentary"
+        ],
+        "url": "https://www.olivetree.com/store/product/21010"
+      }
+    ],
+    "single": true,
+    "wholeChart": 40,
+    "titles": [
+      "Zondervan Bible Commentary",
+      "Zondervan Bible Commentary: One-Volume Illustrated Edition",
+      "Zondervan Bible Commentary, One-Volume Illustrated Edition"
+    ]
+  },
+  {
+    "id": "kjv-z",
+    "name": "Zondervan King James Version Commentary",
+    "mark": "KJV",
+    "press": "Z",
+    "layout": "vista",
+    "field": "#849886",
+    "ink": "#18251d",
+    "accent": "#262321",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Muted sage cloth, narrow black Testament label and a cool seascape at the head.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Zondervan King James Version Commentary"
+        ],
+        "url": "https://shopee.ph/kjv.ph"
+      }
+    ],
+    "single": true,
+    "wholeChart": 18,
+    "titles": [
+      "Zondervan King James Version Commentary",
+      "Zondervan King James Version Commentary: Old Testament",
+      "Zondervan King James Version Commentary: New Testament"
+    ],
+    "spineTitle": "King James Commentary"
+  },
+  {
+    "id": "z-niv",
+    "name": "Zondervan NIV Bible Commentary",
+    "mark": "NIV",
+    "press": "Z",
+    "layout": "frame",
+    "field": "#26386c",
+    "ink": "#f7ede2",
+    "accent": "#ad8058",
+    "width": 51,
+    "height": 253,
+    "aliases": [],
+    "cues": "Blue for the Old Testament and claret for the New Testament. Each has a thin gilt rule, tall light lettering and a short volume label.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "New Testament"
+        ],
+        "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=330495869"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "Old Testament",
+          "New Testament"
+        ],
+        "url": "https://www.abebooks.com/9780882231204/Zondervan-NIV-Bible-Commentary-Volume-0882231200/plp"
+      }
+    ],
+    "single": true,
+    "wholeChart": 41,
+    "titles": [
+      "Zondervan NIV Bible Commentary",
+      "Zondervan NIV Bible Commentary, Volume 1: Old Testament",
+      "Zondervan NIV Bible Commentary, Volume 2: New Testament",
+      "NIV Bible Commentary, Volume 2: New Testament",
+      "Zondervan NIV Bible Commentary: Volume 1, Old Testament",
+      "Zondervan NIV Bible Commentary: Volume 2, New Testament"
+    ],
+    "ntField": "#63253d"
+  }
+]

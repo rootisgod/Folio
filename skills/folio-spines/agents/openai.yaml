@@ -1,0 +1,4 @@
+interface:
+  display_name: "Folio Spines"
+  short_description: "Draw Folio book spines from photos and series references"
+  default_prompt: "Use $folio-spines to add or refine the commentary series in my photo and update the Folio spine guide."

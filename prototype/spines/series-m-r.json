@@ -1,0 +1,1814 @@
+[
+  {
+    "id": "macnt",
+    "name": "The MacArthur New Testament Commentary",
+    "mark": "MAC",
+    "press": "Moody",
+    "layout": "label",
+    "field": "#75201c",
+    "ink": "#382014",
+    "accent": "#f5e5bc",
+    "width": 40,
+    "height": 246,
+    "aliases": [
+      "MacArthur New Testament Commentary Series",
+      "John MacArthur New Testament Commentary",
+      "MacArthur Commentary",
+      "MacNT"
+    ],
+    "cues": "A cream inset on deep red, gold rules and a black cartouche for each book name.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Matthew 1-7"
+        ],
+        "url": "https://bestcommentaries.com/book/4933/matthew-john-macarthur",
+        "by": "MacArthur"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke 6-10"
+        ],
+        "url": "https://bestcommentaries.com/book/10442/0802408729-luke-6-10-john-macarthur",
+        "by": "MacArthur"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke 1-5"
+        ],
+        "url": "https://bestcommentaries.com/book/11642/0802408710-luke-1-5-john-macarthur",
+        "by": "MacArthur"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "Acts",
+          "Ephesians",
+          "Titus",
+          "Philippians",
+          "Romans"
+        ],
+        "url": "https://shop.gty.org/store/commentaries/43SET/the-macarthur-new-testament-complete-33volume-commentary-set-plus-index-hardcover"
+      }
+    ],
+    "chart": 42
+  },
+  {
+    "id": "mhc",
+    "name": "Matthew Henry’s Commentary",
+    "mark": "MHC",
+    "press": "H",
+    "layout": "leather",
+    "field": "#284545",
+    "ink": "#f4d899",
+    "accent": "#b3985e",
+    "width": 50,
+    "height": 247,
+    "aliases": [
+      "Matthew Henry’s Commentary on the Whole Bible",
+      "Matthew Henry's Commentary on the Bible",
+      "Matthew Henry's Commentaries",
+      "Matthew Henry Commentary",
+      "Matthew Henry’s Complete Commentary on the Whole Bible"
+    ],
+    "cues": "The six-volume hardback has deep green cloth with gilt capitals, a small central volume number and fine gold rules.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Volume I",
+          "Volume II",
+          "Volume III",
+          "Volume IV",
+          "Volume V",
+          "Volume VI"
+        ],
+        "url": "https://bookstore.prts.edu/products/matthew-henry-commentary-6-vol-complete-set"
+      }
+    ],
+    "chart": 30
+  },
+  {
+    "id": "mentor",
+    "name": "Mentor Commentaries",
+    "mark": "MENTOR",
+    "press": "CF",
+    "layout": "split",
+    "field": "#e3dfbd",
+    "ink": "#7c1127",
+    "accent": "#850e26",
+    "width": 44,
+    "height": 253,
+    "aliases": [
+      "Mentor Commentary",
+      "A Mentor Commentary",
+      "Mentor Commentary Series"
+    ],
+    "cues": "Pale straw above a claret block, a red serif title at the join and a small dark upright tab.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus: A Mentor Commentary"
+        ],
+        "url": "https://bestcommentaries.com/book/3576/1857926145-exodus-a-mentor-commentary-john-l-mackay",
+        "by": "Mackay"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus: A Mentor Commentary"
+        ],
+        "url": "https://bestcommentaries.com/book/4487/184550044X-leviticus-a-mentor-commentary-robert-vasholz",
+        "by": "Vasholz"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "1 and 2 Chronicles: A Mentor Commentary"
+        ],
+        "url": "https://bestcommentaries.com/book/3577/1845501446-1-and-2-chronicles-a-mentor-commentary-richard-l-pratt-jr",
+        "by": "Pratt Jr."
+      }
+    ],
+    "chart": 43
+  },
+  {
+    "id": "nac",
+    "name": "New American Commentary",
+    "mark": "NAC",
+    "press": "B&H",
+    "layout": "crossbar",
+    "field": "#22538a",
+    "ink": "#fdf4d9",
+    "accent": "#802239",
+    "width": 42,
+    "height": 254,
+    "aliases": [
+      "New American Commentary Series",
+      "The New American Commentary: An Exegetical and Theological Exposition of Holy Scripture"
+    ],
+    "cues": "The B&H jackets run blue for the Old Testament and claret for the New. A narrow gold-edged NAC band in the opposite colour separates the title from the author. The number sits at the foot. A bare hardback can look different.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Genesis 1–11:26",
+          "Exodus",
+          "Leviticus",
+          "Numbers",
+          "Deuteronomy",
+          "1, 2 Samuel",
+          "Proverbs, Ecclesiastes, Song of Songs",
+          "Daniel",
+          "Matthew",
+          "Mark",
+          "Luke",
+          "John 12–21",
+          "Acts",
+          "Romans",
+          "Galatians",
+          "James",
+          "Revelation"
+        ],
+        "url": "https://bhacademic.bhpublishinggroup.com/wp-content/uploads/2021/07/2016-BH-Academic-Catalog-v4.pdf#page=28"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis 1–11:26"
+        ],
+        "url": "https://bestcommentaries.com/book/3583/genesis-kenneth-a-mathews",
+        "by": "Mathews"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus"
+        ],
+        "url": "https://bestcommentaries.com/book/3585/0805401024-exodus-douglas-stuart",
+        "by": "Stuart"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus"
+        ],
+        "url": "https://bestcommentaries.com/book/3586/0805401032-leviticus-mark-f-rooker",
+        "by": "Rooker"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "1, 2 Samuel"
+        ],
+        "url": "https://www.ebay.com/itm/185912382236",
+        "by": "Bergen"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "Proverbs, Ecclesiastes, Song of Songs"
+        ],
+        "url": "https://www.ebay.com/itm/296003159218",
+        "by": "Garrett"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "Romans"
+        ],
+        "url": "https://www.ebay.ca/itm/133878858520",
+        "by": "Mounce"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Romans"
+        ],
+        "url": "https://www.ebay.com/p/15038714897",
+        "by": "Mounce"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "John 12–21"
+        ],
+        "url": "https://www.ebay.com/p/2272285",
+        "by": "Borchert"
+      }
+    ],
+    "ntField": "#701932",
+    "ntAccent": "#275b90",
+    "previewNames": [
+      "Genesis 1–11:26",
+      "Exodus",
+      "Romans"
+    ],
+    "previewAuthors": [
+      "Mathews",
+      "Stuart",
+      "Mounce"
+    ],
+    "bookNumbers": {
+      "Genesis": {
+        "1": "1A",
+        "11": "1B"
+      },
+      "Exodus": 2,
+      "Leviticus": "3A",
+      "Numbers": "3B",
+      "Deuteronomy": 4,
+      "Joshua": 5,
+      "Judges": 6,
+      "1 Samuel": 7,
+      "1 Kings": 8,
+      "1 Chronicles": 9,
+      "Ezra": 10,
+      "Job": 11,
+      "Psalms": {
+        "1": 12,
+        "73": 13
+      },
+      "Proverbs": 14,
+      "Isaiah": {
+        "1": "15A",
+        "40": "15B"
+      },
+      "Jeremiah": 16,
+      "Ezekiel": 17,
+      "Daniel": 18,
+      "Hosea": "19A",
+      "Amos": "19B",
+      "Micah": 20,
+      "Haggai": "21A",
+      "Zechariah": "21B",
+      "Matthew": 22,
+      "Mark": 23,
+      "Luke": 24,
+      "John": {
+        "1": "25A",
+        "12": "25B"
+      },
+      "Acts": 26,
+      "Romans": 27,
+      "1 Corinthians": 28,
+      "2 Corinthians": 29,
+      "Galatians": 30,
+      "Ephesians": 31,
+      "Philippians": 32,
+      "1 Thessalonians": 33,
+      "1 Timothy": 34,
+      "Hebrews": 35,
+      "James": 36,
+      "1 Peter": 37,
+      "1 John": 38,
+      "Revelation": 39
+    },
+    "chart": 45
+  },
+  {
+    "id": "nacsbt",
+    "name": "New American Commentary Studies in Bible & Theology",
+    "mark": "NAC-SBT",
+    "press": "B&H",
+    "layout": "glow",
+    "field": "#42728b",
+    "ink": "#f9f2dc",
+    "accent": "#e3f6f3",
+    "alternates": [
+      "#795849",
+      "#8b354b"
+    ],
+    "width": 38,
+    "height": 237,
+    "aliases": [
+      "New American Commentary Studies in Bible and Theology Series",
+      "NAC Studies in Bible & Theology"
+    ],
+    "cues": "Dusty blue, clay and wine jackets share a white fine border and a small cross in a central burst of light.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Believer's Baptism: Sign of the New Covenant in Christ (New American Commentary Studies in Bible & Theology)"
+        ],
+        "url": "https://bestcommentaries.com/book/10540/0805432493-believers-baptism-sign-of-the-new-coven-"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The End of the Law: Mosaic Covenant in Pauline Theology"
+        ],
+        "url": "https://bestcommentaries.com/book/10745/080544842X-the-end-of-the-law-mosaic-covenant-in-p-jason-c-meyer",
+        "by": "Meyer"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Enthroned on Our Praise: An Old Testament Theology of Worship"
+        ],
+        "url": "https://bestcommentaries.com/book/10747/0805443843-enthroned-on-our-praise-an-old-testamen-timothy-m-pierce",
+        "by": "Pierce"
+      }
+    ]
+  },
+  {
+    "id": "nbbc",
+    "name": "New Beacon Bible Commentary",
+    "mark": "NBBC",
+    "press": "BHP",
+    "layout": "seal",
+    "field": "#f8f8f6",
+    "ink": "#397345",
+    "accent": "#90988a",
+    "width": 39,
+    "height": 235,
+    "aliases": [
+      "New Beacon Bible Commentaries",
+      "New Beacon Bible Commentary Series"
+    ],
+    "cues": "White ground, slender spaced green title and a small grey object reduced to an engraved oval.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis 1–11: A Commentary in the Wesleyan Tradition"
+        ],
+        "url": "https://bestcommentaries.com/book/6829/0834124033-genesis-1-11-a-commentary-in-the-wesley-joseph-coleson",
+        "by": "Coleson"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis 12–50: A Commentary in the Wesleyan Tradition"
+        ],
+        "url": "https://bestcommentaries.com/book/16740/B07YZKPPFZ-genesis-12-50-a-commentary-in-the-wesle-alex-varughese-and-christina-bohn",
+        "by": "Varughese"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus: A Commentary in the Wesleyan Tradition"
+        ],
+        "url": "https://bestcommentaries.com/book/6859/0834135604-exodus-a-commentary-in-the-wesleyan-tra-h-junia-pokrifka",
+        "by": "Pokrifka"
+      }
+    ],
+    "chart": 46
+  },
+  {
+    "id": "ncbc",
+    "name": "New Cambridge Bible Commentary",
+    "mark": "NCBC",
+    "press": "CUP",
+    "layout": "seal",
+    "field": "#d9a42b",
+    "ink": "#202322",
+    "accent": "#254f92",
+    "width": 41,
+    "height": 239,
+    "aliases": [
+      "New Cambridge Bible Commentaries"
+    ],
+    "cues": "Ochre and golden yellow with blue caps and a subdued central medallion.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis"
+        ],
+        "url": "https://bestcommentaries.com/book/5501/052100067X-genesis-bill-t-arnold",
+        "by": "Arnold"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus"
+        ],
+        "url": "https://bestcommentaries.com/book/3622/0521002915-exodus-carol-l-meyers",
+        "by": "Meyers"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Judges and Ruth"
+        ],
+        "url": "https://bestcommentaries.com/book/3623/0521000661-judges-and-ruth-victor-h-matthews",
+        "by": "Matthews"
+      }
+    ],
+    "chart": 47
+  },
+  {
+    "id": "ncb",
+    "name": "New Century Bible Commentary",
+    "mark": "NCB",
+    "press": "E",
+    "layout": "chevron",
+    "field": "#fcfbf4",
+    "ink": "#592231",
+    "accent": "#0a5d39",
+    "width": 37,
+    "height": 231,
+    "aliases": [
+      "New Century Bible Commentaries",
+      "New Century Bible",
+      "NCBC Series, New Century"
+    ],
+    "cues": "A distinctive stacked V of yellow, lime and green below a narrow dark red title on white.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus"
+        ],
+        "url": "https://bestcommentaries.com/book/4393/0551008431-exodus-j-p-hyatt",
+        "by": "Hyatt"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Numbers"
+        ],
+        "url": "https://bestcommentaries.com/book/4363/0802807909-numbers-eryl-w-davies",
+        "by": "Davies"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Deuteronomy"
+        ],
+        "url": "https://bestcommentaries.com/book/6348/080281882X-deuteronomy-andrew-d-h-mayes",
+        "by": "Mayes"
+      }
+    ],
+    "chart": 48
+  },
+  {
+    "id": "ncol",
+    "name": "New Collegeville Bible Commentary",
+    "mark": "NCOL",
+    "press": "LP",
+    "layout": "gallery",
+    "field": "#f0ddb1",
+    "ink": "#1f3454",
+    "accent": "#33768a",
+    "width": 41,
+    "height": 240,
+    "aliases": [
+      "New Collegeville Bible Commentaries",
+      "NColBC"
+    ],
+    "cues": "Pale sand and dark blue type with an irregular block of colour inspired by the illustrated panels.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Introduction to the Bible"
+        ],
+        "url": "https://bestcommentaries.com/book/10524/0814628354-introduction-to-the-bible-gregory-w-dawes",
+        "by": "Dawes"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "New Testament"
+        ],
+        "url": "https://bestcommentaries.com/book/11288/0814632602-new-testament-"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Old Testament"
+        ],
+        "url": "https://bestcommentaries.com/book/16747/0814635806-old-testament-"
+      }
+    ]
+  },
+  {
+    "id": "nccs",
+    "name": "New Covenant Commentary Series",
+    "mark": "NCCS",
+    "press": "C",
+    "layout": "lava",
+    "field": "#fdfbf7",
+    "ink": "#303132",
+    "accent": "#c73a1f",
+    "width": 38,
+    "height": 234,
+    "aliases": [
+      "New Covenant Commentary",
+      "New Covenant Commentaries"
+    ],
+    "cues": "A large charcoal sans-serif title, fine red author and a burnt-orange field of broken, dark circles.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Mark"
+        ],
+        "url": "https://bestcommentaries.com/book/5083/1608995127-mark-kim-huat-tan",
+        "by": "Tan"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/5084/1620324393-luke-diane-g-chen",
+        "by": "Chen"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "John"
+        ],
+        "url": "https://bestcommentaries.com/book/5085/1606089064-john-jey-j-kanagaraj",
+        "by": "Kanagaraj"
+      }
+    ]
+  },
+  {
+    "id": "nibc",
+    "name": "New International Biblical Commentary",
+    "mark": "NIBC",
+    "press": "H",
+    "layout": "spectrum",
+    "field": "#e7dfcc",
+    "ink": "#231b2c",
+    "accent": "#753650",
+    "width": 39,
+    "height": 235,
+    "aliases": [
+      "New International Biblical Commentary on the New Testament",
+      "New International Biblical Commentary on the Old Testament",
+      "NIBCNT",
+      "NIBCOT"
+    ],
+    "cues": "Cream paper, compact black type and a rainbow swatch with a white cross. These earlier jackets also appear under Understanding the Bible.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Matthew"
+        ],
+        "url": "https://bestcommentaries.com/book/3627/0943575184-matthew-robert-h-mounce",
+        "by": "Mounce"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Mark"
+        ],
+        "url": "https://bestcommentaries.com/book/3628/0943575168-mark-larry-w-hurtado",
+        "by": "Hurtado"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/3629/0943575311-luke-craig-a-evans",
+        "by": "Evans"
+      }
+    ],
+    "chart": 49
+  },
+  {
+    "id": "nicnt",
+    "name": "New International Commentary on the New Testament",
+    "mark": "NICNT",
+    "press": "E",
+    "layout": "cameo",
+    "field": "#87333b",
+    "ink": "#fff4dd",
+    "accent": "#c37970",
+    "width": 46,
+    "height": 260,
+    "aliases": [
+      "New International Commentary on the NT",
+      "NIC New Testament",
+      "The New International Commentary on the New Testament Series"
+    ],
+    "cues": "These later jackets place a single red-tinted painting between two wine-coloured bands, with fine cream lettering.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel of Matthew"
+        ],
+        "url": "https://bestcommentaries.com/book/3656/080282501X-the-gospel-of-matthew-r-t-france",
+        "by": "France"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel of Mark"
+        ],
+        "url": "https://bestcommentaries.com/book/3657/0802825028-the-gospel-of-mark-william-l-lane",
+        "by": "Lane"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel of Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/3658/0802823157-the-gospel-of-luke-joel-b-green",
+        "by": "Green"
+      }
+    ],
+    "pair": "nic",
+    "testament": "NT",
+    "chart": 50
+  },
+  {
+    "id": "nicot",
+    "name": "New International Commentary on the Old Testament",
+    "mark": "NICOT",
+    "press": "E",
+    "layout": "cameo",
+    "field": "#26466a",
+    "ink": "#f4f1dd",
+    "accent": "#91b2c2",
+    "width": 46,
+    "height": 260,
+    "aliases": [
+      "New International Commentary on the OT",
+      "NIC Old Testament",
+      "The New International Commentary on the Old Testament Series"
+    ],
+    "cues": "Fine pale type on blue with a quiet tonal vignette between darker end bands, echoing the angel painting.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Book of Genesis: Chapters 1–17"
+        ],
+        "url": "https://bestcommentaries.com/book/3674/the-book-of-genesis-victor-p-hamilton",
+        "by": "Hamilton"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Book of Leviticus"
+        ],
+        "url": "https://bestcommentaries.com/book/3676/0802825222-the-book-of-leviticus-gordon-j-wenham",
+        "by": "Wenham"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Book of Numbers"
+        ],
+        "url": "https://bestcommentaries.com/book/3677/0802825230-the-book-of-numbers-timothy-r-ashley",
+        "by": "Ashley"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "The Book of Isaiah, Chapters 1–39",
+          "The Book of Joshua",
+          "The Book of Genesis: Chapters 1–17",
+          "The Book of Genesis, Chapters 18–50"
+        ],
+        "url": "https://offerup.com/item/detail/bbf3204b-12b1-3dcc-8d6f-b60bd41fa24e"
+      }
+    ],
+    "pair": "nic",
+    "testament": "OT",
+    "chart": 50
+  },
+  {
+    "id": "nigtc",
+    "name": "New International Greek Testament Commentary",
+    "mark": "NIGTC",
+    "press": "E",
+    "layout": "type",
+    "field": "#ddd0b2",
+    "ink": "#29181e",
+    "accent": "#82182f",
+    "width": 46,
+    "height": 252,
+    "aliases": [
+      "New International Greek Testament Commentaries"
+    ],
+    "cues": "Black condensed lines and a burgundy centre panel of oversized Greek letterforms on sand.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel of Mark"
+        ],
+        "url": "https://bestcommentaries.com/book/3697/0802824463-the-gospel-of-mark-r-t-france",
+        "by": "France"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel of Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/3698/0802835120-the-gospel-of-luke-i-howard-marshall",
+        "by": "Marshall"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Epistle to the Romans"
+        ],
+        "url": "https://bestcommentaries.com/book/5322/080282448X-the-epistle-to-the-romans-richard-n-longenecker",
+        "by": "Longenecker"
+      }
+    ],
+    "chart": 51
+  },
+  {
+    "id": "nib",
+    "name": "The New Interpreter’s Bible",
+    "mark": "NIB",
+    "press": "A",
+    "layout": "label",
+    "field": "#241e1c",
+    "ink": "#f5df9c",
+    "accent": "#0b5444",
+    "width": 51,
+    "height": 264,
+    "aliases": [
+      "New Interpreter’s Bible Commentary",
+      "New Interpreter’s Bible: A Commentary in Twelve Volumes",
+      "The New Interpreter’s Bible, Volumes I–XII"
+    ],
+    "cues": "Near-black cloth with a green title panel, gold rules and a small bronze fan above the volume number.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis to Leviticus"
+        ],
+        "url": "https://bestcommentaries.com/book/5922/0687278147-genesis-to-leviticus-terence-e-fretheim-walter-brueggemann-and-walter-c",
+        "by": "Fretheim"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Numbers to Samuel"
+        ],
+        "url": "https://bestcommentaries.com/book/5926/0687278155-numbers-to-samuel-thomas-b-dozeman-ronald-e-clements-robert-b-coote-",
+        "by": "Dozeman"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Kings to Judith"
+        ],
+        "url": "https://bestcommentaries.com/book/5933/0687278163-kings-to-judith-choon-leong-seow-leslie-c-allen-ralph-w-klein-sidn",
+        "by": "Seow"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "Genesis to Leviticus",
+          "Numbers to Samuel",
+          "Kings to Judith"
+        ],
+        "url": "https://books.rakuten.co.jp/rb/6902142/"
+      }
+    ],
+    "chart": 52
+  },
+  {
+    "id": "nte",
+    "name": "New Testament for Everyone",
+    "mark": "NTE",
+    "press": "SPCK",
+    "layout": "pocket",
+    "field": "#cc6020",
+    "ink": "#272421",
+    "accent": "#f7f4e2",
+    "alternates": [
+      "#24708c",
+      "#818537",
+      "#b33757"
+    ],
+    "width": 34,
+    "height": 219,
+    "aliases": [
+      "For Everyone New Testament",
+      "The New Testament for Everyone Commentary Series",
+      "N. T. Wright for Everyone",
+      "New Testament for Everyone Series"
+    ],
+    "cues": "On the newer shelf the spines are grouped in orange, blue, olive and raspberry, with pale feet and dark type. Earlier covers use squares.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Matthew, part 1",
+          "Mark",
+          "Luke",
+          "John, part 1",
+          "Revelation"
+        ],
+        "url": "https://www.walmart.com/ip/15911451"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Matthew, part 1"
+        ],
+        "url": "https://bestcommentaries.com/book/3755/matthew-for-everyone-n-t-wright",
+        "by": "Wright"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Mark"
+        ],
+        "url": "https://bestcommentaries.com/book/3757/0281052999-mark-for-everyone-n-t-wright",
+        "by": "Wright"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/3758/0281053006-luke-for-everyone-n-t-wright",
+        "by": "Wright"
+      }
+    ],
+    "pair": "everyone",
+    "testament": "NT",
+    "chart": 27
+  },
+  {
+    "id": "ntl",
+    "name": "The New Testament Library",
+    "mark": "NTL",
+    "press": "WJK",
+    "layout": "library",
+    "field": "#0078a5",
+    "ink": "#272428",
+    "accent": "#262125",
+    "alternates": [
+      "#bc4243",
+      "#342f80"
+    ],
+    "width": 42,
+    "height": 247,
+    "aliases": [
+      "New Testament Library Commentary",
+      "New Testament Library Series"
+    ],
+    "cues": "On the photographed Colossians paperback the title sits on black, above a white panel with a small tree and a coloured author block. The colour changes by volume.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Matthew"
+        ],
+        "url": "https://bestcommentaries.com/book/5520/066423061X-matthew-r-alan-culpepper",
+        "by": "Culpepper"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Mark"
+        ],
+        "url": "https://bestcommentaries.com/book/3751/0664221076-mark-m-eugene-boring",
+        "by": "Boring"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/5521/0664221068-luke-john-t-carroll",
+        "by": "Carroll"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "Colossians"
+        ],
+        "url": "https://www.midwaybook.com/pages/books/87100/jerry-l-sumney/colossians-a-commentary-the-new-testament-library"
+      }
+    ],
+    "bookFields": {
+      "Matthew": "#bc4243",
+      "Mark": "#0078a5",
+      "Luke": "#342f80",
+      "Colossians": "#0c585a"
+    },
+    "chart": 54
+  },
+  {
+    "id": "nivac",
+    "name": "NIV Application Commentary",
+    "mark": "NIV",
+    "press": "Z",
+    "layout": "application",
+    "field": "#faf9f2",
+    "ink": "#212332",
+    "accent": "#ac571a",
+    "width": 44,
+    "height": 251,
+    "aliases": [
+      "NIVAC",
+      "The NIV Application Commentary Series",
+      "NIV Application Commentary Old Testament",
+      "NIV Application Commentary New Testament"
+    ],
+    "cues": "White cloth with tall two-tone serif lettering, oversized NIV initials, a black author label and a warm gold imprint.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "John",
+          "Acts",
+          "Romans"
+        ],
+        "url": "https://koorong.com/product/nivac-nt-niv-application-commentary-new-testament-set_9780310118275"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis"
+        ],
+        "url": "https://bestcommentaries.com/book/3709/0310206170-genesis-john-h-walton",
+        "by": "Walton"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus"
+        ],
+        "url": "https://bestcommentaries.com/book/3710/0310206073-exodus-peter-enns",
+        "by": "Enns"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus, Numbers"
+        ],
+        "url": "https://bestcommentaries.com/book/3711/0310210887-leviticus-numbers-roy-e-gane",
+        "by": "Gane"
+      }
+    ],
+    "previewAuthors": [
+      "Burge",
+      "Fernando",
+      "Moo"
+    ],
+    "chart": 53
+  },
+  {
+    "id": "nyabs",
+    "name": "Not Your Average Bible Study",
+    "mark": "NYABS",
+    "press": "L",
+    "layout": "silhouette",
+    "field": "#ac3846",
+    "ink": "#fef6e7",
+    "accent": "#351921",
+    "alternates": [
+      "#b35916",
+      "#515e18",
+      "#37366b",
+      "#216344"
+    ],
+    "width": 34,
+    "height": 222,
+    "aliases": [
+      "Not Your Average Bible Study Series",
+      "Not Your Average Bible Studies"
+    ],
+    "cues": "Vivid single colours, a dark translucent object behind hand-set white letters and a small vertical black tab.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Ruth"
+        ],
+        "url": "https://www.logos.com/product/52255/ruth-hope-for-the-marginalized"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "James"
+        ],
+        "url": "https://www.logos.com/product/52253/james-simply-the-gospel"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Romans"
+        ],
+        "url": "https://www.logos.com/product/145345/romans-nothing-but-grace"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Malachi",
+          "James",
+          "1–3 John"
+        ],
+        "url": "https://www.logos.com/product/42409/not-your-average-bible-study-series"
+      }
+    ],
+    "bookFields": {
+      "Ruth": "#b84253",
+      "James": "#b75915",
+      "Romans": "#586400",
+      "Malachi": "#1c713e",
+      "1 John": "#37366b"
+    }
+  },
+  {
+    "id": "ote",
+    "name": "Old Testament for Everyone",
+    "mark": "OTE",
+    "press": "SPCK",
+    "layout": "everyone",
+    "field": "#8db529",
+    "ink": "#fffcdd",
+    "accent": "#22261b",
+    "width": 34,
+    "height": 219,
+    "aliases": [
+      "For Everyone Old Testament",
+      "Old Testament for Everyone Series"
+    ],
+    "cues": "The photographed Goldingay spines are lime green with bold off-white titles, dark author names and a small dark imprint. The landscape is on the front cover.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis for Everyone: Part 1: Chapters 1-16"
+        ],
+        "url": "https://bestcommentaries.com/book/14797/0664233740-genesis-for-everyone-part-1-chapters-1--john-goldingay",
+        "by": "Goldingay"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis for Everyone: Part 2: Chapters 17-50"
+        ],
+        "url": "https://bestcommentaries.com/book/14798/0664233759-genesis-for-everyone-part-2-chapters-17-john-goldingay",
+        "by": "Goldingay"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus and Leviticus for Everyone"
+        ],
+        "url": "https://bestcommentaries.com/book/14796/0664233767-exodus-and-leviticus-for-everyone-john-goldingay",
+        "by": "Goldingay"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "Genesis for Everyone: Part 2: Chapters 17-50",
+          "Exodus and Leviticus for Everyone",
+          "Numbers and Deuteronomy for Everyone"
+        ],
+        "url": "https://www.ebay.com/itm/405096976385"
+      }
+    ],
+    "pair": "everyone",
+    "testament": "OT",
+    "previewAuthors": [
+      "Goldingay",
+      "Goldingay",
+      "Goldingay"
+    ],
+    "previewLabels": [
+      "Genesis · 1",
+      "Genesis · 2",
+      "Exodus & Leviticus"
+    ],
+    "chart": 27
+  },
+  {
+    "id": "otl",
+    "name": "The Old Testament Library",
+    "mark": "OTL",
+    "press": "WJK",
+    "layout": "library",
+    "field": "#008876",
+    "ink": "#303625",
+    "accent": "#171518",
+    "alternates": [
+      "#a7563b",
+      "#80948e"
+    ],
+    "width": 42,
+    "height": 247,
+    "aliases": [
+      "Old Testament Library Commentary",
+      "Old Testament Library Series"
+    ],
+    "cues": "The photographed Exodus jacket wraps its near-black head, ivory middle strip and terracotta lower block around the spine. Genesis uses teal and Leviticus sage. A small leaf sits in the ivory strip.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis"
+        ],
+        "url": "https://bestcommentaries.com/book/3771/0664209572-genesis-gerhard-von-rad",
+        "by": "Von Rad"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Book of Exodus"
+        ],
+        "url": "https://bestcommentaries.com/book/3772/0664209858-the-book-of-exodus-brevard-s-childs",
+        "by": "Childs"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus"
+        ],
+        "url": "https://bestcommentaries.com/book/3773/0664220649-leviticus-erhard-s-gerstenberger",
+        "by": "Gerstenberger"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "The Book of Exodus"
+        ],
+        "url": "https://www.rarebookcellar.com/pages/books/202679/brevard-s-childs/the-book-of-exodus-the-old-testament-library",
+        "by": "Childs"
+      }
+    ],
+    "bookFields": {
+      "Genesis": "#008876",
+      "Exodus": "#a7563b",
+      "Leviticus": "#80948e"
+    },
+    "chart": 54
+  },
+  {
+    "id": "open",
+    "name": "Open Your Bible Commentary",
+    "mark": "OPEN",
+    "press": "C4",
+    "layout": "type",
+    "field": "#851516",
+    "ink": "#f6df94",
+    "accent": "#fbbc26",
+    "width": 49,
+    "height": 254,
+    "aliases": [
+      "The Open Your Bible Commentary",
+      "Open Your Bible Old Testament Commentary",
+      "Open Your Bible New Testament Commentary"
+    ],
+    "cues": "Embossed gold lettering on a red or blue textured surface, with yellow or cyan for the Testament name.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Old Testament"
+        ],
+        "url": "https://www.everand.com/book/236812801/The-Open-Your-Bible-Old-Testament-Commentary-Page-by-Page"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "New Testament"
+        ],
+        "url": "https://www.olivetree.com/store/product/28660"
+      }
+    ],
+    "ntField": "#222f69",
+    "ntAccent": "#00aada"
+  },
+  {
+    "id": "osborne",
+    "name": "Osborne New Testament Commentaries",
+    "mark": "ONTC",
+    "press": "L",
+    "layout": "label",
+    "field": "#163742",
+    "ink": "#172834",
+    "accent": "#f1f0de",
+    "width": 39,
+    "height": 238,
+    "aliases": [
+      "Osborne New Testament Commentary",
+      "Osborne New Testament Commentaries Series"
+    ],
+    "cues": "Deep blue-green around a pale name label, with orange trim and a small circular seal.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke Verse by Verse"
+        ],
+        "url": "https://bestcommentaries.com/book/22281/1683592387-luke-verse-by-verse-grant-r-osborne",
+        "by": "Osborne"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "John Verse by Verse"
+        ],
+        "url": "https://bestcommentaries.com/book/22284/1683590759-john-verse-by-verse-grant-r-osborne",
+        "by": "Osborne"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Acts Verse by Verse"
+        ],
+        "url": "https://bestcommentaries.com/book/22283/1683592743-acts-verse-by-verse-grant-r-osborne",
+        "by": "Osborne"
+      }
+    ]
+  },
+  {
+    "id": "oxford",
+    "name": "Oxford Bible Commentary",
+    "mark": "OXBC",
+    "press": "OUP",
+    "layout": "glass",
+    "field": "#fffefb",
+    "ink": "#172940",
+    "accent": "#347875",
+    "width": 41,
+    "height": 244,
+    "aliases": [
+      "Oxford Bible Commentary Series"
+    ],
+    "cues": "The Oxford series uses white arcs, colour at the top and a band of dark outlines framing coloured glass.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Pentateuch"
+        ],
+        "url": "https://bestcommentaries.com/book/7362/0199580243-the-pentateuch-"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospels"
+        ],
+        "url": "https://bestcommentaries.com/book/7347/0199580251-the-gospels-john-muddiman-john-barton-john-muddiman-john-barto",
+        "by": "Muddiman"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Apocrypha"
+        ],
+        "url": "https://bestcommentaries.com/book/10862/0199650810-the-apocrypha-martin-goodman-john-barton-and-john-muddiman",
+        "by": "Goodman"
+      }
+    ],
+    "titles": [
+      "The Oxford Bible Commentary"
+    ]
+  },
+  {
+    "id": "paideia",
+    "name": "Paideia Commentaries on the New Testament",
+    "mark": "PAI",
+    "press": "Baker",
+    "layout": "split",
+    "field": "#962b21",
+    "ink": "#f4e5c3",
+    "accent": "#235958",
+    "width": 40,
+    "height": 235,
+    "aliases": [
+      "Paideia",
+      "Paideia Commentary",
+      "Paideia Commentaries"
+    ],
+    "cues": "A deep brick-red title panel sits above a narrow teal stripe and a parchment author block.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Matthew"
+        ],
+        "url": "https://bestcommentaries.com/book/4719/0801031923-matthew-charles-h-talbert",
+        "by": "Talbert"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Mark"
+        ],
+        "url": "https://bestcommentaries.com/book/4720/080103437X-mark-mary-ann-beavis",
+        "by": "Beavis"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/4721/0801031907-luke-mikeal-c-parsons",
+        "by": "Parsons"
+      }
+    ],
+    "chart": 55
+  },
+  {
+    "id": "people",
+    "name": "The People’s Bible Commentary",
+    "mark": "PBC",
+    "press": "CF",
+    "layout": "portrait",
+    "field": "#aa6738",
+    "ink": "#2a1c13",
+    "accent": "#d9b674",
+    "width": 37,
+    "height": 229,
+    "aliases": [
+      "People's Bible Commentary Series",
+      "The People’s Bible"
+    ],
+    "cues": "Copper leather effect with a strip of illustration, a small framed inset and strong dark serif letters.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis"
+        ],
+        "url": "https://bestcommentaries.com/book/14122/0758604157-genesis-john-c-jeske",
+        "by": "Jeske"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus"
+        ],
+        "url": "https://bestcommentaries.com/book/14112/0758604165-exodus-ernst-h-wendland",
+        "by": "Wendland"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus"
+        ],
+        "url": "https://bestcommentaries.com/book/14111/0758604173-leviticus-mark-lenz",
+        "by": "Lenz"
+      }
+    ]
+  },
+  {
+    "id": "pntc",
+    "name": "Pillar New Testament Commentary",
+    "mark": "PNTC",
+    "press": "E",
+    "layout": "column",
+    "field": "#eae4d7",
+    "ink": "#152a50",
+    "accent": "#16305a",
+    "width": 45,
+    "height": 259,
+    "aliases": [
+      "Pillar Commentary",
+      "Pillar New Testament Commentary Series",
+      "Pillar Commentaries on the New Testament"
+    ],
+    "cues": "A navy head carries a blue classical capital and small PNTC label above a tall ivory panel with dark serif type.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "The Gospel according to Mark",
+          "The Gospel according to John",
+          "The Letter to the Ephesians",
+          "The Letters to the Thessalonians",
+          "The Letters of John"
+        ],
+        "url": "https://www.wordandspirit.co.uk/2005/09/23/commentary-series-review-pillar-new-testament-commentary/"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel according to Matthew"
+        ],
+        "url": "https://bestcommentaries.com/book/3807/0802836968-the-gospel-according-to-matthew-leon-morris",
+        "by": "Morris"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel according to Mark"
+        ],
+        "url": "https://bestcommentaries.com/book/3808/0802837344-the-gospel-according-to-mark-james-r-edwards",
+        "by": "Edwards"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel according to Luke"
+        ],
+        "url": "https://bestcommentaries.com/book/4066/0802837352-the-gospel-according-to-luke-james-r-edwards",
+        "by": "Edwards"
+      }
+    ],
+    "previewAuthors": [
+      "Edwards",
+      "Carson",
+      "O’Brien"
+    ],
+    "chart": 56
+  },
+  {
+    "id": "potc",
+    "name": "Pillar Old Testament Commentary",
+    "mark": "POTC",
+    "press": "E",
+    "layout": "column",
+    "field": "#fffdf6",
+    "ink": "#5e4318",
+    "accent": "#d0a02a",
+    "width": 45,
+    "height": 259,
+    "aliases": [
+      "Pillar Commentary on the Old Testament",
+      "Pillar Old Testament Commentary Series"
+    ],
+    "cues": "The jacket uses a tall ochre classical column below a white title field with dark brown lettering.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Joshua"
+        ],
+        "url": "https://bestcommentaries.com/book/24832/0802879861-joshua-john-d-currid",
+        "by": "Currid"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "1 Chronicles"
+        ],
+        "url": "https://bestcommentaries.com/book/24833/0802879756-1-chronicles-gary-v-smith",
+        "by": "Smith"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Psalms 1–72"
+        ],
+        "url": "https://bestcommentaries.com/book/22684/0802879543-psalms-1-72-duane-a-garrett",
+        "by": "Garrett"
+      }
+    ]
+  },
+  {
+    "id": "whedon",
+    "name": "A Popular Commentary on the New Testament (Whedon)",
+    "mark": "WHEDON",
+    "press": "H&S",
+    "layout": "leather",
+    "field": "#4e4133",
+    "ink": "#f6db92",
+    "accent": "#b7995d",
+    "width": 38,
+    "height": 230,
+    "aliases": [
+      "Whedon’s Commentary on the New Testament",
+      "Whedon’s New Testament Commentary",
+      "Whedon’s Commentary",
+      "Whedon’s Commentary on the Old and New Testaments"
+    ],
+    "cues": "Worn brown-grey cloth with gilt labels, a fine square frame and a small ornament below the title. The newer digital covers use navy.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Luke–John"
+        ],
+        "url": "https://www.abebooks.com/COMMENTARY-GOSPELS-LUKE-JOHN-Intended-Popular-Use/32220682932/bd"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "1 Corinthians–2 Timothy"
+        ],
+        "url": "https://www.abebooks.com/servlet/BookDetailsPL?bi=32427544097"
+      },
+      {
+        "view": "spine",
+        "volumes": [
+          "Titus–Revelation"
+        ],
+        "url": "https://www.abebooks.com/servlet/BookDetailsPL?bi=32427548870"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Luke–John"
+        ],
+        "url": "https://verbum.com/product/157919/a-popular-commentary-on-the-new-testament-the-gospels-volume-ii-luke-john"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Acts–Romans"
+        ],
+        "url": "https://verbum.com/product/157920/a-popular-commentary-on-the-new-testament-volume-iii-acts-romans"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "1 Corinthians–2 Timothy"
+        ],
+        "url": "https://verbum.com/product/157921/a-popular-commentary-on-the-new-testament-volume-iv-i-corinthians-ii-timothy"
+      }
+    ],
+    "previewAuthors": [
+      "Whedon",
+      "Whedon",
+      "Whedon"
+    ]
+  },
+  {
+    "id": "preacher",
+    "name": "The Preacher’s Commentary",
+    "mark": "TPC",
+    "press": "Nelson",
+    "layout": "vista",
+    "field": "#ba6027",
+    "ink": "#fff3cb",
+    "accent": "#121717",
+    "width": 39,
+    "height": 231,
+    "aliases": [
+      "Preacher’s Commentary Series",
+      "The Preacher’s Commentary, Old Testament",
+      "The Preacher’s Commentary, New Testament",
+      "The Preacher's Commentary Series"
+    ],
+    "cues": "Amber light across the centre with black end blocks, bold white letters and a small blue tab.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis"
+        ],
+        "url": "https://bestcommentaries.com/book/3932/0785247742-genesis-d-stuart-briscoe",
+        "by": "Briscoe"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus"
+        ],
+        "url": "https://bestcommentaries.com/book/3933/0785247750-exodus-maxie-d-dunnam",
+        "by": "Dunnam"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus"
+        ],
+        "url": "https://bestcommentaries.com/book/3934/0785247769-leviticus-gary-w-demarest",
+        "by": "Demarest"
+      }
+    ],
+    "chart": 57
+  },
+  {
+    "id": "ptw",
+    "name": "Preaching the Word",
+    "mark": "PTW",
+    "press": "C",
+    "layout": "seal",
+    "field": "#f6f4ee",
+    "ink": "#282523",
+    "accent": "#ad945e",
+    "width": 43,
+    "height": 247,
+    "aliases": [
+      "Preaching the Word Commentary",
+      "Preaching the Word Series",
+      "Preaching the Word Commentary Series"
+    ],
+    "cues": "White spines carry a spare dark title and a tiny gold shield with a hairline rule. Earlier covers use more colour.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Matthew",
+          "Mark",
+          "Luke",
+          "John"
+        ],
+        "url": "https://scripturetruth.com/products/preaching-the-word-new-testament-commentary-set"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis: Beginning and Blessing"
+        ],
+        "url": "https://bestcommentaries.com/book/4909/1581346298-genesis-beginning-and-blessing-r-kent-hughes",
+        "by": "Hughes"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus: Saved for God's Glory"
+        ],
+        "url": "https://bestcommentaries.com/book/4912/1581344899-exodus-saved-for-gods-glory-philip-graham-ryken",
+        "by": "Ryken"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus: Holy God, Holy People"
+        ],
+        "url": "https://bestcommentaries.com/book/5544/1433506289-leviticus-holy-god-holy-people-kenneth-a-mathews",
+        "by": "Mathews"
+      }
+    ],
+    "chart": 58
+  },
+  {
+    "id": "reading",
+    "name": "Reading the Bible Today Series",
+    "mark": "RTBT",
+    "press": "Aquila",
+    "layout": "vista",
+    "field": "#f9f8f2",
+    "ink": "#29558d",
+    "accent": "#c99642",
+    "width": 34,
+    "height": 222,
+    "aliases": [
+      "Reading the Bible Today",
+      "RTBT Series"
+    ],
+    "cues": "White jackets with a narrow coloured head, a gold subtitle line and a different central vignette on each volume.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis"
+        ],
+        "url": "https://koorong.com/product/genesis-salvation-begins-reading-the-bible-today-series_9781875861835"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "1 Peter"
+        ],
+        "url": "https://youthworksmedia.net/products/1-peter-living-hope"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Mark"
+        ],
+        "url": "https://reformers.com.au/products/9781875861323-rtbt-mark-the-servant-king-barnett-paul"
+      }
+    ],
+    "bookInks": {
+      "1 Peter": "#4d7128",
+      "Genesis": "#2d6ca4",
+      "Mark": "#234a7e"
+    }
+  },
+  {
+    "id": "rcs",
+    "name": "Reformation Commentary on Scripture",
+    "mark": "RCS",
+    "press": "IVP",
+    "layout": "abbey",
+    "field": "#434808",
+    "ink": "#fdf2cd",
+    "accent": "#c7a147",
+    "width": 45,
+    "height": 252,
+    "aliases": [
+      "Reformation Commentaries on Scripture",
+      "Reformation Commentary"
+    ],
+    "cues": "A deep olive title column and a gold architectural cross pick up the edge of the church scene on each jacket.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis 1–11"
+        ],
+        "url": "https://bestcommentaries.com/book/6898/0830829512-genesis-1-11-"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Joshua, Judges, Ruth"
+        ],
+        "url": "https://bestcommentaries.com/book/6901/0830829547-joshua-judges-ruth-"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "1–2 Samuel, 1–2 Kings, 1–2 Chronicles"
+        ],
+        "url": "https://bestcommentaries.com/book/6902/0830829555-1-2-samuel-1-2-kings-1-2-chronicles-"
+      }
+    ],
+    "previewLabels": [
+      "Genesis 1–11",
+      "Joshua – Ruth",
+      "Samuel – Chronicles"
+    ],
+    "chart": 59
+  },
+  {
+    "id": "rec",
+    "name": "Reformed Expository Commentary",
+    "mark": "REC",
+    "press": "P&R",
+    "layout": "split",
+    "field": "#ae781c",
+    "ink": "#fff3d6",
+    "accent": "#702922",
+    "width": 44,
+    "height": 250,
+    "aliases": [
+      "Reformed Expository Commentaries",
+      "Reformed Expository Commentary Series"
+    ],
+    "cues": "Ochre over garnet with a pale serif title and a small monochrome square at the dividing line.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis"
+        ],
+        "url": "https://bestcommentaries.com/book/21791/1629957828-genesis-richard-d-phillips",
+        "by": "Phillips"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Deuteronomy"
+        ],
+        "url": "https://bestcommentaries.com/book/22885/1629959723-deuteronomy-trent-lee-casto",
+        "by": "Casto"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "1 Samuel"
+        ],
+        "url": "https://bestcommentaries.com/book/11140/1596381973-1-samuel-richard-d-phillips",
+        "by": "Phillips"
+      }
+    ],
+    "chart": 60
+  }
+]

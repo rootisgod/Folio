@@ -1,0 +1,923 @@
+[
+  {
+    "id": "applied-nt",
+    "name": "The Applied New Testament Commentary",
+    "mark": "NT",
+    "press": "Cook",
+    "layout": "label",
+    "field": "#145561",
+    "ink": "#181b1c",
+    "accent": "#f4c120",
+    "width": 50,
+    "height": 252,
+    "aliases": [],
+    "cues": "A deep teal jacket, yellow title tab and a small white footer, paired with the bronze Old Testament edition.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "The Applied New Testament Commentary"
+        ],
+        "url": "https://biblestore.in/collections/books"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Applied New Testament Commentary",
+      "Applied New Testament Commentary"
+    ],
+    "spineTitle": "Applied NT Commentary"
+  },
+  {
+    "id": "applied-ot",
+    "name": "The Applied Old Testament Commentary",
+    "mark": "OT",
+    "press": "Cook",
+    "layout": "label",
+    "field": "#844629",
+    "ink": "#1b1311",
+    "accent": "#f4c120",
+    "width": 50,
+    "height": 252,
+    "aliases": [],
+    "cues": "A bright yellow nameplate and dark title on a warm bronze ground. The New Testament volume is teal.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Applied Old Testament Commentary"
+        ],
+        "url": "https://christianbooksindia.com/product/the-applied-bible-commentary-on-old-testament-by-thomas-hale-o-isbn9789361739101/"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Applied Old Testament Commentary",
+      "Applied Old Testament Commentary"
+    ],
+    "spineTitle": "Applied OT Commentary"
+  },
+  {
+    "id": "ellicott",
+    "name": "A Bible Commentary for English Readers",
+    "mark": "BCER",
+    "press": "Cassell",
+    "layout": "lace",
+    "field": "#253765",
+    "ink": "#e5c67c",
+    "accent": "#b89e5f",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Deep blue with repeated gilt work, numbered head labels and a dark panel for the title.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "A Bible Commentary for English Readers"
+        ],
+        "url": "https://www.abebooks.com/BIBLE-COMMENTARY-ENGLISH-READERS-COMPLETE-VOLUME/31522656222/bd"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "A Bible Commentary for English Readers, Vols. I–VIII",
+      "A Bible Commentary for English Readers",
+      "Ellicott’s Commentary for English Readers"
+    ],
+    "spineTitle": "Commentary for English Readers"
+  },
+  {
+    "id": "bible-guide",
+    "name": "The Bible Guide",
+    "mark": "BG",
+    "press": "F",
+    "layout": "mosaic",
+    "field": "#dfa92d",
+    "ink": "#1b1f1e",
+    "accent": "#282723",
+    "width": 47,
+    "height": 250,
+    "aliases": [],
+    "cues": "Ochre grid lines frame a patchwork of small illustrations with a black central title block.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Bible Guide"
+        ],
+        "url": "https://verbum.com/product/2217/the-bible-guide"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Bible Guide"
+    ]
+  },
+  {
+    "id": "panorama",
+    "name": "The Bible Panorama",
+    "mark": "BP",
+    "press": "Day One",
+    "layout": "slant",
+    "field": "#30170f",
+    "ink": "#ecb25b",
+    "accent": "#bc5926",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Black-brown field with an amber diagonal suggesting the page edges of an open book.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Bible Panorama"
+        ],
+        "url": "https://shopee.ph/kjv.ph"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Bible Panorama: Enjoying the Whole Bible with a Chapter-by-Chapter Guide",
+      "The Bible Panorama"
+    ]
+  },
+  {
+    "id": "called-to-lead",
+    "name": "Called to Lead",
+    "mark": "CTL",
+    "press": "E",
+    "layout": "glass",
+    "field": "#751b1b",
+    "ink": "#fdefa8",
+    "accent": "#244c36",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Ruby red and dark green blocks around a stained-glass panel, with a gold header.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Called to Lead"
+        ],
+        "url": "https://www.logos.com/product/49682/called-to-lead-pauls-letters-to-timothy-for-a-new-day"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Called to Lead: Paul’s Letters to Timothy for a New Day"
+    ]
+  },
+  {
+    "id": "eerdmans-companion",
+    "name": "The Eerdmans Companion to the Bible",
+    "mark": "ECB",
+    "press": "E",
+    "layout": "triptych",
+    "field": "#eadba4",
+    "ink": "#7e2219",
+    "accent": "#395c55",
+    "width": 50,
+    "height": 252,
+    "aliases": [],
+    "cues": "Sunlit parchment with a red title and narrow panels of antiquities at both ends.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Eerdmans Companion to the Bible"
+        ],
+        "url": "https://www.abebooks.com/servlet/BookDetailsPL?bi=32252107043&dest=usa"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Eerdmans Companion to the Bible"
+    ]
+  },
+  {
+    "id": "evangelical",
+    "name": "Evangelical Commentary on the Bible",
+    "mark": "ECB",
+    "press": "Baker",
+    "layout": "mosaic",
+    "field": "#c9aa88",
+    "ink": "#272323",
+    "accent": "#872d39",
+    "width": 52,
+    "height": 251,
+    "aliases": [],
+    "cues": "Sand-toned jacket with a narrow burgundy band and a cluster of purple, red and ochre squares.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Evangelical Commentary on the Bible"
+        ],
+        "url": "https://www.ebay.co.uk/itm/326238593705"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Evangelical Commentary on the Bible"
+    ]
+  },
+  {
+    "id": "thiselton",
+    "name": "First Corinthians",
+    "mark": "1 COR",
+    "press": "E",
+    "layout": "column",
+    "field": "#eee5d9",
+    "ink": "#382d25",
+    "accent": "#c4b09a",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Warm ivory paper and dark serif type over a faint classical capital and fluted column.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "First Corinthians"
+        ],
+        "url": "https://www.wtsbooks.com/products/1-corinthians-anthony-thiselton-9780802840363"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "First Corinthians: A Shorter Exegetical and Pastoral Commentary",
+      "1 Corinthians: A Shorter Exegetical and Pastoral Commentary"
+    ]
+  },
+  {
+    "id": "deems-james",
+    "name": "The Gospel of Common Sense",
+    "mark": "JAS",
+    "press": "JG",
+    "layout": "marble",
+    "field": "#172945",
+    "ink": "#f2ece4",
+    "accent": "#435b74",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "A midnight blue marbled digital cover with pale lettering and a narrow darker edge.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Gospel of Common Sense"
+        ],
+        "url": "https://verbum.com/product/29975/the-gospel-of-common-sense-as-contained-in-the-canonical-epistle-of-james"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Gospel of Common Sense as Contained in the Canonical Epistle of James"
+    ]
+  },
+  {
+    "id": "grace",
+    "name": "The Grace New Testament Commentary",
+    "mark": "GNTC",
+    "press": "GES",
+    "layout": "cameo",
+    "field": "#454144",
+    "ink": "#eddbac",
+    "accent": "#9f774c",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "A warm sepia vignette between slate-grey ends with buff type.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Grace New Testament Commentary"
+        ],
+        "url": "https://verbum.com/product/246938/the-grace-new-testament-commentary-rev-ed"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Grace New Testament Commentary",
+      "Grace New Testament Commentary"
+    ]
+  },
+  {
+    "id": "holman-concise",
+    "name": "Holman Concise Bible Commentary",
+    "mark": "HCB",
+    "press": "H",
+    "layout": "vista",
+    "field": "#182745",
+    "ink": "#f0cb82",
+    "accent": "#b86830",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Dark blue, a copper head and a slice of sandy coast give way to a gold title.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Holman Concise Bible Commentary"
+        ],
+        "url": "https://www.concordiasupply.com/Holman-Concise-Bible-Commentary"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Holman Concise Bible Commentary",
+      "Concise Bible Commentary"
+    ]
+  },
+  {
+    "id": "kjv",
+    "name": "KJV Bible Commentary",
+    "mark": "KJV",
+    "press": "Nelson",
+    "layout": "split",
+    "field": "#124325",
+    "ink": "#f1d67d",
+    "accent": "#731915",
+    "width": 52,
+    "height": 255,
+    "aliases": [],
+    "cues": "Dark green, a nearly black dividing line and a burgundy block, with the initials in a gilt box.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "KJV Bible Commentary"
+        ],
+        "url": "https://www.kobo.com/ca/en/ebook/king-james-version-bible-commentary"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "KJV Bible Commentary"
+    ]
+  },
+  {
+    "id": "poole",
+    "name": "Matthew Poole’s Commentary on the Holy Bible",
+    "mark": "MPC",
+    "press": "Carter",
+    "layout": "cloth",
+    "field": "#a29780",
+    "ink": "#302615",
+    "accent": "#b02c21",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Taupe cloth carries a broad red label with fine gilt trim and a small gold ornament at each end.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Matthew Poole’s Commentary on the Holy Bible"
+        ],
+        "url": "https://bookstore.prts.edu/products/matthew-poole-commentary-on-the-ot-2-vol"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Matthew Poole’s Commentary on the Holy Bible, Volumes 1–3",
+      "Matthew Poole’s Commentary on the Holy Bible"
+    ],
+    "spineTitle": "Poole’s Commentary"
+  },
+  {
+    "id": "nelsons",
+    "name": "Nelson’s New Illustrated Bible Commentary",
+    "mark": "NIBC",
+    "press": "Nelson",
+    "layout": "vista",
+    "field": "#f7eacc",
+    "ink": "#663e21",
+    "accent": "#285046",
+    "width": 52,
+    "height": 257,
+    "aliases": [],
+    "cues": "Parchment between green marble borders, copper lettering and a small sunset over an open book.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Nelson’s New Illustrated Bible Commentary"
+        ],
+        "url": "https://www.chamblinbookmine.com/pages/books/68797/earl-radmacher-ronald-b-allen-h-wayne-house-edited/nelsons-new-illustrated-bible-commentary-spreading-the-light-of-gods-world-into-your-life"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Nelson’s New Illustrated Bible Commentary"
+    ],
+    "spineTitle": "Nelson’s Illustrated Commentary"
+  },
+  {
+    "id": "gore",
+    "name": "A New Commentary on Holy Scripture",
+    "mark": "NCHS",
+    "press": "Mac",
+    "layout": "portrait",
+    "field": "#46382d",
+    "ink": "#f4e8d5",
+    "accent": "#a27b45",
+    "width": 51,
+    "height": 255,
+    "aliases": [],
+    "cues": "Brown and gold panels recall the illuminated manuscript above a charcoal type panel with white serif letters.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "A New Commentary on Holy Scripture"
+        ],
+        "url": "https://www.logos.com/product/38770/a-new-commentary-on-holy-scripture-including-the-apocrypha"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "A New Commentary on Holy Scripture: Including the Apocrypha",
+      "A New Commentary on Holy Scripture"
+    ],
+    "spineTitle": "New Commentary on Holy Scripture"
+  },
+  {
+    "id": "customs",
+    "name": "The New Manners and Customs of the Bible",
+    "mark": "MCB",
+    "press": "BL",
+    "layout": "type",
+    "field": "#fbf9ef",
+    "ink": "#735425",
+    "accent": "#b02119",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Large ochre letters, red accents and a narrow strip of engraved texture on white.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The New Manners and Customs of the Bible"
+        ],
+        "url": "https://www.logos.com/product/1993/the-new-manners-and-customs-of-the-bible"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The New Manners and Customs of the Bible"
+    ],
+    "spineTitle": "Manners & Customs of the Bible"
+  },
+  {
+    "id": "nt-background",
+    "name": "New Testament Background Commentary",
+    "mark": "NTBC",
+    "press": "Mentor",
+    "layout": "screen",
+    "field": "#212740",
+    "ink": "#dee5f1",
+    "accent": "#7486aa",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "A navy sky with a dark fan of dots, a narrow publisher tab and modern pale blue lettering.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "New Testament Background Commentary"
+        ],
+        "url": "https://www.logos.com/product/5194/new-testament-background-commentary-a-new-dictionary-of-words-phrases-and-situations-in-bible-order"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "New Testament Background Commentary: A New Dictionary of Words, Phrases and Situations in Bible Order"
+    ],
+    "spineTitle": "NT Background Commentary"
+  },
+  {
+    "id": "wisdom-everyone",
+    "name": "New Testament Wisdom for Everyone",
+    "mark": "NTW",
+    "press": "SPCK",
+    "layout": "mosaic",
+    "field": "#008480",
+    "ink": "#fefbf5",
+    "accent": "#013f43",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Turquoise and teal squares with a bold white title strip and dark bars.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "New Testament Wisdom for Everyone"
+        ],
+        "url": "https://www.logos.com/product/52192/new-testament-wisdom-for-everyone"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "New Testament Wisdom for Everyone"
+    ]
+  },
+  {
+    "id": "paul-letters",
+    "name": "Paul and His Letters",
+    "mark": "PAUL",
+    "press": "B&H",
+    "layout": "portrait",
+    "field": "#dbc288",
+    "ink": "#593420",
+    "accent": "#772322",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Cream and red with gilt stitching and a small framed engraving at the centre.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Paul and His Letters"
+        ],
+        "url": "https://www.lifeway.com/en/product/paul-and-his-letters-P005826955"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Paul and His Letters"
+    ]
+  },
+  {
+    "id": "godliness",
+    "name": "Practical Godliness",
+    "mark": "PG",
+    "press": "Day One",
+    "layout": "label",
+    "field": "#faf9f4",
+    "ink": "#10476b",
+    "accent": "#f3cc23",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "A strong yellow title square and blue sans-serif capitals on an off-white typographic ground.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Practical Godliness"
+        ],
+        "url": "https://www.dayone.co.uk/collections/books/products/practical-godliness-a-devotional-exposition-of-the-book-of-proverbs"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Practical Godliness: A Devotional Exposition of the Book of Proverbs",
+      "Practical Godliness"
+    ]
+  },
+  {
+    "id": "praying",
+    "name": "Praying Shapes Believing",
+    "mark": "PSB",
+    "press": "MH",
+    "layout": "triptych",
+    "field": "#faf8ed",
+    "ink": "#9d2921",
+    "accent": "#7d2820",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "White paper with a red edge and three small stained-glass details.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Praying Shapes Believing"
+        ],
+        "url": "https://churchpublishing.org/products/9781596272729-praying-shapes-believing"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Praying Shapes Believing: A Theological Commentary on The Book of Common Prayer",
+      "Praying Shapes Believing"
+    ]
+  },
+  {
+    "id": "motyer",
+    "name": "The Prophecy of Isaiah",
+    "mark": "ISA",
+    "press": "IVP",
+    "layout": "rail",
+    "field": "#56514f",
+    "ink": "#fef1dc",
+    "accent": "#c32b30",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Grey flanked by scarlet rails. A fine red rule separates the title and the author.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Prophecy of Isaiah"
+        ],
+        "url": "https://www.evangelicalbooks.com/products/the-prophecy-of-isaiah-used-copy-1"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Prophecy of Isaiah",
+      "The Prophecy of Isaiah: An Introduction & Commentary"
+    ],
+    "spineTitle": "The Prophecy of Isaiah"
+  },
+  {
+    "id": "psalms-lament",
+    "name": "The Psalms as Christian Lament",
+    "mark": "PS",
+    "press": "E",
+    "layout": "horizon",
+    "field": "#132724",
+    "ink": "#f0f1ce",
+    "accent": "#a6b594",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "A cold blue-green horizon and dark trees above a widely spaced pale serif title.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Psalms as Christian Lament"
+        ],
+        "url": "https://www.jimhouston.org/psalms-as-christian-lament"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Psalms as Christian Lament: A Historical Commentary"
+    ]
+  },
+  {
+    "id": "psalms-worship",
+    "name": "The Psalms as Christian Worship",
+    "mark": "PS",
+    "press": "E",
+    "layout": "horizon",
+    "field": "#272c12",
+    "ink": "#f7efc9",
+    "accent": "#b59e4e",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "The companion uses the same wide serif lettering under a golden slope and a lone tree.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "The Psalms as Christian Worship"
+        ],
+        "url": "https://alltimeprice.com/product/?pid=30697334-3234676292"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "The Psalms as Christian Worship: A Historical Commentary"
+    ]
+  },
+  {
+    "id": "reading-epistles",
+    "name": "Reading the Epistles as Scripture",
+    "mark": "EPI",
+    "press": "E",
+    "layout": "frame",
+    "field": "#35241e",
+    "ink": "#dac594",
+    "accent": "#938970",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "A brown title panel with a deep umber inset, stone-coloured frame and gold lettering.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Reading the Epistles as Scripture"
+        ],
+        "url": "https://www.kobo.com/ww/en/ebook/reading-the-epistles-of-james-peter-john-jude-as-scripture-1"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Reading the Epistles of James, Peter, John, and Jude as Scripture: The Shaping and Shape of a Canonical Collection"
+    ]
+  },
+  {
+    "id": "son-to-me",
+    "name": "A Son to Me",
+    "mark": "SAM",
+    "press": "Canon",
+    "layout": "engraved",
+    "field": "#80181c",
+    "ink": "#fdf6e7",
+    "accent": "#302624",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "A distressed red head over black-and-white engraving lines and a small red seal.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "A Son to Me"
+        ],
+        "url": "https://canonpress.com/products/a-son-to-me"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "A Son to Me: An Exposition of 1 & 2 Samuel",
+      "A Son to Me"
+    ]
+  },
+  {
+    "id": "driver-psalms",
+    "name": "Studies in the Psalms",
+    "mark": "PS",
+    "press": "H&S",
+    "layout": "sprig",
+    "field": "#859c19",
+    "ink": "#172909",
+    "accent": "#fbffda",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "A bright yellow-green jacket with an airy white dandelion motif and flowing title.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Studies in the Psalms"
+        ],
+        "url": "https://es.logos.com/product/31049/studies-in-the-psalms"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Studies in the Psalms"
+    ]
+  },
+  {
+    "id": "day-by-day",
+    "name": "Through the Bible Day by Day",
+    "mark": "DBD",
+    "press": "ASSU",
+    "layout": "frame",
+    "field": "#293846",
+    "ink": "#e5c787",
+    "accent": "#b69653",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Dusky blue cloth with a small gilt rectangle at the head, short lines of gold lettering and a quiet lower half.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Through the Bible Day by Day"
+        ],
+        "url": "https://blackcatcaboodle.com/products/through-the-bible-day-by-day-meyer-1st-1914-7-volumes-christianity-studies"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Through the Bible Day by Day: A Devotional Commentary, Volumes I–VII",
+      "Through the Bible Day by Day",
+      "Through the Bible Day by Day: A Devotional Commentary"
+    ]
+  },
+  {
+    "id": "with-word",
+    "name": "With the Word Bible Commentary",
+    "mark": "WORD",
+    "press": "Nelson",
+    "layout": "lace",
+    "field": "#096348",
+    "ink": "#f4d36a",
+    "accent": "#36ad80",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "A repeating green circle border and large decorative gold initial around an emerald field.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "With the Word Bible Commentary"
+        ],
+        "url": "https://scripturetruth.com/products/with-the-word-the-chapter-by-chapter-bible-handbook-warren-w-wiersbe-9780840792136"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "With the Word Bible Commentary",
+      "With the Word: The Chapter-by-Chapter Bible Handbook",
+      "With the Word"
+    ]
+  },
+  {
+    "id": "womens",
+    "name": "Women’s Bible Commentary",
+    "mark": "WBC",
+    "press": "WJK",
+    "layout": "portrait",
+    "field": "#1e3562",
+    "ink": "#f2efe5",
+    "accent": "#a18657",
+    "width": 51,
+    "height": 248,
+    "aliases": [],
+    "cues": "Blue ends and ivory text frame a tiny panel of warm colour drawn from the medieval illustration.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Women’s Bible Commentary"
+        ],
+        "url": "https://www.perlego.com/book/2100656/womens-bible-commentary-third-edition-revised-and-updated-pdf"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Women’s Bible Commentary (3rd Edition)",
+      "Women’s Bible Commentary",
+      "Women’s Bible Commentary, Third Edition"
+    ]
+  },
+  {
+    "id": "word-pictures",
+    "name": "Word Pictures in the New Testament",
+    "mark": "WP",
+    "press": "B&H",
+    "layout": "rail",
+    "field": "#d79552",
+    "ink": "#28231c",
+    "accent": "#224544",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "An apricot jacket, green-black title panel and narrow descending row of squares.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Word Pictures in the New Testament"
+        ],
+        "url": "https://pangobooks.com/titles/matthew-and-mark-1"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Word Pictures in the New Testament"
+    ]
+  },
+  {
+    "id": "word-studies",
+    "name": "Word Studies in the New Testament",
+    "mark": "WS",
+    "press": "CS",
+    "layout": "leather",
+    "field": "#856949",
+    "ink": "#f2deb4",
+    "accent": "#493021",
+    "width": 46,
+    "height": 247,
+    "aliases": [],
+    "cues": "Brown cloth with a dark pressed title and a restrained border around the type.",
+    "references": [
+      {
+        "view": "cover",
+        "volumes": [
+          "Word Studies in the New Testament"
+        ],
+        "url": "https://www.evermorebooks.co.nz/products/word-studies-in-the-new-testament-by-m-r-vincent-2-volume-set"
+      }
+    ],
+    "single": true,
+    "titles": [
+      "Word Studies in the New Testament",
+      "Vincent’s Word Studies in the New Testament"
+    ]
+  }
+]

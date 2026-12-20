@@ -1,0 +1,149 @@
+[
+  {
+    "id": "tntc",
+    "name": "Tyndale New Testament Commentaries",
+    "mark": "TNTC",
+    "press": "IVP",
+    "layout": "tyndale",
+    "field": "#175140",
+    "ink": "#f3f2db",
+    "accent": "#b7d4bf",
+    "width": 37,
+    "height": 239,
+    "aliases": [
+      "Tyndale New Testament Commentary",
+      "Tyndale NT Commentaries",
+      "Tyndale NT Commentary",
+      "The Tyndale New Testament Commentary Series"
+    ],
+    "cues": "Forest green with the same narrow badge, fine rules, volume number and pale lettering as the Old Testament set.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Revelation"
+        ],
+        "url": "https://www.ebay.com/b/tyndale-commentaries/bn_7024905600",
+        "by": "Paul"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Matthew",
+          "1 Peter",
+          "James",
+          "Hebrews",
+          "The Letters of John",
+          "Ephesians"
+        ],
+        "url": "https://www.wtsbooks.com/blogs/2019-enews/tyndale-commentary-series"
+      }
+    ],
+    "pair": "tyndale",
+    "testament": "NT",
+    "previewAuthors": [
+      "France",
+      "Grudem",
+      "Paul"
+    ],
+    "previewNames": [
+      "Matthew",
+      "1 Peter",
+      "Revelation"
+    ],
+    "chart": 68
+  },
+  {
+    "id": "totc",
+    "name": "Tyndale Old Testament Commentaries",
+    "mark": "TOTC",
+    "press": "IVP",
+    "layout": "tyndale",
+    "field": "#632053",
+    "ink": "#f7ecf0",
+    "accent": "#ddc3d6",
+    "width": 37,
+    "height": 239,
+    "aliases": [
+      "Tyndale Old Testament Commentary",
+      "Tyndale OT Commentaries",
+      "Tyndale OT Commentary",
+      "The Tyndale Old Testament Commentary Series"
+    ],
+    "cues": "Plum purple cloth, a pale vertical badge, the volume number above a thin rule and ivory serif lettering. The Old Testament set shares its format with the forest-green New Testament.",
+    "references": [
+      {
+        "view": "spine",
+        "volumes": [
+          "Genesis",
+          "Exodus",
+          "Leviticus",
+          "Numbers",
+          "Deuteronomy"
+        ],
+        "url": "https://www.ebay.com/b/tyndale-commentaries/bn_7024905600"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Genesis"
+        ],
+        "url": "https://bestcommentaries.com/book/4226/0830842012-genesis-derek-kidner",
+        "by": "Kidner"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Exodus"
+        ],
+        "url": "https://bestcommentaries.com/book/4228/0830842020-exodus-r-alan-cole",
+        "by": "Cole"
+      },
+      {
+        "view": "cover",
+        "volumes": [
+          "Leviticus"
+        ],
+        "url": "https://bestcommentaries.com/book/4230/0830842039-leviticus-r-k-harrison",
+        "by": "Harrison"
+      }
+    ],
+    "pair": "tyndale",
+    "testament": "OT",
+    "previewAuthors": [
+      "Steinmann",
+      "Cole",
+      "Sklar"
+    ],
+    "bookWidths": {
+      "Genesis": 46,
+      "Exodus": 33,
+      "Leviticus": 31,
+      "Numbers": 37,
+      "Deuteronomy": 38,
+      "Joshua": 33,
+      "Judges": 39,
+      "1 Samuel": 38,
+      "1 Kings": 40,
+      "1 Chronicles": 34,
+      "2 Chronicles": 36,
+      "Ezra": 31,
+      "Esther": 27,
+      "Job": 35,
+      "Psalms": 46,
+      "Proverbs": 35,
+      "Ecclesiastes": 31,
+      "Song of Songs": 31,
+      "Isaiah": 41,
+      "Jeremiah": 36,
+      "Ezekiel": 32,
+      "Daniel": 30,
+      "Hosea": 32,
+      "Joel": 31,
+      "Obadiah": 31,
+      "Nahum": 32,
+      "Haggai": 36
+    },
+    "chart": 68
+  }
+]

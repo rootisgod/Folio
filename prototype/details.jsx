@@ -1,0 +1,343 @@
+import { useMemo, useState, useRef } from 'react'
+import {
+  Check,
+  ChevronRight,
+  Globe2,
+  Plus,
+  LampDesk,
+  Image as ImageIcon,
+  MapPin,
+  Monitor,
+  ArrowUpRight,
+} from 'lucide-react'
+import { Modal, useLibrary } from './ui.jsx'
+import { authorName, related, rooms, topicLabel } from './catalogue.js'
+import { Cover, SpineArt, binding, availableStyles } from './bindings.jsx'
+export function links(book) {
+  const id = book.id.replace(/^LLS:/i, '').toLowerCase()
+  return { desktop: 'logosres:' + id, web: 'https://app.logos.com/books/' + encodeURIComponent(book.id) }
+}
+export function Links({ book, small = false }) {
+  const { workspace } = useLibrary()
+  const urls = links(book)
+  const webFirst = workspace.target === 'web'
+  const desktop = (
+    <a
+      href={urls.desktop}
+      className={'btn ' + (webFirst ? 'light' : '')}
+      title="Open in the Logos desktop app"
+    >
+      <Monitor />
+      {small ? 'Logos' : 'Open in Logos'}
+    </a>
+  )
+  const web = (
+    <a
+      href={urls.web}
+      className={'btn ' + (!webFirst ? 'light' : '')}
+      target="_blank"
+      rel="noreferrer"
+      title="Open in the Logos web app"
+    >
+      <Globe2 />
+      {small ? 'Web' : 'Logos web'}
+      <ArrowUpRight />
+    </a>
+  )
+  return (
+    <div className="open-buttons">
+      {webFirst ? web : desktop}
+      {webFirst ? desktop : web}
+    </div>
+  )
+}
+function SpineEditor({ book }) {
+  const { photos, changeSpine, workspace, modify, navigate } = useLibrary()
+  const reference = binding(book).profile
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const input = useRef()
+  const custom = photos.has(book.id)
+  async function apply(photo) {
+    setBusy(true)
+    setError('')
+    try {
+      await changeSpine(book.id, photo)
+    } catch (e) {
+      setError(e.message || 'Unable to save this image. Check browser storage.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <details className="spine-editor">
+      <summary>
+        <ImageIcon />
+        {custom ? 'Custom spine photo' : 'Spine artwork'}
+        <ChevronRight />
+      </summary>
+      <p className="muted">
+        {custom
+          ? 'Your image is saved in this browser for this book.'
+          : 'This binding is an approximation. Use a tall photo cropped to the spine to match your own copy.'}
+      </p>
+      {(reference || book.commentary) && (
+        <button
+          className="text-btn spine-reference"
+          onClick={() =>
+            navigate(
+              'spines',
+              'all',
+              reference
+                ? { focus: reference.id }
+                : { showMissing: true, styleSearch: book.series || book.title }
+            )
+          }
+        >
+          {reference ? 'View design and references' : 'Request a series design'} <ChevronRight />
+        </button>
+      )}
+      {book.series && (
+        <label className="series-style">
+          Design for {book.series}
+          <select
+            value={workspace.styles[book.series] || 'auto'}
+            onChange={(e) => modify({ styles: { ...workspace.styles, [book.series]: e.target.value } })}
+          >
+            {Object.entries(availableStyles(book)).map(([k, label]) => (
+              <option key={k} value={k}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <div className="controls">
+        <input
+          ref={input}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files[0]
+            if (file) apply(file)
+            e.target.value = ''
+          }}
+        />
+        <button className="btn light" disabled={busy} onClick={() => input.current.click()}>
+          {custom ? 'Replace photo' : 'Use spine photo'}
+        </button>
+        {custom ? (
+          <button className="text-btn" disabled={busy} onClick={() => apply(null)}>
+            Restore design
+          </button>
+        ) : (
+          <small>JPG, PNG or WebP up to 8 MB</small>
+        )}
+      </div>
+      {!!error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+    </details>
+  )
+}
+export function BookDetails({ dialog, close }) {
+  const { lib, workspace, put, navigate, create, inspect, notify, setDialog } = useLibrary()
+  const book = lib.byId.get(dialog.id)
+  const [fetchImage, setFetchImage] = useState(false)
+  const [status, setStatus] = useState('')
+  const online = fetchImage || workspace.covers
+  const similar = useMemo(() => related(book, lib.books), [book, lib])
+  const onDesk = workspace.desk.includes(book.id)
+  const jumps = (values, group, display = (v) => v) =>
+    values.map((value) => (
+      <button key={value} onClick={() => navigate('all', group, { focus: value })}>
+        {display(value)}
+      </button>
+    ))
+  const art = binding(book)
+  return (
+    <Modal
+      close={close}
+      panel="drawer details"
+      label={book.title}
+      onBack={dialog.from ? () => setDialog(dialog.from) : undefined}
+    >
+      <div className="detail-head">
+        <div className="preview">
+          <div className="mini-spine" style={{ width: art.w * 0.73 }}>
+            <SpineArt book={book} />
+          </div>
+          <Cover book={book} online={online} onStatus={setStatus} />
+        </div>
+        <div>
+          <span className="eyebrow">{book.type}</span>
+          <h2>{book.title}</h2>
+          <p className="authors">
+            {book.authors.map((a, i) => (
+              <span key={a}>
+                {i > 0 ? ' · ' : ''}
+                <button onClick={() => navigate('all', 'authors', { focus: a })}>{authorName(a)}</button>
+              </span>
+            ))}
+          </p>
+          <p className="muted">{[book.publishers.join(' / '), book.year].filter(Boolean).join(' · ')}</p>
+        </div>
+      </div>
+      {/^LLS:/i.test(book.id) &&
+        (!online ? (
+          <button
+            className="text-btn cover-request"
+            onClick={() => setFetchImage(true)}
+            title="Send this resource ID to the Logos cover service"
+          >
+            <ImageIcon />
+            Look up cover on Logos
+          </button>
+        ) : (
+          <p className="muted cover-status" role="status">
+            {status === 'failed'
+              ? 'Cover unavailable. Showing an illustrated binding.'
+              : status === 'available'
+                ? 'Cover from Logos'
+                : 'Looking up cover…'}
+          </p>
+        ))}
+      <Links book={book} />
+      <div className="detail-actions">
+        <button
+          className={'btn light ' + (onDesk ? 'applied' : '')}
+          onClick={() => put('desk', book.id, !onDesk)}
+        >
+          {onDesk ? <Check /> : <LampDesk />}
+          {onDesk ? 'Remove from desk' : 'Add to study desk'}
+        </button>
+        <button className="btn light" onClick={() => navigate('all', 'all', { locate: book.id })}>
+          <MapPin />
+          Show on shelf
+        </button>
+      </div>
+      <section>
+        <div className="pair">
+          <h3>My rooms</h3>
+          <button className="text-btn" onClick={() => create([book.id], dialog)}>
+            <Plus />
+            New room
+          </button>
+        </div>
+        {workspace.projects.length > 0 ? (
+          <div className="memberships">
+            {workspace.projects.map((p) => {
+              const added = p.ids.includes(book.id)
+              return (
+                <button
+                  className="room-check"
+                  key={p.id}
+                  onClick={() => put(p.id, book.id, !added)}
+                  aria-pressed={added}
+                >
+                  <i style={{ background: p.color }} />
+                  {p.name}
+                  {added ? <Check /> : <Plus />}
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <p className="muted">Create a room to keep this book with a project.</p>
+        )}
+      </section>
+      <SpineEditor book={book} />
+      {book.description && (
+        <section>
+          <p>{book.description}</p>
+        </section>
+      )}
+      <section className="metadata">
+        {book.series && (
+          <div>
+            <b>Series</b>
+            <span>{jumps([book.series], 'series')}</span>
+          </div>
+        )}
+        {book.scriptures.length > 0 && (
+          <div>
+            <b>Bible books</b>
+            <span>{jumps(book.scriptures, 'scriptures')}</span>
+          </div>
+        )}
+        {book.subjects.length > 0 && (
+          <div>
+            <b>Topics</b>
+            <span>{jumps(book.subjects, 'subjects', topicLabel)}</span>
+          </div>
+        )}
+        {book.themes.length > 0 && (
+          <div>
+            <b>Themes</b>
+            <span>{jumps(book.themes, 'themes')}</span>
+          </div>
+        )}
+        {book.rooms.length > 0 && (
+          <div>
+            <b>Rooms</b>
+            <span>
+              {book.rooms.map((id) => (
+                <button key={id} onClick={() => navigate(id)}>
+                  {rooms.find((r) => r.id === id).name}
+                </button>
+              ))}
+            </span>
+          </div>
+        )}
+        {book.tags.length > 0 && (
+          <div>
+            <b>My tags</b>
+            <span>{jumps(book.tags, 'tags')}</span>
+          </div>
+        )}
+        {book.languages.length > 0 && (
+          <div>
+            <b>Language</b>
+            <span>{book.languages.join(', ')}</span>
+          </div>
+        )}
+        {book.license && (
+          <div>
+            <b>Licence</b>
+            <span>{book.license}</span>
+          </div>
+        )}
+        {book.rating && (
+          <div>
+            <b>My rating</b>
+            <span>{book.rating} / 5</span>
+          </div>
+        )}
+        <div>
+          <b>Resource ID</b>
+          <span>{book.id}</span>
+        </div>
+      </section>
+      {!!similar.length && (
+        <section>
+          <h3>Related books</h3>
+          <div className="suggestions">
+            {similar.map(({ b, why }) => (
+              <button key={b.id} onClick={() => inspect(b, null, dialog)}>
+                <Cover book={b} />
+                <span>
+                  <strong>{b.title}</strong>
+                  <small>{why}</small>
+                </span>
+                <ChevronRight />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+    </Modal>
+  )
+}
