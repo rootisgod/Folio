@@ -59,10 +59,10 @@ export function ReviewBackup({ backup, cancel }) {
         </div>
         <div>
           <strong>{qty(workspace.projects.length)}</strong>
-          {workspace.projects.length === 1 ? 'Room' : 'Rooms'}
+          {workspace.projects.length === 1 ? 'Study Shelf' : 'Study Shelves'}
         </div>
         <div>
-          <strong>{qty(workspace.desk.length)}</strong>On desk
+          <strong>{qty(workspace.desk.length)}</strong>On Working Shelf
         </div>
         <div>
           <strong>{qty(artwork.length)}</strong>
@@ -76,7 +76,7 @@ export function ReviewBackup({ backup, cancel }) {
       {replacing && (
         <p className="notice">
           <AlertTriangle />
-          This replaces your library, rooms, study desk, photos and settings in this browser. Cancel and save
+          This replaces your library, Study Shelves, Working Shelf, photos and settings. Cancel and save
           a full backup first if you want to keep your current setup.
         </p>
       )}
@@ -114,9 +114,9 @@ export function Transfer({ review }) {
         const backup = await createBackup(data, workspace, await getArtwork())
         download(backup, 'Folio-' + date + '.folio')
       } else {
-        download(createRoomsBackup(workspace), 'Folio-rooms-' + date + '.json')
+        download(createRoomsBackup(workspace), 'Folio-shelves-' + date + '.json')
       }
-      setStatus(full ? 'Full backup download started.' : 'Rooms and study desk download started.')
+      setStatus(full ? 'Full backup download started.' : 'Shelf backup download started.')
     } catch (e) {
       setStatus('')
       setError(
@@ -138,7 +138,7 @@ export function Transfer({ review }) {
       if (json) setRooms(await previewRooms(file, workspace))
       else review(await previewBackup(file))
     } catch (e) {
-      setError(json ? 'Choose a valid Folio rooms JSON file. Nothing has changed.' : e.message)
+      setError(json ? 'Choose a valid Folio shelf backup (.json). Nothing has changed.' : e.message)
     } finally {
       setBusy(false)
     }
@@ -149,8 +149,8 @@ export function Transfer({ review }) {
       {!rooms ? (
         <>
           <p className="muted">
-            Save your catalogue, rooms, desk, settings and spine photos in one .folio file. Keep it private as
-            it isn’t encrypted.
+            Save your catalogue, Study Shelves, Working Shelf, settings and spine photos in one .folio file.
+            Keep it private as it isn’t encrypted.
           </p>
           <div className="controls">
             <button className="btn" disabled={busy} onClick={() => save(true)}>
@@ -171,14 +171,15 @@ export function Transfer({ review }) {
             </button>
           </div>
           <button className="text-btn rooms-backup" disabled={busy} onClick={() => save(false)}>
-            Save rooms and desk only
+            Save shelves only
           </button>
         </>
       ) : (
         <>
           <p>
-            Merge rooms with the same name and keep current books? You’ll have{' '}
-            {count(rooms.projects.length, 'room')} and {count(rooms.desk.length)} on your desk.
+            Merge Study Shelves with the same name and keep the books already on them? You’ll have{' '}
+            {qty(rooms.projects.length)} {rooms.projects.length === 1 ? 'Study Shelf' : 'Study Shelves'} and{' '}
+            {count(rooms.desk.length)} on your Working Shelf.
           </p>
           <div className="controls">
             <button
@@ -186,7 +187,7 @@ export function Transfer({ review }) {
               onClick={() => {
                 modify(rooms)
                 setRooms(null)
-                setStatus('Rooms and desk merged.')
+                setStatus('Study Shelves and Working Shelf merged.')
               }}
             >
               Merge backup

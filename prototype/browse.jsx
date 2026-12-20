@@ -8,12 +8,12 @@ import {
   Search,
   SlidersHorizontal,
   X,
-  FolderPlus,
+  BookPlus,
   PenLine,
   LocateFixed,
-  FolderOpen,
+  BookMarked,
   Minus,
-  LampDesk,
+  Library,
 } from 'lucide-react'
 import {
   qty,
@@ -239,7 +239,7 @@ export function Browse() {
     locateIndex >= 0 ? Math.floor(locateIndex / PER_PAGE) : Math.min(Math.max(0, pages - 1), page)
   const shown = visible.slice(current * PER_PAGE, (current + 1) * PER_PAGE)
   const name =
-    room?.name || project?.name || (searching ? 'Search results' : desk ? 'Study desk' : groupNames[group])
+    room?.name || project?.name || (searching ? 'Search results' : desk ? 'Working Shelf' : groupNames[group])
   const reset = (props) => amend({ page: 0, locate: '', context: false, ...props })
   function changeFilter(key, value) {
     reset({ filters: key ? { ...filters, [key]: value } : {} })
@@ -281,7 +281,7 @@ export function Browse() {
       <div className="heading">
         <div className="title-block">
           <h1>
-            {desk && <LampDesk />}
+            {desk && <Library />}
             {scopeLabel}
           </h1>
           <p>
@@ -332,7 +332,7 @@ export function Browse() {
           <div className="controls">
             <button className="btn light" onClick={() => editProject(project)}>
               <PenLine />
-              Edit room
+              Edit shelf
             </button>
             <button className="btn" onClick={() => setDialog({ type: 'add', id: place })}>
               <Plus />
@@ -343,11 +343,11 @@ export function Browse() {
         {desk && base.length > 0 && (
           <div className="controls">
             <button className="btn light" onClick={() => setDialog({ type: 'clear' })}>
-              Clear desk
+              Clear shelf
             </button>
             <button className="btn" onClick={() => create(workspace.desk)}>
-              <FolderPlus />
-              Save as room
+              <BookPlus />
+              Save as Study Shelf
             </button>
           </div>
         )}
@@ -363,8 +363,8 @@ export function Browse() {
                 })
               }
             >
-              <FolderPlus />
-              Add {qty(selection.length)} to room
+              <BookPlus />
+              Add {qty(selection.length)} to Study Shelf
             </button>
           </div>
         )}
@@ -490,14 +490,14 @@ export function Browse() {
       )}
       {!visible.length ? (
         <Empty
-          icon={project ? FolderOpen : desk ? LampDesk : Search}
+          icon={project ? BookMarked : desk ? Library : Search}
           title={
             project && !base.length
-              ? 'Your new room is ready'
+              ? 'Your Study Shelf is ready'
               : desk && !base.length
-                ? 'Your desk is clear'
+                ? 'Your Working Shelf is empty'
                 : !base.length
-                  ? 'No books in this room'
+                  ? 'No books in this section'
                   : !filtered.length || selected
                     ? 'No matching books'
                     : 'No books grouped here'
@@ -524,9 +524,9 @@ export function Browse() {
           }
         >
           {desk && !base.length
-            ? 'Select a spine and add it to the desk, or drag it onto Study desk.'
+            ? 'Drag a spine onto Working Shelf to set it aside. Save the books as a Study Shelf whenever you like.'
             : project && !base.length
-              ? 'Choose books from your library, or drag a spine onto the room in the sidebar.'
+              ? 'Choose books from your library, or drag a spine onto this shelf in the sidebar.'
               : !filtered.length
                 ? 'Try fewer filters or a shorter search.'
                 : 'Choose another view to see books with different metadata.'}
@@ -550,7 +550,7 @@ export function Browse() {
                 items={row}
                 zoom={zoom}
                 mark={matches}
-                tag={'Shelf ' + String(i + 1).padStart(2, '0')}
+                tag={(desk || project ? 'Row ' : 'Shelf ') + String(i + 1).padStart(2, '0')}
               />
             )
           )}
@@ -563,7 +563,7 @@ export function Browse() {
       {(desk || project) && !grouped && !!scoped.length && (
         <section className="reading-list">
           <div className="section-title">
-            <h2>{desk ? 'On the desk' : 'In this room'}</h2>
+            <h2>On this shelf</h2>
             <div className="hairline" />
           </div>
           {shown

@@ -1,6 +1,6 @@
 // Static file addresses can open a shelf or an individual resource. Local searches
 // and project names stay out of addresses generated while browsing.
-import { groupNames, rooms, scripture } from './catalogue.js'
+import { groupNames, rooms, scripture, discoveryLabel } from './catalogue.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const session = crypto.randomUUID()
@@ -13,7 +13,7 @@ function address(nav) {
   if (place === 'home') return '#home'
   if (place === 'spines') return '#spines' + (focus ? '/' + encodeURIComponent(focus) : '')
   if (place === 'search') return '#search'
-  const prefix = place === 'all' ? '' : place + '/'
+  const prefix = place === 'all' ? '' : place === 'desk' ? 'working-shelf/' : place + '/'
   return '#' + prefix + group + (focus ? '/' + encodeURIComponent(focus) : '')
 }
 function start(lib, projects) {
@@ -25,20 +25,23 @@ function start(lib, projects) {
     if (head === 'spines') return { nav: state('spines', 'all', { focus: tail || '' }), dialog: null }
     if (head === 'book' && lib.byId.has(tail)) return { ...home, dialog: { type: 'book', id: tail } }
     if (['settings', 'import'].includes(head)) return { ...home, dialog: { type: head } }
-    if (head === 'new-room') {
+    if (head === 'new-study-shelf' || head === 'new-room') {
       const subject = scripture.find(
         (s) => s.toLowerCase() === tail?.toLowerCase() && lib.books.some((b) => b.scriptures.includes(s))
       )
       return { ...home, dialog: { type: 'room', ids: [], subject, name: subject ? subject + ' study' : '' } }
     }
     if (head === 'search' && tail) return { nav: state('search', 'all', { q: tail }), dialog: null }
+    // Existing bookmarks and saved project IDs still resolve to the same books.
     if (head === 'room') parts.shift()
+    if (parts[0] === 'working-shelf') parts[0] = 'desk'
     const special =
       parts[0] === 'desk' || rooms.some((r) => r.id === parts[0]) || projects.some((p) => p.id === parts[0])
     const place = special ? parts.shift() : 'all'
     if (!special && !Object.hasOwn(groupNames, parts[0])) return home
     const group = Object.hasOwn(groupNames, parts[0]) ? parts.shift() : defaultGroup(place)
-    const nav = state(place, group, { focus: parts[0] || '' })
+    const focus = parts[0] || ''
+    const nav = state(place, group, { focus: group === 'discovery' ? discoveryLabel(focus) : focus })
     const dialog = place.startsWith('project-') && parts[0] === 'add' ? { type: 'add', id: place } : null
     return { nav, dialog }
   } catch {

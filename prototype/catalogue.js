@@ -297,22 +297,29 @@ export function natural(a, b) {
 const discoveryLabels = [
   'Authors with one book',
   'Before 1900',
-  'Between rooms',
+  'Across sections',
   'Unique publishers',
-  'Outside the rooms',
+  'Uncategorised books',
   'Short series',
   'Single volumes',
   'Temporary licences',
 ]
-export const deskShelf = 'Related to your study desk'
+export const deskShelf = 'Related to your Working Shelf'
+// Discovery links use the displayed title. Keep older saved links working.
+const oldDiscoveryLabels = new Map([
+  ['Between rooms', discoveryLabels[2]],
+  ['Outside the rooms', discoveryLabels[4]],
+  ['Related to your study desk', deskShelf],
+])
+export const discoveryLabel = (label) => oldDiscoveryLabels.get(label) || label
 export const discoveryInfo = {
   [deskShelf]:
-    'Other books on the same biblical books or topics, or by the same authors as books on your desk.',
+    'Books that share a Bible book, topic or author with a book on your Working Shelf.',
   [discoveryLabels[0]]: 'Each has one named author whose work appears only once in this library.',
   [discoveryLabels[1]]: 'Books with a publication date earlier than 1900 in Logos.',
-  [discoveryLabels[2]]: 'Books with a place in at least three different library rooms.',
+  [discoveryLabels[2]]: 'Books that appear in three or more library sections.',
   [discoveryLabels[3]]: 'The only book in your library from each of these publishers.',
-  [discoveryLabels[4]]: 'Books that the automatic room rules missed.',
+  [discoveryLabels[4]]: 'Books Folio could not match to a library section.',
   [discoveryLabels[5]]: 'Series with just two or three volumes in your library.',
   [discoveryLabels[6]]: 'Books that Logos lists without a series.',
   [discoveryLabels[7]]: 'Books listed with a temporary licence in your latest export.',

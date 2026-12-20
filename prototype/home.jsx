@@ -1,6 +1,6 @@
 // Three ways to start browsing the same library. Open ?variant=A, B or C for comparison.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, ChevronRight, Plus, ArrowLeft, Shuffle, Folder, ChevronLeft, X } from 'lucide-react'
+import { ArrowRight, ChevronRight, Plus, Shuffle, BookMarked, ChevronLeft, X } from 'lucide-react'
 import { useLibrary, roomIcons, oneLine } from './ui.jsx'
 import { rooms, count, qty } from './catalogue.js'
 import { Featured, discoveries, BindingPreview } from './shelves.jsx'
@@ -21,21 +21,18 @@ function ProjectPreview({ project }) {
     .map((id) => lib.byId.get(id))
     .filter(Boolean)
     .slice(0, 9)
-  return items.length ? <BindingPreview items={items} zoom={0.71} /> : <Folder className="folder-art" />
+  return items.length ? <BindingPreview items={items} zoom={0.38} /> : <BookMarked className="folder-art" />
 }
-function RoomGallery({ compact = false }) {
-  const { lib, navigate, create, workspace, dropProps } = useLibrary()
+function StudyShelves() {
+  const { lib, navigate, workspace, dropProps } = useLibrary()
+  if (!workspace.projects.length) return null
   return (
     <section>
       <div className="section-title">
-        <h2>Library rooms</h2>
+        <h2>Study Shelves</h2>
         <div className="hairline" />
-        <button className="text-btn" onClick={() => create()}>
-          <Plus />
-          New room
-        </button>
       </div>
-      <div className={'gallery ' + (compact ? 'compact' : '')}>
+      <div className="gallery compact study-shelves">
         {workspace.projects.map((p) => (
           <button
             className="room project"
@@ -50,6 +47,19 @@ function RoomGallery({ compact = false }) {
             <ArrowRight />
           </button>
         ))}
+      </div>
+    </section>
+  )
+}
+function LibrarySections({ compact = false }) {
+  const { lib, navigate } = useLibrary()
+  return (
+    <section>
+      <div className="section-title">
+        <h2>Library sections</h2>
+        <div className="hairline" />
+      </div>
+      <div className={'gallery ' + (compact ? 'compact' : '')}>
         {rooms.map((r) => (
           <button className="room" key={r.id} onClick={() => navigate(r.id)}>
             <Artwork art={r.art} />
@@ -63,8 +73,8 @@ function RoomGallery({ compact = false }) {
   )
 }
 
-function HomeTitle({ shuffle, options }) {
-  const { lib } = useLibrary()
+function HomeTitle({ shuffle }) {
+  const { lib, create } = useLibrary()
   return (
     <div className="home-title heading">
       <div>
@@ -75,7 +85,10 @@ function HomeTitle({ shuffle, options }) {
         </p>
       </div>
       <div className="controls">
-        {options}
+        <button className="text-btn" onClick={() => create()}>
+          <Plus />
+          New Study Shelf
+        </button>
         <button className="btn light" onClick={shuffle}>
           <Shuffle />
           Shuffle shelf
@@ -89,11 +102,12 @@ export function BookshelfHome({ books, shuffle }) {
     <>
       <HomeTitle shuffle={shuffle} />
       <Featured books={books} />
-      <RoomGallery />
+      <StudyShelves />
+      <LibrarySections />
     </>
   )
 }
-export function ReadingRoomHome({ books, shuffle }) {
+export function DirectoryHome({ books, shuffle }) {
   const { lib, navigate } = useLibrary()
   const [room, setRoom] = useState(rooms[0])
   const selected = useMemo(() => books.filter((b) => b.rooms.includes(room.id)), [books, room])
@@ -102,7 +116,7 @@ export function ReadingRoomHome({ books, shuffle }) {
       <HomeTitle shuffle={shuffle} />
       <div className="directory">
         <div className="directory-list">
-          <h2>Library rooms</h2>
+          <h2>Library sections</h2>
           {rooms.map((r, i) => {
             const Icon = roomIcons[i]
             return (
@@ -119,21 +133,22 @@ export function ReadingRoomHome({ books, shuffle }) {
             <Artwork art={room.art} />
             <h1>{room.name}</h1>
             <button className="btn" onClick={() => navigate(room.id)}>
-              Enter room <ArrowRight />
+              Browse section <ArrowRight />
             </button>
           </div>
           {selected.length > 0 ? (
-            <Featured books={selected} tag="In this room" />
+            <Featured books={selected} tag="In this section" />
           ) : (
             <p>No matching resources</p>
           )}
         </div>
       </div>
+      <StudyShelves />
     </>
   )
 }
 export function ReadingTableHome({ books, shuffle }) {
-  const { inspect, navigate } = useLibrary()
+  const { inspect } = useLibrary()
   const top = books[0]
   return (
     <>
@@ -165,13 +180,14 @@ export function ReadingTableHome({ books, shuffle }) {
           ))}
         </div>
       </div>
-      <RoomGallery compact />
+      <StudyShelves />
+      <LibrarySections compact />
     </>
   )
 }
 export const variants = {
   A: ['Bookshelf', BookshelfHome],
-  B: ['Room directory', ReadingRoomHome],
+  B: ['Section directory', DirectoryHome],
   C: ['Reading table', ReadingTableHome],
 }
 export function Home() {

@@ -93,11 +93,13 @@ function Spine({ book, zoom, highlight, onDesk, open }) {
   }
   function shortcut(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return
-    if (e.key.toLowerCase() === 'd' || e.key.toLowerCase() === 'r') {
+    // Older versions used D and R. Keep those shortcuts for existing readers.
+    const key = e.key.toLowerCase()
+    if (['w', 's', 'd', 'r'].includes(key)) {
       e.preventDefault()
       if (e.repeat) return
       hide()
-      if (e.key.toLowerCase() === 'd') put('desk', book.id, !onDesk)
+      if (key === 'w' || key === 'd') put('desk', book.id, !onDesk)
       else setDialog({ type: 'collect', ids: [book.id], name: '' })
       return
     }
@@ -148,7 +150,7 @@ function Spine({ book, zoom, highlight, onDesk, open }) {
         open(book, e)
       }}
       onKeyDown={shortcut}
-      aria-keyshortcuts="D R Shift+Enter"
+      aria-keyshortcuts="W S D R Shift+Enter"
       draggable
       onDragStart={(e) => {
         hide()
@@ -158,7 +160,7 @@ function Spine({ book, zoom, highlight, onDesk, open }) {
     >
       <span className="spine-face">
         <SpineArt book={book} />
-        {onDesk && <i className="ribbon" aria-label="On study desk" />}
+        {onDesk && <i className="ribbon" aria-label="On Working Shelf" />}
       </span>
     </button>
   )

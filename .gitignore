@@ -1,6 +1,7 @@
 node_modules/
 /libraries/
 Folio-rooms-*.json
+Folio-shelves-*.json
 *.folio
 /Folio.html
 /Folio-blank.html

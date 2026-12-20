@@ -50,7 +50,7 @@ const png = Buffer.from(
   'base64'
 )
 
-test('one file carries the catalogue, rooms, missing references, desk, preferences and original spine bytes', async () => {
+test('one file carries the catalogue, Study Shelves, missing references, Working Shelf, preferences and original spine bytes', async () => {
   const photo = new Blob([png], { type: 'image/png' })
   const file = await createBackup(library, workspace, [{ id: 'LLS:ROM', file: photo }])
   const restored = await readBackup(new File([file], 'Saved setup.folio'))
@@ -87,7 +87,7 @@ test('a restore preview refuses incomplete photos and damaged or unsupported set
   }
 })
 
-test('rooms-only backups merge into the current setup without changing existing work or preferences', async () => {
+test('shelves-only backups merge into the current setup without changing existing work or preferences', async () => {
   const before = structuredClone(workspace)
   const olderFile = new Blob([
     JSON.stringify({

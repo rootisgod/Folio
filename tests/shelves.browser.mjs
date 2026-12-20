@@ -15,7 +15,8 @@ async function library(t, size = 3) {
   page.setDefaultTimeout(5000)
   const books = Array.from(
     { length: size },
-    (_, i) => `<book id="LLS:TEST${i}"><title>Volume ${i}</title><author>Writer, Alex</author></book>`
+    (_, i) => `<book id="LLS:TEST${i}"><title>Volume ${i}</title><author>Writer, Alex</author>
+      <subjects>${i < 2 ? 'Prayer' : 'History'}</subjects></book>`
   )
   await page.goto(new URL('../Folio-blank.html', import.meta.url).href)
   await page.locator('.welcome input[accept*=".xml"]').setInputFiles({
@@ -96,4 +97,62 @@ test('arrow keys update the title and Escape dismisses it', async (t) => {
   assert.deepEqual(await titles(page), [(await books.nth(1).getAttribute('aria-label')).split(' · ')[0]])
   await page.keyboard.press('Escape')
   assert.deepEqual(await titles(page), [])
+})
+
+test('a theme can start a named Study Shelf with visible spines and an independent Working Shelf', async (t) => {
+  const page = await library(t)
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  await page.locator('main').getByRole('button', { name: 'New Study Shelf' }).click()
+  await page.getByLabel('Start with').selectOption({ value: 'Prayer & worship' })
+  assert.equal(await page.getByLabel('Shelf name').inputValue(), 'Prayer & worship')
+  await page.getByLabel('Shelf name').fill('Sermon notes')
+  await button('Create shelf').click()
+  await page.getByRole('heading', { name: 'Sermon notes' }).waitFor()
+  assert.equal(await page.locator('.spine').count(), 2)
+  await page.locator('.spine').first().press('w')
+  await page.getByRole('button', { name: /^Working Shelf\s*1$/ }).click()
+  assert.equal(await page.locator('.spine').count(), 1)
+  await button('Save as Study Shelf').click()
+  await page.getByLabel('Shelf name').fill('Sunday')
+  await button('Create shelf').click()
+  await page.getByRole('button', { name: /^Working Shelf/ }).click()
+  await button('Clear shelf').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear shelf' }).click()
+  await page.getByText('Your Working Shelf is empty').waitFor()
+  await button('Overview').click()
+  await page.reload()
+  const previews = page.locator('.study-shelves .spine-art')
+  await previews.first().waitFor()
+  assert.equal(await previews.count(), 3)
+  assert.ok((await previews.first().boundingBox()).height > 60, 'miniature spines should fill their bindings')
+  assert.equal(await page.getByRole('heading', { name: 'Library sections' }).count(), 1)
+  await page.locator('.study-shelves').getByText('Sunday').click()
+  assert.equal(await page.locator('.spine').count(), 1)
+})
+
+test('a legacy JSON backup and bookmark still open saved books under the new labels', async (t) => {
+  const page = await library(t)
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  await button('Settings').click()
+  await page.locator('dialog input[accept*=".json"]').setInputFiles({
+    name: 'Folio-rooms-2026-12-20.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      format: 'folio-rooms-v1',
+      desk: ['LLS:TEST2'],
+      projects: [{ name: 'Old study', desc: 'Saved project', ids: ['LLS:TEST1'], color: '#426857' }],
+    })),
+  })
+  await button('Merge backup').click()
+  await button('Done').click()
+  await page.goto(new URL('../Folio-blank.html#desk/all', import.meta.url).href)
+  await page.reload()
+  await page.getByRole('heading', { name: 'Working Shelf' }).waitFor()
+  assert.equal(await page.locator('.spine').getAttribute('data-book'), 'LLS:TEST2')
+  assert.match(page.url(), /#working-shelf\/all$/)
+  await page.getByRole('button', { name: /^Old study/ }).click()
+  assert.equal(await page.locator('.spine').getAttribute('data-book'), 'LLS:TEST1')
+  await page.locator('.spine').first().press('s')
+  await page.getByRole('dialog', { name: 'Add to a Study Shelf' }).waitFor()
+  assert.doesNotMatch(await page.locator('body').innerText(), /\b(rooms?|desk)\b/i)
 })

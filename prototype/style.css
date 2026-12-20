@@ -602,7 +602,7 @@ small,
   font-size: 13px;
   color: #f4ede2;
 }
-.room svg:last-child {
+.room > svg:last-child {
   position: absolute;
   bottom: 22px;
   right: 21px;
@@ -611,7 +611,7 @@ small,
   width: 20px;
   height: 20px;
 }
-.room:hover svg:last-child {
+.room:hover > svg:last-child {
   transform: translateX(4px);
 }
 .room:hover .room-image::before {
@@ -2105,6 +2105,12 @@ small,
 .gallery.compact .room-title {
   font-size: 22px;
 }
+.gallery.study-shelves {
+  grid-template-columns: repeat(auto-fit, minmax(max(260px, 30%), 1fr));
+}
+.home-title .controls {
+  gap: 20px;
+}
 @media (max-width: 1180px) {
   .sidebar nav > button {
     padding-inline: 12px;
@@ -2117,7 +2123,7 @@ small,
   .room {
     padding: 16px;
   }
-  .room svg:last-child {
+  .room > svg:last-child {
     right: 15px;
     bottom: 15px;
   }
@@ -2344,23 +2350,18 @@ small,
 }
 .room.project .binding-preview {
   position: absolute;
-  bottom: -4%;
-  right: 6%;
+  bottom: 6px;
+  right: 52px;
   z-index: -2;
-  transform: rotate(-6deg);
-  transform-origin: bottom right;
 }
 .room.project:has(.binding-preview)::before {
   background:
-    linear-gradient(90deg, var(--tint), transparent 78%),
-    linear-gradient(0deg, #1c130dea, #18100835 70%, #18100810);
+    linear-gradient(90deg, var(--tint) 18%, transparent 85%),
+    linear-gradient(0deg, #140e07a6, #140e0725 48%, transparent);
 }
 .room.project .room-title {
   text-shadow: 0 1px 3px #100d08c7;
 }
 .room.project:hover .binding-preview {
   filter: brightness(1.12);
-}
-.compact .room.project .binding-preview {
-  transform: scale(0.7) rotate(-6deg);
 }

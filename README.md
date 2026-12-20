@@ -14,13 +14,17 @@ Folio runs in your desktop browser. The download contains one file and starts wi
 
 Already have a `.folio` file? Choose **Restore a backup** on the welcome screen. To look around first, choose **Explore the spine guide before importing**.
 
-![Folio showing a sample library, a shelf of illustrated book spines and nine library rooms](docs/images/folio-overview.png)
+![Folio with an illustrated bookshelf, three saved Study Shelves and nine automatic library sections](docs/images/folio-overview.png)
 
-## Try a study on Romans
+## Set books aside for a study
+
+Folio groups books into **Library sections** automatically. Use your **Working Shelf** to collect books as you browse. **Study Shelves** are named collections you keep for a theme, sermon or project.
 
 1. Choose **Bible books → Romans**. Browse the matching books and the suggestions for wider reading.
-2. Hover over a spine to read its title. Drag a book onto **Study desk**, or click the spine and choose **Add to study desk**.
-3. Open **Study desk → Save as room**, name it *Romans study* and choose **Create room**. You’ll find it under **My rooms**. You can keep the same book in several rooms.
+2. Move across the spines to preview each title. Drag a book onto **Working Shelf**, or click its spine and choose **Add to Working Shelf**. A red ribbon marks each book you’ve set aside.
+3. Open **Working Shelf → Save as Study Shelf**, name it *Romans study* and choose **Create shelf**. Find it under **Study Shelves** on the overview or in the sidebar. You can now clear the Working Shelf without affecting *Romans study*.
+
+To start with a whole theme, choose **New Study Shelf** and pick a theme such as *Prayer & worship* under **Start with**. Folio suggests a name and previews the matching books. You can change the name, add or remove books later, and put a book on several shelves.
 
 Try **Shuffle shelf** for a fresh selection, **Discover** for overlooked titles, or **Series** to see matching volumes together. Search with **Ctrl K** on Windows or **Cmd K** on Mac. Select **On original shelves** to see matches among neighbouring books.
 
@@ -28,17 +32,17 @@ Try **Shuffle shelf** for a fresh selection, **Discover** for overlooked titles,
 
 Folio saves your setup in the browser on this computer. Reopen the same file in the same browser. Clearing browser data, moving the file or changing browsers can leave you with empty shelves.
 
-- **Make a backup.** Choose **Settings → Save full backup**. Keep the downloaded `.folio` file somewhere private. It includes your catalogue, tags, ratings, rooms, desk, preferences, series choices and uploaded spine photos. It isn’t encrypted.
+- **Make a backup.** Choose **Settings → Save full backup**. Keep the downloaded `.folio` file somewhere private. It includes your catalogue, tags, ratings, Study Shelves, Working Shelf, preferences, series choices and uploaded spine photos. It isn’t encrypted.
 - **Move to another computer.** Open a fresh copy of Folio and choose **Restore a backup**. In an existing library use **Settings → Restore**. Check the date and counts before confirming. **Replace setup** overwrites the current setup. Cancel and back it up first if you want to keep both.
-- **Combine projects.** Choose **Settings → Save rooms and desk only**. In the other library, choose **Settings → Restore**, select the JSON file and choose **Merge backup**. Rooms with matching names keep their current details and gain any missing books. Older Folio room backups work too.
-- **Update the book list.** Export your full Logos library again and choose **Import library** in Folio. Check the changes before replacing the catalogue. A filtered export can remove titles from the shelves. Folio remembers their room and desk memberships if they return.
+- **Combine shelves.** Choose **Settings → Save shelves only**. In the other library, choose **Settings → Restore**, select the JSON file and choose **Merge backup**. Your Working Shelf and any Study Shelves with matching names gain the missing books. Older Folio JSON backups work too.
+- **Update the book list.** Export your full Logos library again and choose **Import library** in Folio. Check the changes before replacing the catalogue. A filtered export can remove titles from the shelves. Folio remembers where to put them if they return.
 
 Folio organises your catalogue. Book text and access stay with Logos. Keep your original XML separately. Backups are manual, so save a fresh one before switching computers or updating Folio.
 
 ## Personalise your shelves
 
 - **Settings → Quick open** sets whether Shift-click opens a book in Logos desktop or Logos web. The desktop app must be installed to open desktop links. You may need to sign in to Logos web.
-- **Settings → Compare layouts** lets you try a bookshelf, a room directory and a reading table. Close the comparison to keep your choice.
+- **Settings → Compare layouts** lets you try a bookshelf, a section directory and a reading table. Close the comparison to keep your choice.
 - **Spine artwork** in a book’s details lets you change the design for a series or use a photo for one spine. Choose an upright JPG, PNG or WebP up to 8 MB. Your photo takes priority.
 - **Spine guide** shows the illustrated designs and their reference volumes, including sets you don’t own. Search by name, initials, book, author or colour. A *cover study* estimates the spine from the jacket. Colours and lettering vary by edition.
 
@@ -53,10 +57,10 @@ Folio processes the XML on your computer. **Look up cover on Logos** sends that 
 | Arrow keys | Move between spines and shelves |
 | Home or End | Jump to the first or last spine on a shelf |
 | Enter | Inspect the selected book |
-| D | Add the book to your desk or remove it |
-| R | Add the book to a project room |
+| W | Add the book to your Working Shelf or remove it |
+| S | Choose a Study Shelf for the book |
 | Shift-click or Shift-Enter | Open in your preferred Logos app |
-| Escape | Close a dialog or clear the search |
+| Escape | Dismiss a preview, close a dialog or clear the search |
 
 </details>
 
@@ -72,7 +76,7 @@ npm test
 npm start
 ```
 
-Open [the local preview](http://127.0.0.1:4317/). Stop it with Ctrl C. Compare [Bookshelf](http://127.0.0.1:4317/?variant=A), [Room directory](http://127.0.0.1:4317/?variant=B) and [Reading table](http://127.0.0.1:4317/?variant=C) while the preview is running.
+Open [the local preview](http://127.0.0.1:4317/). Stop it with Ctrl C. Compare [Bookshelf](http://127.0.0.1:4317/?variant=A), [Section directory](http://127.0.0.1:4317/?variant=B) and [Reading table](http://127.0.0.1:4317/?variant=C) while the preview is running.
 
 | Command | Output |
 | --- | --- |
@@ -83,7 +87,7 @@ Open [the local preview](http://127.0.0.1:4317/). Stop it with Ctrl C. Compare [
 
 **Distribution.** When `libraries/LogosLibrary-2026-12-19.xml` exists, the build also writes a personal `Folio.html` in the project root. This contains the private XML. Distribute only the verified `output/Folio.zip`. To self-host, extract the ZIP and serve its single file over HTTPS. The preview server is for local use.
 
-The catalogue and spine photos use IndexedDB. Rooms and settings use browser local storage. A full backup is a ZIP archive with a `.folio` extension. The current limits are 256 MB of uncompressed data, including up to 96 MB of metadata.
+The catalogue and spine photos use IndexedDB. Study Shelves, the Working Shelf and settings use browser local storage. A full backup is a ZIP archive with a `.folio` extension. The current limits are 256 MB of uncompressed data, including up to 96 MB of metadata.
 
 ### Design references and project notes
 

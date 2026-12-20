@@ -4,7 +4,7 @@ import {
   ChevronRight,
   Globe2,
   Plus,
-  LampDesk,
+  Library,
   Image as ImageIcon,
   MapPin,
   Monitor,
@@ -211,20 +211,20 @@ export function BookDetails({ dialog, close }) {
           className={'btn light ' + (onDesk ? 'applied' : '')}
           onClick={() => put('desk', book.id, !onDesk)}
         >
-          {onDesk ? <Check /> : <LampDesk />}
-          {onDesk ? 'Remove from desk' : 'Add to study desk'}
+          {onDesk ? <Check /> : <Library />}
+          {onDesk ? 'Remove from Working Shelf' : 'Add to Working Shelf'}
         </button>
         <button className="btn light" onClick={() => navigate('all', 'all', { locate: book.id })}>
           <MapPin />
-          Show on shelf
+          Show in library
         </button>
       </div>
       <section>
         <div className="pair">
-          <h3>My rooms</h3>
+          <h3>Study Shelves</h3>
           <button className="text-btn" onClick={() => create([book.id], dialog)}>
             <Plus />
-            New room
+            New Study Shelf
           </button>
         </div>
         {workspace.projects.length > 0 ? (
@@ -246,7 +246,7 @@ export function BookDetails({ dialog, close }) {
             })}
           </div>
         ) : (
-          <p className="muted">Create a room to keep this book with a project.</p>
+          <p className="muted">Start a Study Shelf with this book and add others as you go.</p>
         )}
       </section>
       <SpineEditor book={book} />
@@ -282,7 +282,7 @@ export function BookDetails({ dialog, close }) {
         )}
         {book.rooms.length > 0 && (
           <div>
-            <b>Rooms</b>
+            <b>Sections</b>
             <span>
               {book.rooms.map((id) => (
                 <button key={id} onClick={() => navigate(id)}>

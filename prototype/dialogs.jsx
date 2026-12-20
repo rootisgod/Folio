@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from 'react'
 import {
-  FolderPlus,
+  BookPlus,
   Check,
   UploadCloud,
   FileText,
@@ -30,17 +30,17 @@ function Collect({ dialog, close }) {
     notify('Added ' + count(contents.length - project.ids.length) + ' to “' + project.name + '”')
   }
   return (
-    <Modal label="Add to room" close={close}>
-      <h2>Add {count(ids.length)} to a room</h2>
+    <Modal label="Add to a Study Shelf" close={close}>
+      <h2>Add {count(ids.length)} to a Study Shelf</h2>
       <p>
         {ids.length === 1
           ? lib.byId.get(ids[0])?.title
-          : 'Gather all matching books across pages. Books already in the room are kept once.'}
+          : 'Includes matches from every page. Books already on the shelf are skipped.'}
       </p>
       <div className="room-destinations">
         <button onClick={() => setDialog({ type: 'room', ids, name: name.slice(0, 64), previous: dialog })}>
-          <FolderPlus />
-          <b>New room</b>
+          <BookPlus />
+          <b>New Study Shelf</b>
           <ChevronRight />
         </button>
         {workspace.projects.map((p) => {
@@ -68,18 +68,32 @@ function ProjectForm({ dialog, close }) {
   const [deleting, setDeleting] = useState(false)
   const invalid = workspace.projects.some((p) => p.id !== editing?.id && fold(p.name) === fold(name))
   const [source, setSource] = useState(dialog.subject || '')
-  const options = useMemo(() => groupBooks(lib.books, 'scriptures'), [lib])
   const canChoose = !editing && !dialog.ids?.length
+  const options = useMemo(
+    () =>
+      canChoose
+        ? [
+            { label: 'Themes', groups: groupBooks(lib.books, 'themes') },
+            { label: 'Bible books', groups: groupBooks(lib.books, 'scriptures') },
+          ]
+        : [],
+    [lib, canChoose]
+  )
+  function chooseSource(next) {
+    if (!name.trim() || name === source) setName(next === 'desk' ? '' : next)
+    setSource(next)
+  }
+  const selected = options.flatMap((option) => option.groups).find((group) => group.label === source)
   const ids =
     source === 'desk'
       ? workspace.desk
-      : source
-        ? options.find((g) => g.label === source)?.books.map((b) => b.id)
+      : selected
+        ? selected.books.map((b) => b.id)
         : dialog.ids
   const n = ids?.length || 0
   const sample = canChoose && n ? fit(ids.map((id) => lib.byId.get(id)).filter(Boolean), 408, 0.54) : []
   const prior = dialog.from || dialog.previous
-  const heading = editing ? 'Edit room' : 'New room'
+  const heading = editing ? 'Edit Study Shelf' : 'New Study Shelf'
   function save(e) {
     e.preventDefault()
     if (!name.trim() || invalid) return
@@ -97,25 +111,25 @@ function ProjectForm({ dialog, close }) {
     if (dialog.from) setDialog(dialog.from)
     else if (editing) close()
     else navigate(next.id)
-    notify(editing ? 'Room updated' : n ? 'Room created with ' + count(n) : 'Room created')
+    notify(editing ? 'Shelf updated' : n ? 'Shelf created with ' + count(n) : 'Shelf created')
   }
   function remove() {
     modify({ projects: workspace.projects.filter((p) => p.id !== editing.id) })
     navigate('home')
-    notify('Room removed. All its books are still in your library.')
+    notify('Shelf removed. All its books are still in your library.')
   }
   return (
     <Modal label={heading} close={close} onBack={prior ? () => setDialog(prior) : null}>
       {deleting ? (
         <>
           <h2>Remove “{editing.name}”?</h2>
-          <p>The room and its membership will be removed. All books stay in your library.</p>
+          <p>All books will stay in your library and on your other shelves.</p>
           <div className="dialog-actions">
             <button className="btn light" onClick={() => setDeleting(false)}>
               Cancel
             </button>
             <button className="btn danger" onClick={remove}>
-              Remove room
+              Remove shelf
             </button>
           </div>
         </>
@@ -125,12 +139,12 @@ function ProjectForm({ dialog, close }) {
           {!editing && (
             <p>
               {n && !canChoose
-                ? 'This room will start with ' + count(n) + ' from your ' + (prior ? 'selection.' : 'desk.')
-                : 'Gather books for a sermon, study or reading project.'}
+                ? 'Start with ' + count(n) + ' from your ' + (prior ? 'selection.' : 'Working Shelf.')
+                : 'Gather books for a theme, sermon or study. You can change the selection later.'}
             </p>
           )}
           <label className="field">
-            Room name
+            Shelf name
             <input
               autoFocus
               placeholder="Romans sermon series"
@@ -140,7 +154,7 @@ function ProjectForm({ dialog, close }) {
               required
             />
           </label>
-          {invalid && <p className="error">You already have a room with this name.</p>}
+          {invalid && <p className="error">You already have a Study Shelf with this name.</p>}
           <label className="field">
             Description (optional)
             <input
@@ -153,19 +167,21 @@ function ProjectForm({ dialog, close }) {
           {canChoose && (
             <label className="field">
               Start with
-              <select value={source} onChange={(e) => setSource(e.target.value)}>
-                <option value="">Empty room</option>
+              <select value={source} onChange={(e) => chooseSource(e.target.value)}>
+                <option value="">Empty shelf</option>
                 {!!workspace.desk.length && (
-                  <option value="desk">Study desk · {count(workspace.desk.length)}</option>
+                  <option value="desk">Working Shelf · {count(workspace.desk.length)}</option>
                 )}
-                {!!options.length && (
-                  <optgroup label="Books about a Bible book">
-                    {options.map((g) => (
-                      <option key={g.label} value={g.label}>
-                        {g.label} · {count(g.books.length)}
-                      </option>
-                    ))}
-                  </optgroup>
+                {options.map(({ label, groups }) =>
+                  groups.length ? (
+                    <optgroup key={label} label={label}>
+                      {groups.map((g) => (
+                        <option key={g.label} value={g.label}>
+                          {g.label} · {count(g.books.length)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null
                 )}
               </select>
             </label>
@@ -176,7 +192,7 @@ function ProjectForm({ dialog, close }) {
               {n > sample.length && <span>+{qty(n - sample.length)}</span>}
             </div>
           )}
-          <span className="field">Room colour</span>
+          <span className="field">Shelf colour</span>
           <div className="colors">
             {colors.map((c, i) => (
               <button
@@ -195,7 +211,7 @@ function ProjectForm({ dialog, close }) {
             {editing && (
               <button className="text-btn error" type="button" onClick={() => setDeleting(true)}>
                 <Trash2 />
-                Remove room
+                Remove shelf
               </button>
             )}
             <span className="spacer" />
@@ -203,7 +219,7 @@ function ProjectForm({ dialog, close }) {
               Cancel
             </button>
             <button className="btn" disabled={!name.trim() || invalid}>
-              {editing ? 'Save changes' : 'Create room'}
+              {editing ? 'Save changes' : 'Create shelf'}
             </button>
           </div>
         </form>
@@ -261,8 +277,8 @@ function AddBooks({ dialog, close }) {
           }}
         >
           <option value="all">Entire library</option>
-          <option value="desk">Study desk</option>
-          <option value="current">In this room</option>
+          <option value="desk">Working Shelf</option>
+          <option value="current">On this shelf</option>
         </select>
         <button
           className="text-btn"
@@ -298,7 +314,7 @@ function AddBooks({ dialog, close }) {
           Cancel
         </button>
         <button className="btn" onClick={save}>
-          Save room
+          Save shelf
         </button>
       </div>
     </Modal>
@@ -428,8 +444,8 @@ export function Importer({ close, initial }) {
           {!!preview.removed && (
             <p className="notice">
               <AlertTriangle />
-              This replaces the library. Check that your export includes all books. Missing titles will leave
-              the shelves, but saved room and desk references will be retained.
+              This replaces your catalogue. Check that the export includes all your books. Folio will remember
+              where missing titles belong on your Study Shelves and Working Shelf if you import them again.
             </p>
           )}
           <div className="dialog-actions">
@@ -521,8 +537,8 @@ function Preferences({ close }) {
       </div>
       <Transfer review={setBackup} />
       <p className="muted">
-        Use the arrow keys on a spine, <b>Enter</b> for details, <b>D</b> for the desk, or <b>R</b> for rooms.
-        Press <b>Ctrl K</b> to search.
+        Use the arrow keys on a spine, <b>Enter</b> for details, <b>W</b> for the Working Shelf or <b>S</b> for
+        Study Shelves. Press <b>Ctrl K</b> to search.
       </p>
       <div className="dialog-actions">
         <button className="btn" onClick={close}>
@@ -545,14 +561,14 @@ export function Dialogs() {
     <Modal
       close={close}
       panel={dialog.type === 'settings' ? 'library-settings' : ''}
-      label={{ settings: 'Library settings', import: 'Import library', clear: 'Clear desk' }[dialog.type]}
+      label={{ settings: 'Library settings', import: 'Import library', clear: 'Clear shelf' }[dialog.type]}
     >
       {dialog.type === 'settings' && <Preferences close={close} />}
       {dialog.type === 'import' && <Importer close={close} />}
       {dialog.type === 'clear' && (
         <>
-          <h2>Clear the study desk?</h2>
-          <p>All books stay in your library and rooms.</p>
+          <h2>Clear your Working Shelf?</h2>
+          <p>Your books stay in the library and on your saved Study Shelves.</p>
           <div className="dialog-actions">
             <button className="btn light" onClick={close}>
               Cancel
@@ -564,7 +580,7 @@ export function Dialogs() {
                 close()
               }}
             >
-              Clear desk
+              Clear shelf
             </button>
           </div>
         </>

@@ -4,12 +4,12 @@ import {
   House,
   Sparkles,
   LibraryBig,
-  LampDesk,
+  Library as ShelfIcon,
   Palette,
   Plus,
   Settings2,
   Upload,
-  DoorOpen,
+  LayoutGrid,
   ChevronDown,
   Search,
   X,
@@ -56,8 +56,8 @@ function SideNav() {
           Discover
         </button>
         <button className={activeRoom ? 'active' : ''} onClick={() => setList(!list)} aria-expanded={list}>
-          <DoorOpen />
-          Library rooms
+          <LayoutGrid />
+          Library sections
           <ChevronDown className={list ? 'up' : ''} />
         </button>
         {list && (
@@ -88,8 +88,8 @@ function SideNav() {
           )
         })}
         <h4>
-          My rooms
-          <button title="Create project room" aria-label="Create project room" onClick={() => create()}>
+          Study Shelves
+          <button title="Create a Study Shelf" aria-label="Create a Study Shelf" onClick={() => create()}>
             <Plus />
           </button>
         </h4>
@@ -107,7 +107,7 @@ function SideNav() {
         ))}
         <button className="new-room" onClick={() => create()}>
           <Plus />
-          New room
+          New Study Shelf
         </button>
       </nav>
       <footer>
@@ -167,12 +167,13 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
         Import library
       </button>
       <button className="btn desk-btn" onClick={() => navigate('desk')} {...dropProps('desk')}>
-        <LampDesk />
-        Study desk<span>{workspace.desk.filter((id) => lib.byId.has(id)).length}</span>
+        <ShelfIcon />
+        Working Shelf<span>{workspace.desk.filter((id) => lib.byId.has(id)).length}</span>
       </button>
     </header>
   )
 }
+// Keep existing data and backups readable. desk stores the Working Shelf, projects the Study Shelves.
 const defaults = { styles: {}, desk: [], projects: [], zoom: 0.9, covers: false, target: 'web', layout: 'A' }
 function loadSpace() {
   try {
@@ -259,7 +260,7 @@ function Library({ initial }) {
     const project = workspace.projects.find((p) => p.id === place)
     if (!lib.byId.has(id) || (!project && place !== 'desk')) return
     const ids = project ? project.ids : workspace.desk
-    const name = project ? '“' + project.name + '”' : 'the study desk'
+    const name = project ? '“' + project.name + '”' : 'your Working Shelf'
     if (add && ids.includes(id)) {
       notify('Already on ' + name)
       return
