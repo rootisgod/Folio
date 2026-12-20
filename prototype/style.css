@@ -682,6 +682,8 @@ small,
   position: absolute;
   bottom: 13.3%;
   left: 20px;
+  /* Keep each row separate from the textured backdrop as books lift. */
+  will-change: transform;
 }
 .hero-rack .row-books {
   left: 1.95%;
@@ -742,10 +744,8 @@ small,
 .spine-face {
   height: 100%;
   pointer-events: none;
-  transition:
-    transform 0.14s,
-    box-shadow 0.14s,
-    filter 0.14s;
+  /* Animating the shadow repaints the spine's artwork on every frame. */
+  transition: transform 0.1s;
   transform-origin: center bottom;
 }
 .spine-art {
@@ -858,6 +858,8 @@ small,
 }
 .tip {
   position: fixed;
+  contain: layout paint style;
+  will-change: transform;
   display: flex;
   flex-direction: column;
   gap: 4px;
