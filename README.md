@@ -2,13 +2,13 @@
 
 Browse your Logos library on virtual bookshelves. Find a commentary by its spine, rediscover a book you’d forgotten about, or gather a few titles for your next study.
 
-**[Download Folio.zip](https://github.com/rootisgod/Folio/releases/latest/download/Folio.zip)** · [Printable quick start (PDF)](output/pdf/Folio-Quick-Start.pdf)
+**[Open Folio in your browser](https://rootisgod.github.io/Folio/)** · [Download the offline ZIP](https://rootisgod.github.io/Folio/Folio.zip) · [Printable quick start (PDF)](output/pdf/Folio-Quick-Start.pdf)
 
-Folio runs in your desktop browser. The download contains one file and starts with empty shelves. You can browse offline once you’ve imported your library.
+Folio runs in a desktop browser. Both versions start with empty shelves. Your browser reads your Logos export on your computer and saves your setup there.
 
 ## Quick start
 
-1. **Open Folio.** On Windows, right-click `Folio.zip` and choose **Extract All**. On a Mac, double-click the ZIP. Put the extracted file in a folder you’ll keep. Double-click `Folio.html` to open it in your usual desktop browser.
+1. **Open [Folio](https://rootisgod.github.io/Folio/).** To use it offline, download the ZIP instead. On Windows, right-click `Folio.zip` and choose **Extract All**. On a Mac, double-click the ZIP. Put the extracted file in a folder you’ll keep and double-click `Folio.html`.
 2. **Export your books from Logos.** In the Logos desktop app, open **Library**, clear all filters and select all your books. Choose **⋮ → Print/Export → Spreadsheet (Excel, etc.)** and save the [XML spreadsheet](https://community.logos.com/forums/topic/202863/export-library-to-excel/). If you see a choice of formats, select **XML**. Folio needs a file ending in `.xml`.
 3. **Fill your shelves.** Drop the `.xml` file onto Folio, check the book count and choose **Open library**. Select a spine to see its details, then open the book in Logos on the web or desktop.
 
@@ -45,7 +45,9 @@ Try **Shuffle shelf** for a fresh selection or **Browse by → Series** to see m
 
 ## Keep your library safe
 
-Folio saves your setup in the browser on this computer. Reopen the same file in the same browser. Clearing browser data, moving the file or changing browsers can leave you with empty shelves.
+Folio saves your setup in the browser on this computer. Reopen the same file or website in the same browser. Clearing browser data, moving the file or changing browsers can leave you with empty shelves.
+
+**Switching between the website and the offline copy?** They keep separate libraries. On the website, choose **Download offline ZIP** on the welcome screen or in **Settings**. The ZIP always starts empty. To bring your books and shelves across, save a full backup in the version you use now, then restore it in the other one.
 
 - **Make a backup.** Choose **Settings → Save full backup**. Keep the downloaded `.folio` file somewhere private. It includes your catalogue, tags, ratings, Study Shelves, Working Shelf, preferences, series choices and uploaded spine photos. It isn’t encrypted.
 - **Move to another computer.** Open a fresh copy of Folio and choose **Restore a backup**. In an existing library use **Settings → Restore**. Check the date and counts before confirming. **Replace setup** overwrites the current setup. Cancel and back it up first if you want to keep both.
@@ -97,10 +99,19 @@ Open [the local preview](http://127.0.0.1:4317/). Stop it with Ctrl C. Compare [
 | --- | --- |
 | `npm run build` | Checks the [spine designs](prototype/spines/), renders their previews and builds `Folio-blank.html` and `Spine-Guide.html`. |
 | `npm run package` | Builds and verifies `output/Folio.zip` containing only the blank app named `Folio.html`. |
-| `npm run test:browser` | Tests the blank app offline with sample books in Edge, Chrome or Chromium. Set `FOLIO_BROWSER` to choose a browser executable. |
+| `npm run pages` | Builds a blank website and offline ZIP in `output/pages/` without reading a personal XML file. This command stays local. |
+| `npm run test:browser` | Tests the offline app and the website with sample books in Edge, Chrome or Chromium. Set `FOLIO_BROWSER` to choose a browser executable. |
 | `npm run guide:pdf` | Rebuilds the HTML and prints `output/pdf/Folio-Spine-Guide.pdf` using Edge, Chrome or Chromium. Set `FOLIO_BROWSER` to the executable path if needed. |
 
-**Distribution.** When `libraries/LogosLibrary-2026-12-19.xml` exists, the build also writes a personal `Folio.html` in the project root. This contains the private XML. Distribute only the verified `output/Folio.zip`. To self-host, extract the ZIP and serve its single file over HTTPS. The preview server is for local use.
+**Distribution.** When `libraries/LogosLibrary-2026-12-19.xml` exists, the desktop build also writes a personal `Folio.html` in the project root. This contains the private XML. Keep it and the local preview server private. Share `output/Folio.zip` for offline use.
+
+### Host a blank copy
+
+Run `npm run pages` and serve just the contents of `output/pages/` over HTTPS. The website needs `index.html`, `rooms.png`, `shelf.png` and `Folio.zip` together. Their relative links also work under a project path. The build checks that both copies have empty libraries and stops if it finds an unexpected file in the publishing folder.
+
+This project publishes from the root of the [`gh-pages` branch](https://github.com/rootisgod/Folio/tree/gh-pages). To update the site, build from `main`, copy only those four files and the empty `.nojekyll` file to a checkout of `gh-pages`, then commit and push that branch. Pushing `main` alone leaves the live site unchanged. For a new deployment, follow [GitHub’s instructions for publishing from a branch](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
+The hosting provider handles page and asset requests. Folio reads XML and backups locally. [GitHub Pages logs visitor IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). For an entirely local copy, extract the offline ZIP and open `Folio.html`.
 
 The catalogue and spine photos use IndexedDB. Study Shelves, the Working Shelf and settings use browser local storage. A full backup is a ZIP archive with a `.folio` extension. The current limits are 256 MB of uncompressed data, including up to 96 MB of metadata.
 

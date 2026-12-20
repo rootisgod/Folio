@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { catalogue } from './catalogue.js'
 import { useBrowsing } from './navigation.js'
-import { profile, startup, getArtwork, spineURLs, storeSpine, restoreSetup } from './imports.js'
+import { hosted, profile, startup, getArtwork, spineURLs, storeSpine, restoreSetup } from './imports.js'
 import { Mark, Context, useLibrary } from './ui.jsx'
 import { SpinePhotos, BindingChoices } from './bindings.jsx'
 import { Home, variants } from './home.jsx'
@@ -274,10 +274,11 @@ function Library({ initial }) {
           ) : (
             <div className="landing">
               <div className="welcome">
-                <div className="brand">
+                <h1 className="brand">
                   <Mark />
                   <span>Folio</span>
-                </div>
+                </h1>
+                {hosted && <p className="welcome-intro">Browse your Logos library on virtual bookshelves.</p>}
                 <div className="welcome-box">
                   <Importer initial />
                   {warning && <p className="error">{warning}</p>}

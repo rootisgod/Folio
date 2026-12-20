@@ -2,6 +2,7 @@ import { useState, useMemo, useRef } from 'react'
 import {
   BookPlus,
   Check,
+  Download,
   UploadCloud,
   FileText,
   FileArchive,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react'
 import { groupBooks, qty, count, matchBooks, fold, colors } from './catalogue.js'
 import { Modal, Empty, useLibrary, oneLine } from './ui.jsx'
-import { compare, parseLibrary, decode, commitLibrary } from './imports.js'
+import { compare, parseLibrary, decode, commitLibrary, hosted } from './imports.js'
 import { binding } from './bindings.jsx'
 import { BindingPreview, fit } from './shelves.jsx'
 import { previewBackup, ReviewBackup, Transfer } from './workspace.jsx'
@@ -321,6 +322,14 @@ function AddBooks({ dialog, close }) {
   )
 }
 
+function OfflineDownload() {
+  return (
+    <a className="text-btn" href="./Folio.zip" download="Folio.zip">
+      <Download /> Download offline ZIP
+    </a>
+  )
+}
+
 export function Importer({ close, initial }) {
   const { data, replace, notify } = useLibrary()
   const [preview, setPreview] = useState()
@@ -413,13 +422,12 @@ export function Importer({ close, initial }) {
                   e.target.value = ''
                 }}
               />
-              <button
-                className="text-btn restore-entry"
-                disabled={busy}
-                onClick={() => backupInput.current.click()}
-              >
-                <FileArchive /> Restore a backup
-              </button>
+              <div className="restore-entry">
+                <button className="text-btn" disabled={busy} onClick={() => backupInput.current.click()}>
+                  <FileArchive /> Restore a backup
+                </button>
+                {hosted && <OfflineDownload />}
+              </div>
             </>
           )}
         </>
@@ -536,6 +544,18 @@ function Preferences({ close }) {
         </label>
       </div>
       <Transfer review={setBackup} />
+      {hosted && (
+        <div className="setting">
+          <div>
+            <b>Use Folio offline</b>
+            <small>
+              Unzip and open Folio.html. The offline copy starts empty. To move your shelves, save a full
+              backup here and restore it there.
+            </small>
+          </div>
+          <OfflineDownload />
+        </div>
+      )}
       <p className="muted">
         Use the arrow keys on a spine, <b>Enter</b> for details, <b>W</b> for the Working Shelf or <b>S</b> for
         Study Shelves. Press <b>Ctrl K</b> to search.

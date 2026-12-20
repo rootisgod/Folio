@@ -1,31 +1,37 @@
 import { build } from 'esbuild'
 import { zipSync, unzipSync } from 'fflate'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { createServer } from 'node:http'
+import { basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateSpines } from './prototype/spines/validate.mjs'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 
 await validateSpines()
+const pages = process.argv.includes('--pages')
 // The two app editions and the smaller standalone guide work offline.
-const { outputFiles } = await build({
-  entryPoints: ['prototype/main.jsx', 'prototype/spines/standalone.jsx'],
+const options = {
   bundle: true,
   write: false,
   outdir: 'local',
-  loader: { '.png': 'dataurl', '.woff2': 'dataurl' },
   minify: true,
   jsx: 'automatic',
   target: ['chrome112', 'safari17', 'firefox120'],
   legalComments: 'inline',
-})
-const part = (name) => outputFiles.find((f) => f.path.endsWith(name)).text
-const js = (name) => part(name + '.js').replaceAll(/<\/script/gi, '<\\/script')
+}
+async function bundle(hosted) {
+  const { outputFiles } = await build({
+    ...options,
+    entryPoints: hosted ? ['prototype/main.jsx'] : ['prototype/main.jsx', 'prototype/spines/standalone.jsx'],
+    loader: { '.png': hosted ? 'file' : 'dataurl', '.woff2': 'dataurl' },
+    assetNames: '[name]',
+  })
+  return Object.fromEntries(outputFiles.map((file) => [basename(file.path), file]))
+}
+const offline = await bundle(false)
 const source = 'LogosLibrary-2026-12-19.xml'
-const catalogue = await readFile('libraries/' + source).catch((error) => {
-  if (error.code !== 'ENOENT') throw error
-})
 const licences = await Promise.all(
   [
     '@fontsource-variable/cinzel',
@@ -41,40 +47,81 @@ const licences = await Promise.all(
 // The curated starting selection only ships in the personal edition.
 const opening =
   '1.0.710 CROSSOFCHRIST TOTC01GESTEINMANN TOTC02EXUS TOTC03LESKLAR SURPRISEDHOPE 7.0.1 PNTC66RO2 PNTC70EPH PNTCPHP LBD BSTUS61MT BSTUS62MK 10.10.1 14.0.1 NIVAC64JN NIVAC65AC SIMPLYCHRISTIAN STTHISELTON 20.20.1 29.6.8 29.12.3 CARTABIBLEATLAS 1.0.171 BSCCHRSTNTY JESUSVICTYGOD RESSONOFGOD'
-const html = (data = '', entry = 'main') => `<!doctype html><html lang="en-GB">
+function html({ data = '', entry = 'main', site } = {}) {
+  if (site && data) throw Error('A hosted app cannot embed a library.')
+  const files = site || offline
+  const script = files[entry + '.js'].text.replaceAll(/<\/script/gi, '<\\/script')
+  const hash = createHash('sha256').update(script).digest('base64')
+  const meta = site
+    ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://covers.logoscdn.com">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%232b1e18' width='32' height='32' rx='7'/%3E%3Cpath fill='none' stroke='%23efca82' stroke-width='2' stroke-linejoin='round' d='M16 25Q11 21 5 21V8Q11 8 16 12Q21 8 27 8V21Q21 21 16 25V12'/%3E%3C/svg%3E">
+<meta name="description" content="Browse your Logos library on virtual bookshelves. Open an XML export in your desktop browser or download Folio to use offline.">`
+    : '<meta name="robots" content="noindex,nofollow">'
+  return `<!doctype html><html lang="en-GB"${site ? ' data-hosted' : ''}>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-<title>Folio · ${entry === 'main' ? 'Logos library' : 'Spine guide'}</title><style>${part(entry + '.css')}</style></head>
+<meta name="referrer" content="no-referrer">${meta}
+<title>Folio · ${entry === 'main' ? 'Logos library' : 'Spine guide'}</title><style>${files[entry + '.css'].text}</style></head>
 <body><div id="root"><div class="loading">Opening Folio…</div></div>
 ${entry === 'main' ? `<script type="application/octet-stream" data-name="${data ? source : ''}" data-opening="${data ? opening : ''}" id="library">${data}</script>` : ''}
-<script>${js(entry)}</script><!-- ${licences.join('\n').replaceAll('--', '- -')} --></body></html>`
-const blank = html()
-await writeFile('Spine-Guide.html', html('', 'standalone'))
-await writeFile('Folio-blank.html', blank)
-if (catalogue) await writeFile('Folio.html', html(gzipSync(catalogue).toString('base64')))
-console.log('Built Spine-Guide.html without the catalogue.')
-console.log(
-  catalogue
-    ? 'Built Folio.html with the local catalogue and Folio-blank.html without it.'
-    : 'Built Folio-blank.html. Import a Logos export to begin.'
-)
-if (process.argv.includes('--zip')) {
-  // Never package the working directory or the personal Folio.html on disk.
+<script>${script}</script><!-- ${licences.join('\n').replaceAll('--', '- -')} --></body></html>`
+}
+function checkBlank(blank) {
   const empty = '<script type="application/octet-stream" data-name="" data-opening="" id="library"></script>'
   if (!blank.includes(empty) || blank.includes(source) || blank.includes(opening)) {
-    throw Error('The download must contain an empty library.')
+    throw Error('Public copies must contain an empty library.')
   }
+  return blank
+}
+function blankZip(blank) {
   const entry = Buffer.from(blank)
   const zip = zipSync({ 'Folio.html': entry })
   const files = unzipSync(zip)
   if (Object.keys(files).length !== 1 || !entry.equals(files['Folio.html'])) {
     throw Error('The ZIP did not reproduce the blank app.')
   }
-  await mkdir('output', { recursive: true })
-  await writeFile('output/Folio.zip', zip)
-  console.log('Created output/Folio.zip with one blank Folio.html.')
+  return zip
 }
-if (process.argv.includes('--serve')) {
+
+const blank = checkBlank(html())
+if (pages) {
+  // Build both public copies from source without even opening the personal catalogue.
+  // The website fetches shelf artwork only when it is first displayed.
+  const site = await bundle(true)
+  const files = new Map([
+    ['.nojekyll', ''],
+    ['Folio.zip', blankZip(blank)],
+    ['rooms.png', site['rooms.png'].contents],
+    ['shelf.png', site['shelf.png'].contents],
+    ['index.html', checkBlank(html({ site }))],
+  ])
+  await mkdir('output/pages', { recursive: true })
+  for (const file of await readdir('output/pages', { withFileTypes: true })) {
+    if (!file.isFile() || !files.has(file.name))
+      throw Error('Unexpected file in output/pages. Check before publishing.')
+  }
+  for (const [name, content] of files) await writeFile('output/pages/' + name, content)
+  console.log('Built output/pages with a blank website and offline ZIP. Nothing has been published.')
+} else {
+  const catalogue = await readFile('libraries/' + source).catch((error) => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  await writeFile('Spine-Guide.html', html({ entry: 'standalone' }))
+  await writeFile('Folio-blank.html', blank)
+  if (catalogue) await writeFile('Folio.html', html({ data: gzipSync(catalogue).toString('base64') }))
+  console.log('Built Spine-Guide.html without the catalogue.')
+  console.log(
+    catalogue
+      ? 'Built Folio.html with the local catalogue and Folio-blank.html without it.'
+      : 'Built Folio-blank.html. Import a Logos export to begin.'
+  )
+  if (process.argv.includes('--zip')) {
+    await mkdir('output', { recursive: true })
+    await writeFile('output/Folio.zip', blankZip(blank))
+    console.log('Created output/Folio.zip with one blank Folio.html.')
+  }
+  if (process.argv.includes('--serve')) serve(catalogue)
+}
+function serve(catalogue) {
   const port = 4317
   const server = createServer(async (req, res) => {
     const path = req.url.split('?')[0]

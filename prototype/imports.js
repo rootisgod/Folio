@@ -112,6 +112,7 @@ export function decode(buffer) {
 }
 
 const embedded = document.getElementById('library')
+export const hosted = document.documentElement.hasAttribute('data-hosted')
 export const example = embedded.dataset.name
 export const profile = 'folio-prototype-v1-' + (example ? 'personal' : 'blank')
 async function transaction(buckets, write, action) {

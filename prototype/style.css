@@ -1679,6 +1679,12 @@ small,
   padding: 0 0 32px;
   font-size: 54px;
 }
+.welcome .welcome-intro {
+  color: #f6ebd0;
+  text-align: center;
+  margin: -18px 0 25px;
+  font-size: 16px;
+}
 .welcome-box {
   background: var(--pale);
   padding: 37px 38px 27px;
@@ -1689,10 +1695,29 @@ small,
   margin-bottom: 9px;
 }
 .restore-entry {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px 34px;
+  flex-wrap: wrap;
   border-top: 1px solid var(--line);
   width: 100%;
   margin-top: 20px;
   padding: 18px 0 0;
+}
+@media (max-width: 940px) {
+  html[data-hosted] body:has(.landing) {
+    min-width: 0;
+  }
+  html[data-hosted] .landing {
+    padding: 28px 5vw;
+  }
+  html[data-hosted] .welcome-box {
+    padding: 27px clamp(16px, 5vw, 38px);
+  }
+  html[data-hosted] .welcome .preview-spines {
+    white-space: normal;
+  }
 }
 
 /* Details and reading lists */
