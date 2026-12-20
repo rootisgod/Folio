@@ -1,8 +1,10 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, BookOpen, Pencil, Play, List, Headphones, Film } from 'lucide-react'
 import { SpineArt, binding } from './bindings.jsx'
 import { digest } from './catalogue.js'
+import { centuryShelf, courseShelf, discoverySets, isGroupedShelf } from './discovery.js'
+import { publicationYear } from './metadata.js'
 import { oneLine, useLibrary } from './ui.jsx'
 
 export function useWidth(ref) {
@@ -39,7 +41,7 @@ export function SpineTooltips({ children }) {
     function position() {
       if (!anchor.isConnected) return clear()
       const book = anchor.getBoundingClientRect()
-      const row = anchor.parentElement.getBoundingClientRect()
+      const row = anchor.closest('.row-books').getBoundingClientRect()
       // Leave space for the lifted artwork. Use the row so short and tall books
       // share a baseline and the preview doesn't jump between sides.
       const above = row.top >= 160
@@ -73,7 +75,7 @@ export function SpineTooltips({ children }) {
           <span className="tip" ref={popup} aria-hidden="true">
             <strong>{book.title}</strong>
             {byline && <span>{byline}</span>}
-            {book.series && <small>{book.series}</small>}
+            {(tip.note || book.series) && <small>{tip.note || book.series}</small>}
           </span>,
           document.body
         )}
@@ -81,12 +83,23 @@ export function SpineTooltips({ children }) {
   )
 }
 
-function Spine({ book, zoom, highlight, onDesk, open }) {
+const courseIcons = {
+  Textbook: BookOpen,
+  Activities: Pencil,
+  Videos: Play,
+  Audio: Headphones,
+  Outline: List,
+  Media: Film,
+}
+
+function Spine({ book, zoom, highlight, onDesk, open, discovery }) {
   const { w, h } = binding(book)
+  const note = discovery && book.discoveryNotes[discovery]
+  const Format = discovery === courseShelf && courseIcons[book.course.part]
   const { put, setDialog } = useLibrary()
   const setTip = useContext(ShowTip)
   function reveal(e) {
-    if (!e.buttons && e.pointerType !== 'touch') setTip({ book, anchor: e.currentTarget })
+    if (!e.buttons && e.pointerType !== 'touch') setTip({ book, note, anchor: e.currentTarget })
   }
   function hide() {
     setTip(null)
@@ -114,19 +127,22 @@ function Spine({ book, zoom, highlight, onDesk, open }) {
     e.stopPropagation()
     const target = e.currentTarget
     const rows = Array.from(target.closest('main').querySelectorAll('.row-books'))
-    const row = target.parentElement
+    const row = target.closest('.row-books')
+    const rowIndex = rows.indexOf(row)
+    const rowSpines = (index) => [...(rows[index]?.querySelectorAll('.spine') || [])]
+    const spines = rowSpines(rowIndex)
+    const index = spines.indexOf(target)
     let next
-    if (e.key === 'Home') next = row.firstElementChild
-    else if (e.key === 'End') next = row.lastElementChild
-    else if (e.key === 'ArrowLeft')
-      next = target.previousElementSibling || rows[rows.indexOf(row) - 1]?.lastElementChild
-    else if (e.key === 'ArrowRight')
-      next = target.nextElementSibling || rows[rows.indexOf(row) + 1]?.firstElementChild
+    if (e.key === 'Home') next = spines[0]
+    else if (e.key === 'End') next = spines.at(-1)
+    else if (e.key === 'ArrowLeft') next = spines[index - 1] || rowSpines(rowIndex - 1).at(-1)
+    else if (e.key === 'ArrowRight') next = spines[index + 1] || rowSpines(rowIndex + 1)[0]
     else {
-      const neighbour = rows[rows.indexOf(row) + (e.key === 'ArrowUp' ? -1 : 1)]
-      const delta = (b) =>
-        Math.abs(b.offsetLeft + b.offsetWidth / 2 - target.offsetLeft - target.offsetWidth / 2)
-      if (neighbour) next = Array.from(neighbour.children).sort((a, b) => delta(a) - delta(b))[0]
+      const neighbour = rowSpines(rowIndex + (e.key === 'ArrowUp' ? -1 : 1))
+      const centre = (el) => el.getBoundingClientRect().left + el.offsetWidth / 2
+      const x = centre(target)
+      const delta = (el) => Math.abs(centre(el) - x)
+      next = neighbour.sort((a, b) => delta(a) - delta(b))[0]
     }
     if (next) {
       next.focus({ preventScroll: true })
@@ -139,7 +155,7 @@ function Spine({ book, zoom, highlight, onDesk, open }) {
       className={'spine ' + (highlight ? 'found' : '')}
       data-book={book.id}
       style={{ width: w * zoom, height: h * zoom, paddingRight: gap }}
-      aria-label={[book.title, oneLine(book), book.series].filter(Boolean).join(' · ')}
+      aria-label={[book.title, oneLine(book), book.series, note].filter(Boolean).join(' · ')}
       onPointerEnter={reveal}
       onPointerLeave={hide}
       onPointerCancel={hide}
@@ -147,7 +163,7 @@ function Spine({ book, zoom, highlight, onDesk, open }) {
       onBlur={hide}
       onClick={(e) => {
         hide()
-        open(book, e)
+        open(book, e, undefined, discovery)
       }}
       onKeyDown={shortcut}
       aria-keyshortcuts="W S D R Shift+Enter"
@@ -159,6 +175,11 @@ function Spine({ book, zoom, highlight, onDesk, open }) {
       }}
     >
       <span className="spine-face">
+        {Format && (
+          <span className="course-tab" data-part={book.course.part} aria-hidden="true">
+            <Format />
+          </span>
+        )}
         <SpineArt book={book} />
         {onDesk && <i className="ribbon" aria-label="On Working Shelf" />}
       </span>
@@ -180,24 +201,53 @@ export function BindingPreview({ items, zoom = 0.62 }) {
   )
 }
 
-export function Rack({ items, zoom = 1, mark, feature = false, tag }) {
+// Reserve enough space for both the books and their brass label. Only split
+// a set if it is too wide for a whole shelf by itself.
+function labelledSets(items, zoom, discovery, space = Infinity) {
+  return discoverySets(items, discovery).flatMap((set) => {
+    const first = set[0]
+    const caption =
+      discovery === centuryShelf
+        ? first.scriptures[0] + ' · ' + set.map((b) => publicationYear(b.year)).join(' / ')
+        : first.course.code || first.course.name
+    const minWidth = Math.min(space, 185, caption.length * 6.5 + 26)
+    return splitRows(set, space - 30, zoom).map((books) => {
+      const size = books.reduce((n, book) => n + binding(book).w * zoom + gap, 0)
+      return { books, caption, width: Math.max(size + 30, minWidth) }
+    })
+  })
+}
+
+export function Rack({ items, zoom = 1, mark, feature = false, tag, discovery }) {
   const { workspace, inspect } = useLibrary()
   const height = Math.round((feature ? 314 : 318) * zoom)
+  const labelled = isGroupedShelf(discovery)
+  const spine = (b) => (
+    <Spine
+      key={b.id}
+      book={b}
+      zoom={zoom}
+      highlight={mark?.has(b.id)}
+      onDesk={workspace.desk.includes(b.id)}
+      open={inspect}
+      discovery={discovery}
+    />
+  )
   return (
     <div className={'rack ' + (feature ? 'hero-rack' : '')} style={{ height }}>
-      <div className="row-books">
-        {items.map((b) => (
-          <Spine
-            key={b.id}
-            book={b}
-            zoom={zoom}
-            highlight={mark?.has(b.id)}
-            onDesk={workspace.desk.includes(b.id)}
-            open={inspect}
-          />
-        ))}
+      <div className={labelled ? 'row-books compared' : 'row-books'}>
+        {labelled
+          ? labelledSets(items, zoom, discovery).map(({ books, caption, width }) => (
+              <div className="labelled-set" key={books[0].id} style={{ width }}>
+                {books.map(spine)}
+                <span className="plaque" style={{ bottom: -height * 0.114, height: height * 0.078 }}>
+                  <span>{caption}</span>
+                </span>
+              </div>
+            ))
+          : items.map(spine)}
       </div>
-      {tag && (
+      {tag && !labelled && (
         <div className="plaque">
           <i />
           {tag}
@@ -207,7 +257,8 @@ export function Rack({ items, zoom = 1, mark, feature = false, tag }) {
     </div>
   )
 }
-export function fit(items, space, zoom) {
+export function fit(items, space, zoom, discovery) {
+  if (isGroupedShelf(discovery)) return splitRows(items, space, zoom, discovery)[0] || []
   let used = 0
   const visible = []
   for (const b of items) {
@@ -217,16 +268,18 @@ export function fit(items, space, zoom) {
   }
   return visible
 }
-export function splitRows(items, space, zoom) {
+export function splitRows(items, space, zoom, discovery) {
   let rows = [],
     left = 0
-  for (const book of items) {
-    const size = binding(book).w * zoom + gap
+  const labelled = isGroupedShelf(discovery)
+  for (const item of labelled ? labelledSets(items, zoom, discovery, space) : items) {
+    const size = labelled ? item.width : binding(item).w * zoom + gap
     if (!rows.length || left < size) {
       rows.push([])
       left = space
     }
-    rows.at(-1).push(book)
+    if (labelled) rows.at(-1).push(...item.books)
+    else rows.at(-1).push(item)
     left -= size
   }
   return rows

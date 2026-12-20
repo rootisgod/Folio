@@ -2,7 +2,7 @@
 
 Browse your Logos library on virtual bookshelves. Find a commentary by its spine, rediscover a book you’d forgotten about, or gather a few titles for your next study.
 
-**[Download Folio.zip (5.8 MB)](https://github.com/rootisgod/Folio/releases/latest/download/Folio.zip)** · [Printable quick start (PDF)](output/pdf/Folio-Quick-Start.pdf)
+**[Download Folio.zip](https://github.com/rootisgod/Folio/releases/latest/download/Folio.zip)** · [Printable quick start (PDF)](output/pdf/Folio-Quick-Start.pdf)
 
 Folio runs in your desktop browser. The download contains one file and starts with empty shelves. You can browse offline once you’ve imported your library.
 
@@ -14,19 +14,34 @@ Folio runs in your desktop browser. The download contains one file and starts wi
 
 Already have a `.folio` file? Choose **Restore a backup** on the welcome screen. To look around first, choose **Explore the spine guide before importing**.
 
-![Folio with an illustrated bookshelf, three saved Study Shelves and nine automatic library sections](docs/images/folio-overview.png)
+The six books stacked on the left are your menu. The current view is gold. Open **Library sections** to see the nine sections and their book counts, or **Browse by** to explore Bible books, topics, themes, book types, series and authors. **Import library** and **Settings** are at the bottom of the sidebar.
+
+![Folio with the Bindery menu, a bookshelf, three saved Study Shelves and nine library sections](docs/images/folio-overview.png)
+
+## Rediscover your books
+
+Choose **Discover** for up to five shelves per page. The mix changes each day. **Shuffle** brings different shelves and books forward. Open **All discoveries** to search the shelf names and descriptions. Only shelves with matches appear.
+
+- **A century apart** puts two titles about the same Bible book side by side. Look for the publication years on the brass label. Click either spine to find its companion.
+- **Beyond the commentary** shows what else your commentary authors wrote. Open a book to find a commentary by the same author.
+- **Highly rated standalones** finds books outside a series with a Logos community rating of at least four out of five. **More by your favourites** uses your own ratings to suggest other books by those authors.
+- **Course materials** keeps each course’s textbook, activities, video and audio together. Small tabs identify the formats. Click a spine to switch between them.
+
+Open a shelf, narrow it with **Filters**, then choose **Add to Study Shelf** to keep the matching books across all pages. Putting books on the **Working Shelf** also brings up related suggestions in Discover.
+
+**Recently updated** uses the last 30 days of updates recorded in the export. **A century to digital** compares publication and electronic publication years. Older Folio libraries may lack these dates. Import your full XML again to include them. The export provides no reading history or purchase dates.
 
 ## Set books aside for a study
 
 Folio groups books into **Library sections** automatically. Use your **Working Shelf** to collect books as you browse. **Study Shelves** are named collections you keep for a theme, sermon or project.
 
-1. Choose **Bible books → Romans**. Browse the matching books and the suggestions for wider reading.
+1. Choose **Browse by → Bible books → Romans**. Browse the matching books and the suggestions for wider reading.
 2. Move across the spines to preview each title. Drag a book onto **Working Shelf**, or click its spine and choose **Add to Working Shelf**. A red ribbon marks each book you’ve set aside.
 3. Open **Working Shelf → Save as Study Shelf**, name it *Romans study* and choose **Create shelf**. Find it under **Study Shelves** on the overview or in the sidebar. You can now clear the Working Shelf without affecting *Romans study*.
 
 To start with a whole theme, choose **New Study Shelf** and pick a theme such as *Prayer & worship* under **Start with**. Folio suggests a name and previews the matching books. You can change the name, add or remove books later, and put a book on several shelves.
 
-Try **Shuffle shelf** for a fresh selection, **Discover** for overlooked titles, or **Series** to see matching volumes together. Search with **Ctrl K** on Windows or **Cmd K** on Mac. Select **On original shelves** to see matches among neighbouring books.
+Try **Shuffle shelf** for a fresh selection or **Browse by → Series** to see matching volumes together. Search with **Ctrl K** on Windows or **Cmd K** on Mac. Select **On original shelves** to see matches among neighbouring books.
 
 ## Keep your library safe
 
@@ -60,7 +75,7 @@ Folio processes the XML on your computer. **Look up cover on Logos** sends that 
 | W | Add the book to your Working Shelf or remove it |
 | S | Choose a Study Shelf for the book |
 | Shift-click or Shift-Enter | Open in your preferred Logos app |
-| Escape | Dismiss a preview, close a dialog or clear the search |
+| Escape | Close a menu or dialog, dismiss a preview or clear the search |
 
 </details>
 

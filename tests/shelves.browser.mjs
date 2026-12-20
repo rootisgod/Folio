@@ -10,25 +10,202 @@ before(async () => {
 after(() => browser?.close())
 
 async function library(t, size = 3) {
-  const page = await browser.newPage({ offline: true, viewport: { width: 1440, height: 900 } })
-  t.after(() => page.close())
-  page.setDefaultTimeout(5000)
   const books = Array.from(
     { length: size },
     (_, i) => `<book id="LLS:TEST${i}"><title>Volume ${i}</title><author>Writer, Alex</author>
       <subjects>${i < 2 ? 'Prayer' : 'History'}</subjects></book>`
   )
+  return openXML(t, '<library>' + books.join('') + '</library>')
+}
+
+async function openXML(t, xml) {
+  const page = await browser.newPage({ offline: true, viewport: { width: 1440, height: 900 } })
+  t.after(() => page.close())
+  page.setDefaultTimeout(5000)
   await page.goto(new URL('../Folio-blank.html', import.meta.url).href)
   await page.locator('.welcome input[accept*=".xml"]').setInputFiles({
     name: 'Example.xml',
     mimeType: 'application/xml',
-    buffer: Buffer.from('<library>' + books.join('') + '</library>'),
+    buffer: Buffer.from(xml),
   })
   await page.getByRole('button', { name: 'Open library' }).click()
   await page.locator('.spine').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
   return page
 }
+
+const sampleRows = [
+  [
+    'Resource ID',
+    'Title',
+    'Resource Type',
+    'Publication Date',
+    'Electronic Publication Date',
+    'Authors',
+    'Edition',
+    'Community Rating',
+    'Community Tags',
+    'Last Updated',
+  ],
+  [
+    'LLS:OLD',
+    'Genesis',
+    'Bible Commentary',
+    '1873',
+    '2016',
+    'Banks, Jean',
+    'Logos Research',
+    '3.6',
+    'commentarypastoral',
+    '2020-03-21',
+  ],
+  [
+    'LLS:NEW',
+    'Genesis for today',
+    'Bible Commentary',
+    '2019',
+    '2020',
+    'Cole, Tim',
+    'Logos Reader',
+    '4.3',
+    'commentaryscholarly',
+    '2026-11-27',
+  ],
+  [
+    'LLS:LIFE',
+    'Memoirs',
+    'Autobiography',
+    '1899',
+    '2004',
+    'Banks, Jean',
+    'Logos Reader',
+    '4.1',
+    'biography',
+    '2026-12-14',
+  ],
+  [
+    'LLS:MAP',
+    'An illustrated atlas',
+    'Atlas',
+    '1992',
+    '2000',
+    'Finch, Ellis',
+    'Logos Research',
+    '',
+    'maps',
+    '2009-03-02',
+  ],
+]
+const workbook =
+  '<Workbook><Worksheet><Table>' +
+  sampleRows
+    .map((row) => '<Row>' + row.map((value) => '<Cell><Data>' + value + '</Data></Cell>').join('') + '</Row>')
+    .join('') +
+  '</Table></Worksheet></Workbook>'
+
+test('Discover pairs survive filtering, linking and saving only the matching books', async (t) => {
+  const page = await openXML(t, workbook)
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  await page.setViewportSize({ width: 940, height: 580 })
+  await button('Discover').click()
+  await button('All discoveries').click()
+  const menu = page.locator('.discovery-menu')
+  const box = await menu.boundingBox()
+  assert.ok(box.y >= 0 && box.y + box.height <= 580)
+  const field = menu.getByRole('textbox', { name: 'Find a discovery' })
+  await field.fill('century apart')
+  await field.press('Enter')
+  const pair = page.locator('.labelled-set')
+  await pair.waitFor()
+  assert.match(await pair.locator('.plaque').textContent(), /Genesis .*1873 .*2019/)
+  await pair.locator('.spine').first().focus()
+  await page.keyboard.press('ArrowRight')
+  assert.deepEqual(await titles(page), ['Genesis for today'])
+  await button('Filters').click()
+  await button('Edition').click()
+  await page.getByRole('button', { name: /^Logos Reader/ }).click()
+  assert.equal(await pair.locator('.spine').count(), 1)
+  await pair.locator('.spine').click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: /Also on Genesis.*1873/ }).click()
+  await dialog.getByRole('heading', { name: 'Genesis', exact: true }).waitFor()
+  await dialog.getByText('2016', { exact: true }).waitFor()
+  await dialog.getByRole('button', { name: /Also on Genesis.*2019/ }).click()
+  await dialog.getByRole('heading', { name: 'Genesis for today' }).waitFor()
+  await button('Close').click()
+  await button('Add 1 to Study Shelf').click()
+  await dialog.getByRole('button', { name: 'New Study Shelf' }).click()
+  assert.equal(await page.getByLabel('Shelf name').inputValue(), 'A century apart')
+  await button('Create shelf').click()
+  await page.getByRole('heading', { level: 1, name: 'A century apart' }).waitFor()
+  assert.equal(await page.locator('.spine').getAttribute('data-book'), 'LLS:NEW')
+})
+
+test('Discover changes the mix, preserves it on Back and explains an author connection', async (t) => {
+  const page = await openXML(t, workbook)
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  await button('Discover').click()
+  const visible = () => page.locator('.group-heading h2').allTextContents()
+  const first = await visible()
+  assert.equal(first.length, 5)
+  await button('Shuffle').click()
+  const shuffled = await visible()
+  assert.notDeepEqual(first, shuffled)
+  await button('All discoveries').click()
+  const search = page.getByRole('textbox', { name: 'Find a discovery' })
+  await search.fill('beyond')
+  await search.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await page.getByRole('heading', { level: 1, name: 'Beyond the commentary' }).waitFor()
+  const book = page.locator('.spine')
+  await book.hover()
+  await page
+    .locator('.tip small')
+    .getByText(/Jean Banks/)
+    .waitFor()
+  await book.click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: /Commentary by Jean Banks/ }).click()
+  await dialog.getByRole('heading', { name: 'Genesis', exact: true }).waitFor()
+  await button('Close').click()
+  await page.goBack()
+  await page.locator('.group-heading').first().waitFor()
+  assert.deepEqual(await visible(), shuffled)
+  await button('All discoveries').click()
+  await search.fill('carbon paper')
+  await page.getByText('No matches', { exact: true }).waitFor()
+  await search.press('Escape')
+  assert.ok(await button('All discoveries').evaluate((el) => el === document.activeElement))
+})
+
+test('a course stays together, with format tabs and direct links between its resources', async (t) => {
+  const page = await openXML(
+    t,
+    `<library>
+    <book id="LLS:VIDEO"><title>NT201 Romans (Videos)</title><type>Courseware Media Collection</type></book>
+    <book id="LLS:NOTES"><title>NT201 Romans (Activities)</title><type>Courseware Textbook</type></book>
+    <book id="LLS:MAIN"><title>NT201 Romans</title><type>Courseware Textbook</type></book>
+    <book id="LLS:AUDIO"><title>NT201 Romans (Audio)</title><type>Courseware Media Collection</type></book>
+  </library>`
+  )
+  await page.getByRole('button', { name: 'Discover', exact: true }).click()
+  await page.getByRole('button', { name: 'All discoveries' }).click()
+  await page.locator('.discovery-menu').getByText('Course materials', { exact: true }).click()
+  const course = page.locator('.labelled-set')
+  await course.waitFor()
+  assert.equal(await course.locator('.plaque').textContent(), 'NT201')
+  assert.deepEqual(
+    await course.locator('.course-tab').evaluateAll((tabs) => tabs.map((tab) => tab.dataset.part)),
+    ['Textbook', 'Activities', 'Videos', 'Audio']
+  )
+  await course.locator('.spine').first().click()
+  const dialog = page.getByRole('dialog')
+  for (const part of ['Videos', 'Audio', 'Textbook']) {
+    await dialog.getByRole('button', { name: part, exact: true }).click()
+    const name = 'NT201 Romans' + (part === 'Textbook' ? '' : ' (' + part + ')')
+    await dialog.getByRole('heading', { name, exact: true }).waitFor()
+  }
+})
 
 // Give the browser a paint opportunity, without waiting for the tooltip itself.
 // Polling until a matching title appears would also pass with the old delay.
@@ -43,6 +220,83 @@ async function titles(page) {
       .map((el) => el.innerText)
   })
 }
+
+test('Browse by opens from the keyboard and remembers the active view', async (t) => {
+  const page = await library(t)
+  const nav = page.getByRole('navigation', { name: 'Library' })
+  const button = (name) => nav.getByRole('button', { name, exact: true })
+  const browse = button('Browse by')
+  const choices = nav.getByRole('group', { name: 'Browse by' })
+  assert.equal(await button('Overview').getAttribute('aria-current'), 'page')
+  await browse.press('ArrowRight')
+  assert.equal(await browse.getAttribute('aria-expanded'), 'true')
+  assert.deepEqual(await choices.getByRole('button').allTextContents(), [
+    'Bible books',
+    'Topics',
+    'Themes',
+    'Book types',
+    'Series',
+    'Authors',
+  ])
+  const focused = () => nav.locator('button:focus').innerText()
+  assert.equal(await focused(), 'Bible books')
+  await page.keyboard.press('ArrowUp')
+  assert.equal(await focused(), 'Authors')
+  await page.keyboard.press('Home')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  assert.equal(await focused(), 'Themes')
+  await page.keyboard.press('Enter')
+  await page.getByRole('heading', { level: 1, name: 'Themes' }).waitFor()
+  assert.equal(await browse.getAttribute('aria-expanded'), 'false')
+  assert.equal(await browse.getAttribute('aria-current'), 'true')
+  await browse.press('Enter')
+  assert.equal(await focused(), 'Themes')
+  assert.equal(await button('Themes').getAttribute('aria-current'), 'page')
+  await page.keyboard.press('Escape')
+  assert.ok(await browse.evaluate((el) => el === document.activeElement))
+  assert.equal(await choices.count(), 0)
+  await browse.press('Enter')
+  await page.goBack()
+  await page.getByRole('heading', { level: 1, name: 'My library' }).waitFor()
+  assert.equal(await choices.count(), 0)
+  assert.equal(await button('Overview').getAttribute('aria-current'), 'page')
+})
+
+test('a short sidebar keeps sections, search and footer actions reachable', async (t) => {
+  const page = await library(t)
+  await page.setViewportSize({ width: 1024, height: 600 })
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const sections = button('Library sections')
+  const choices = page.getByRole('group', { name: 'Library sections' })
+  await sections.click()
+  assert.equal(await choices.getByRole('button').count(), 9)
+  const panel = await choices.boundingBox()
+  assert.ok(panel.y >= 0 && panel.y + panel.height <= 600)
+  await choices.getByRole('button', { name: /^Biblical Studies/ }).click()
+  await page.getByRole('heading', { level: 1, name: 'Biblical Studies' }).waitFor()
+  assert.equal(await sections.getAttribute('aria-current'), 'true')
+  await sections.click()
+  await button('Browse by').click()
+  assert.equal(await choices.count(), 0)
+  await page.keyboard.press('Control+k')
+  const search = page.getByRole('textbox', { name: 'Search entire library' })
+  assert.ok(await search.evaluate((el) => el === document.activeElement))
+  assert.equal(await button('Browse by').getAttribute('aria-expanded'), 'false')
+  await search.fill('Volume 2')
+  await sections.click()
+  await page.keyboard.press('Escape')
+  assert.equal(await search.inputValue(), 'Volume 2')
+  await button('Hide sidebar').click()
+  assert.equal(await sections.count(), 0)
+  await button('Show sidebar').click()
+  for (const action of ['Settings', 'Import library']) {
+    await button(action).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.waitFor()
+    await dialog.getByRole('button', { name: 'Close' }).click()
+  }
+})
 
 test('moving across page two shows the current title on each spine', async (t) => {
   const page = await library(t, 350)
@@ -68,24 +322,35 @@ test('moving across page two shows the current title on each spine', async (t) =
   assert.deepEqual(await titles(page), [])
 })
 
-test('the bottom of the book stays under the pointer while the artwork lifts', async (t) => {
-  const page = await library(t)
-  const book = page.locator('.spine').first()
-  const bounds = await book.boundingBox()
-  const x = bounds.x + bounds.width / 2
-  const y = bounds.y + bounds.height - 4
+async function checkPointer(page, target, x, y) {
   await page.mouse.move(x, y)
-  const stable = await book.evaluate(
+  const stable = await target.evaluate(
     async (button, { x, y }) => {
       for (let i = 0; i < 18; i++) {
         await new Promise(requestAnimationFrame)
-        if (document.elementFromPoint(x, y)?.closest('.spine') !== button) return false
+        if (!button.contains(document.elementFromPoint(x, y))) return false
       }
       return true
     },
     { x, y }
   )
   assert.ok(stable, 'the book moved away from a stationary pointer')
+}
+
+test('the edge of a menu book stays clickable as it slides out', async (t) => {
+  const page = await library(t)
+  const target = page.getByRole('button', { name: 'Discover', exact: true })
+  const { x, y, height } = await target.boundingBox()
+  await checkPointer(page, target, x + 1, y + height / 2)
+  await page.mouse.click(x + 1, y + height / 2)
+  await page.getByRole('heading', { level: 1, name: 'Discover' }).waitFor()
+})
+
+test('the bottom of the book stays under the pointer while the artwork lifts', async (t) => {
+  const page = await library(t)
+  const book = page.locator('.spine').first()
+  const { x, y, width, height } = await book.boundingBox()
+  await checkPointer(page, book, x + width / 2, y + height - 4)
   assert.deepEqual(await titles(page), [(await book.getAttribute('aria-label')).split(' · ')[0]])
 })
 
@@ -137,11 +402,13 @@ test('a legacy JSON backup and bookmark still open saved books under the new lab
   await page.locator('dialog input[accept*=".json"]').setInputFiles({
     name: 'Folio-rooms-2026-12-20.json',
     mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify({
-      format: 'folio-rooms-v1',
-      desk: ['LLS:TEST2'],
-      projects: [{ name: 'Old study', desc: 'Saved project', ids: ['LLS:TEST1'], color: '#426857' }],
-    })),
+    buffer: Buffer.from(
+      JSON.stringify({
+        format: 'folio-rooms-v1',
+        desk: ['LLS:TEST2'],
+        projects: [{ name: 'Old study', desc: 'Saved project', ids: ['LLS:TEST1'], color: '#426857' }],
+      })
+    ),
   })
   await button('Merge backup').click()
   await button('Done').click()

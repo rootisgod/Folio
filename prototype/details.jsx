@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Modal, useLibrary } from './ui.jsx'
 import { authorName, related, rooms, topicLabel } from './catalogue.js'
+import { centuryShelf, authorShelf, courseShelf, stars } from './discovery.js'
 import { Cover, SpineArt, binding, availableStyles } from './bindings.jsx'
 export function links(book) {
   const id = book.id.replace(/^LLS:/i, '').toLowerCase()
@@ -143,6 +144,51 @@ function SpineEditor({ book }) {
     </details>
   )
 }
+function DiscoveryLink({ book, dialog }) {
+  const { lib, inspect, setDialog } = useLibrary()
+  if (dialog.discovery === courseShelf && book.course) {
+    const others = lib.books.filter((b) => b.id !== book.id && b.course?.key === book.course.key)
+    if (!others.length) return null
+    return (
+      <div className="course-links">
+        <b>Also in this course</b>
+        {others.map((other) => (
+          <button
+            className="text-btn"
+            key={other.id}
+            title={other.title}
+            onClick={() => {
+              if (dialog.from?.id === other.id) setDialog(dialog.from)
+              else inspect(other, null, dialog.from || dialog, courseShelf)
+            }}
+          >
+            {other.course.part}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  const comparison = dialog.discovery === centuryShelf
+  const other = lib.byId.get(comparison ? book.companion : book.commentaryId)
+  if (!other || (!comparison && dialog.discovery !== authorShelf)) return null
+  const label = comparison
+    ? 'Also on ' + book.scriptures[0]
+    : 'Commentary by ' + authorName(book.authors.find((a) => other.authors.includes(a)))
+  function open() {
+    if (dialog.from?.id === other.id) setDialog(dialog.from)
+    else inspect(other, null, dialog, comparison ? centuryShelf : undefined)
+  }
+  return (
+    <button className="discovery-link" onClick={open}>
+      <span>
+        <small>{[label, other.year].filter(Boolean).join(' · ')}</small>
+        <strong>{other.title}</strong>
+      </span>
+      <ChevronRight />
+    </button>
+  )
+}
+
 export function BookDetails({ dialog, close }) {
   const { lib, workspace, put, navigate, create, inspect, notify, setDialog } = useLibrary()
   const book = lib.byId.get(dialog.id)
@@ -219,6 +265,7 @@ export function BookDetails({ dialog, close }) {
           Show in library
         </button>
       </div>
+      {dialog.discovery && <DiscoveryLink book={book} dialog={dialog} />}
       <section>
         <div className="pair">
           <h3>Study Shelves</h3>
@@ -310,10 +357,34 @@ export function BookDetails({ dialog, close }) {
             <span>{book.license}</span>
           </div>
         )}
-        {book.rating && (
+        {stars(book.rating) > 0 && (
           <div>
             <b>My rating</b>
             <span>{book.rating} / 5</span>
+          </div>
+        )}
+        {stars(book.communityRating) > 0 && (
+          <div>
+            <b>Community</b>
+            <span>{book.communityRating} / 5</span>
+          </div>
+        )}
+        {book.edition && (
+          <div>
+            <b>Edition</b>
+            <span>{book.edition}</span>
+          </div>
+        )}
+        {book.electronicYear && (
+          <div>
+            <b>Digital edition</b>
+            <span>{book.electronicYear}</span>
+          </div>
+        )}
+        {book.lastUpdated && (
+          <div>
+            <b>Last updated</b>
+            <span>{book.lastUpdated.split('T')[0]}</span>
           </div>
         )}
         <div>

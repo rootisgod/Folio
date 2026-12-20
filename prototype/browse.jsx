@@ -43,10 +43,11 @@ function facets(books, key) {
     for (const value of listValues(b, key)) counts.set(value, 1 + (counts.get(value) || 0))
   return [...counts].sort(([a], [b]) => alphabetical(display(key, a), display(key, b)))
 }
-function Narrow({ books, filters, change }) {
+function Narrow({ books, filters, change, discovery }) {
   const options = useMemo(
     () =>
       Object.keys(filterNames)
+        .filter((key) => key !== 'discovery' || !discovery || filters.discovery)
         .map((k) => {
           const possible = matchBooks(books, '', { ...filters, [k]: '' })
           const values = facets(possible, k)
@@ -54,7 +55,7 @@ function Narrow({ books, filters, change }) {
           return [k, values]
         })
         .filter(([k, values]) => values.length > 0),
-    [books, filters]
+    [books, filters, discovery]
   )
   return (
     <div className="filters">
@@ -104,7 +105,8 @@ function WiderShelf({ name, books, selected, zoom, space }) {
 }
 
 function GroupRow({ group, books, label, show, space, zoom, mark }) {
-  const first = fit(books, space, zoom)
+  const discovery = group === 'discovery' ? label : undefined
+  const first = fit(books, space, zoom, discovery)
   const hasMore = first.length < books.length
   return (
     <section className="group">
@@ -118,8 +120,8 @@ function GroupRow({ group, books, label, show, space, zoom, mark }) {
           {hasMore ? 'View all ' + qty(books.length) : 'View shelf'} <ArrowRight />
         </button>
       </div>
-      {group === 'discovery' && <p className="explainer">{discoveryInfo[label]}</p>}
-      <Rack items={first} zoom={zoom} mark={mark} />
+      {discovery && <p className="explainer">{discoveryInfo[label]}</p>}
+      <Rack items={first} zoom={zoom} mark={mark} discovery={discovery} />
     </section>
   )
 }
@@ -188,7 +190,7 @@ export function Browse() {
   )
   const filtersUsed = Object.entries(filters).filter(([, v]) => v)
   const [expanded, setExpanded] = useState(false)
-  const [reorder, setReorder] = useState(0)
+  const reorder = nav.shuffle || 0
   const discovery = group === 'discovery'
   const deskBooks = useMemo(
     () => workspace.desk.map((id) => lib.byId.get(id)).filter(Boolean),
@@ -215,7 +217,11 @@ export function Browse() {
     return base.filter((b) => groupValues(b, group).includes(focus))
   }, [base, group, focus, deskBooks, discovery])
   const represented = useMemo(() => groupedCount(groups), [groups])
-  const selection = selected ? scoped : filtered
+  const selection = useMemo(() => {
+    if (selected) return scoped
+    if (!discovery) return filtered
+    return [...new Set(groups.flatMap((g) => g.books))]
+  }, [selected, scoped, discovery, filtered, groups])
   const canGather =
     !project && !desk && selection.length > 0 && (selected || searching || !!filtersUsed.length)
   const grouped = group !== 'all' && !selected
@@ -223,7 +229,11 @@ export function Browse() {
   const width = useWidth(widthRef)
   const zoom = workspace.zoom
   const space = Math.max(200, width - 42)
-  const rows = useMemo(() => (grouped ? [] : splitRows(scoped, space, zoom)), [scoped, space, grouped, zoom])
+  const discoveryName = discovery ? focus : undefined
+  const rows = useMemo(
+    () => (grouped ? [] : splitRows(scoped, space, zoom, discoveryName)),
+    [scoped, space, grouped, zoom, discoveryName]
+  )
   const visible = useMemo(() => {
     const list = grouped ? groups : rows
     if (!highlight) return list.map((row, i) => ({ row, i }))
@@ -246,7 +256,7 @@ export function Browse() {
   }
   function show(label) {
     if (searching) reset({ focus: label })
-    else navigate(place, group, { focus: label, q, filters })
+    else navigate(place, group, { focus: label, q, filters, shuffle: reorder })
   }
   const paging = (
     <PageNav page={current} total={pages} move={(next) => amend({ page: next, locate: '' }, true)} />
@@ -284,7 +294,7 @@ export function Browse() {
             {desk && <Library />}
             {scopeLabel}
           </h1>
-          <p>
+          <p className={discovery && selected ? 'discovery-summary' : undefined}>
             {searching || filtersUsed.length || (grouped && represented !== base.length)
               ? qty(!selected && group !== 'all' ? represented : selection.length) +
                 ' of ' +
@@ -293,13 +303,15 @@ export function Browse() {
             {grouped && (
               <>
                 <i />
-                {qty(groups.length)} groups
+                {discovery
+                  ? qty(groups.length) + (groups.length === 1 ? ' shelf' : ' shelves')
+                  : count(groups.length, 'group')}
               </>
             )}
             {discovery && (
               <>
                 <i />
-                {selected ? discoveryInfo[focus] : 'New selections each day'}
+                {selected ? discoveryInfo[focus] : 'A new mix each day'}
               </>
             )}
             {project?.desc && (
@@ -405,7 +417,7 @@ export function Browse() {
                 current={selected?.label}
                 options={groups.map((g) => [g.label, g.books.length])}
                 label={discovery ? 'All discoveries' : 'All ' + groupNames[group].toLowerCase()}
-                pick={(label) => reset({ focus: label })}
+                pick={(label) => (discovery && label && !selected ? show(label) : reset({ focus: label }))}
               />
             )}
             <button
@@ -419,10 +431,8 @@ export function Browse() {
             {discovery && (
               <button
                 className="btn light"
-                onClick={() => {
-                  setReorder((i) => i + 1)
-                  reset({})
-                }}
+                title={selected ? 'Shuffle books on this shelf' : 'Shuffle the shelves and their books'}
+                onClick={() => reset({ shuffle: reorder + 1 })}
               >
                 <Shuffle />
                 Shuffle
@@ -462,7 +472,9 @@ export function Browse() {
             </div>
             {paging}
           </div>
-          {expanded && <Narrow books={available} filters={filters} change={changeFilter} />}
+          {expanded && (
+            <Narrow books={available} filters={filters} change={changeFilter} discovery={discovery} />
+          )}
           {!expanded && !!filtersUsed.length && (
             <div className="chips">
               {filtersUsed.map(([key, value]) => (
@@ -548,6 +560,7 @@ export function Browse() {
               <Rack
                 key={i}
                 items={row}
+                discovery={discoveryName}
                 zoom={zoom}
                 mark={matches}
                 tag={(desk || project ? 'Row ' : 'Shelf ') + String(i + 1).padStart(2, '0')}

@@ -28,7 +28,9 @@ const catalogue = await readFile('libraries/' + source).catch((error) => {
 })
 const licences = await Promise.all(
   [
+    '@fontsource-variable/cinzel',
     '@fontsource-variable/dm-sans',
+    '@fontsource-variable/fraunces',
     '@fontsource-variable/newsreader',
     'lucide-react',
     'react',

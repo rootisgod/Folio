@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, createContext, useContext } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, createContext, useContext } from 'react'
 import {
   Sparkles,
   BookOpen,
@@ -26,7 +26,8 @@ import {
   ScrollText,
   BookCopy,
 } from 'lucide-react'
-import { authorName, qty, topicLabel } from './catalogue.js'
+import { authorName, fold, qty, topicLabel } from './catalogue.js'
+import { discoverySections, discoveryInfo } from './discovery.js'
 export const Context = createContext(null)
 export const useLibrary = () => useContext(Context)
 export const views = {
@@ -162,41 +163,102 @@ export function PageNav({ page, total, move }) {
     </div>
   )
 }
+function discoveryOptions(options, query) {
+  const counts = new Map(options)
+  const words = fold(query).split(' ')
+  return discoverySections.flatMap(([heading, labels]) => {
+    const matches = labels.filter((label) => {
+      if (!counts.has(label)) return false
+      const text = fold([heading, label, discoveryInfo[label]].join(' '))
+      return words.every((word) => text.includes(word))
+    })
+    return matches.map((label, index) => [label, counts.get(label), index === 0 ? heading : null])
+  })
+}
+
 export function Picker({ label, options, current = '', pick, facet, quiet = false }) {
   const [open, setOpen] = useState(false),
     [q, setQ] = useState('')
   const ref = useRef()
+  const trigger = useRef()
+  const menu = useRef()
+  const discovery = facet === 'discovery'
   const [alignRight, setAlignRight] = useState(false)
+  useLayoutEffect(() => {
+    if (!open || !discovery) return
+    function position() {
+      const anchor = trigger.current.getBoundingClientRect()
+      const top = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0
+      const above = anchor.top - top - 18
+      const below = innerHeight - anchor.bottom - 18
+      const upward = below < 235 && above > below
+      menu.current.classList.toggle('above', upward)
+      menu.current.style.maxHeight = Math.max(175, upward ? above : below) + 'px'
+      setAlignRight(anchor.left + 373 > innerWidth)
+    }
+    position()
+    window.addEventListener('resize', position)
+    window.addEventListener('scroll', position)
+    return () => {
+      window.removeEventListener('resize', position)
+      window.removeEventListener('scroll', position)
+    }
+  }, [open, discovery])
   useEffect(() => {
     if (!open) return
     const end = (e) => {
       if (!ref.current?.contains(e.target)) setOpen(false)
     }
     document.addEventListener('pointerdown', end)
-    return () => document.removeEventListener('pointerdown', end)
+    document.addEventListener('focusin', end)
+    return () => {
+      document.removeEventListener('pointerdown', end)
+      document.removeEventListener('focusin', end)
+    }
   }, [open])
-  const items = options.filter(([v]) => !q || display(facet, v).toLowerCase().includes(q.toLowerCase()))
+  const items = !open
+    ? []
+    : discovery
+      ? discoveryOptions(options, q)
+      : options.filter(([v]) => !q || display(facet, v).toLowerCase().includes(q.toLowerCase()))
   function choose(v) {
     pick(v)
     setOpen(false)
+    trigger.current.focus({ preventScroll: true })
   }
   return (
     <div
       ref={ref}
       className={'picker ' + (quiet ? 'quiet' : '')}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') {
+        if (open && e.key === 'Escape') {
           e.stopPropagation()
           setOpen(false)
+          trigger.current.focus({ preventScroll: true })
+        } else if (open && discovery) {
+          const choices = [...ref.current.querySelectorAll('.menu-scroll button')]
+          const index = choices.indexOf(e.target)
+          if (e.key === 'Enter' && e.target.tagName === 'INPUT' && q && items.length) {
+            e.preventDefault()
+            choose(items[0][0])
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault()
+            const next =
+              e.key === 'ArrowDown' ? choices[index + 1] || choices[0] : choices[index - 1] || choices.at(-1)
+            next?.focus()
+          }
         }
       }}
     >
       <button
+        ref={trigger}
         aria-expanded={open}
         className={'btn light ' + (current ? 'applied' : '')}
         onClick={() => {
           setQ('')
-          setAlignRight(ref.current.getBoundingClientRect().left + 365 > window.innerWidth)
+          setAlignRight(
+            ref.current.getBoundingClientRect().left + (discovery ? 393 : 365) > window.innerWidth
+          )
           setOpen(!open)
         }}
       >
@@ -204,28 +266,41 @@ export function Picker({ label, options, current = '', pick, facet, quiet = fals
         <ChevronDown />
       </button>
       {open && (
-        <div className={'menu ' + (alignRight ? 'align-right' : '')}>
-          {options.length > 8 && (
+        <div
+          ref={menu}
+          className={'menu ' + (alignRight ? 'align-right ' : '') + (discovery ? 'discovery-menu' : '')}
+        >
+          {(options.length > 8 || discovery) && (
             <label className="small-search">
               <Search />
               <input
                 autoFocus
-                placeholder={'Find ' + label.toLowerCase() + '…'}
+                aria-label={discovery ? 'Find a discovery' : 'Find ' + label.toLowerCase()}
+                placeholder={
+                  discovery
+                    ? 'Search ' + options.length + ' discoveries…'
+                    : 'Find ' + label.toLowerCase() + '…'
+                }
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
               />
             </label>
           )}
           <div className="menu-scroll">
-            <button onClick={() => choose('')}>
-              {label}
-              {!current && <Check />}
-            </button>
-            {items.map(([opt, n]) => (
-              <button key={opt} onClick={() => choose(opt)}>
-                <span>{display(facet, opt)}</span>
-                {opt === current ? <Check /> : <small>{qty(n)}</small>}
+            {(!discovery || !q) && (
+              <button onClick={() => choose('')}>
+                {label}
+                {!current && <Check />}
               </button>
+            )}
+            {items.map(([opt, n, heading]) => (
+              <Fragment key={opt}>
+                {heading && <h4>{heading}</h4>}
+                <button onClick={() => choose(opt)} title={discovery ? discoveryInfo[opt] : undefined}>
+                  <span>{display(facet, opt)}</span>
+                  {opt === current ? <Check /> : <small>{qty(n)}</small>}
+                </button>
+              </Fragment>
             ))}
             {!items.length && <p>No matches</p>}
           </div>

@@ -25,6 +25,7 @@ const textFields = [
   'description',
 ]
 const listFields = ['authors', 'tags', 'community', 'publishers', 'subjects', 'languages']
+const optionalDates = ['electronicYear', 'lastUpdated']
 
 export class BackupError extends Error {}
 
@@ -35,7 +36,7 @@ function checkSize(ok) {
   if (!ok)
     throw new BackupError('A full backup can hold up to 256 MB, including up to 96 MB of catalogue data.')
 }
-function checkSetup({ format: version, library, workspace, photos, savedAt }) {
+function checkSetup({ format: version, library, workspace, photos, savedAt, dates = {} }) {
   if (version !== format) throw new BackupError('This version of Folio cannot open that backup.')
   check(isString(savedAt) && Number.isFinite(Date.parse(savedAt)))
   check(isString(library?.name) && Array.isArray(library.records) && library.records.length)
@@ -46,6 +47,11 @@ function checkSetup({ format: version, library, workspace, photos, savedAt }) {
     check(textFields.every((key) => isString(book[key])) && book.title.trim())
     check(listFields.every((key) => isList(book[key], isString)))
     check(Object.keys(book).length === textFields.length + listFields.length + 1)
+  }
+  check(dates && typeof dates === 'object' && !Array.isArray(dates))
+  for (const [id, values] of Object.entries(dates)) {
+    check(ids.has(id) && values && typeof values === 'object' && !Array.isArray(values))
+    check(Object.entries(values).every(([key, value]) => optionalDates.includes(key) && isString(value)))
   }
   check(['A', 'B', 'C'].includes(workspace?.layout) && ['web', 'desktop'].includes(workspace.target))
   check(typeof workspace.covers === 'boolean' && Number.isFinite(workspace.zoom))
@@ -84,7 +90,28 @@ function checkSetup({ format: version, library, workspace, photos, savedAt }) {
 export async function createBackup({ name, records }, workspace, artwork) {
   const entries = {}
   const photos = artwork.map(({ id, file }) => ({ id, type: file.type }))
-  const setup = { format, savedAt: new Date().toISOString(), library: { name, records }, workspace, photos }
+  // Older readers check the exact keys of each record. They can safely ignore
+  // a separate table of optional dates, keyed by the same Logos IDs.
+  const dates = Object.create(null)
+  const books = records.map((record) => {
+    const keys = optionalDates.filter((key) => Object.hasOwn(record, key))
+    if (!keys.length) return record
+    const book = { ...record }
+    dates[book.id] = {}
+    for (const key of keys) {
+      dates[book.id][key] = book[key]
+      delete book[key]
+    }
+    return book
+  })
+  const setup = {
+    format,
+    savedAt: new Date().toISOString(),
+    library: { name, records: books },
+    workspace,
+    photos,
+    dates,
+  }
   checkSetup(setup)
   entries['setup.json'] = strToU8(JSON.stringify(setup))
   const size = entries['setup.json'].length
@@ -118,7 +145,8 @@ export async function readBackup(file) {
   check(entries['setup.json'])
   const setup = JSON.parse(strFromU8(entries['setup.json']))
   checkSetup(setup)
-  const { library, workspace, photos, savedAt } = setup
+  const { library, workspace, photos, savedAt, dates } = setup
+  if (dates) for (const book of library.records) Object.assign(book, dates[book.id])
   check(seen.size === photos.length + 1)
   const artwork = photos.map(({ id, type }, index) => {
     const bytes = entries[photoPath(index, type)]

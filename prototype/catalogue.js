@@ -1,29 +1,17 @@
+import { authorName, digest, fold, publicationYear, topicLabel } from './metadata.js'
+import { assignDiscoveries } from './discovery.js'
+export { authorName, digest, fold, topicLabel }
+export { discover, deskShelf, discoveryLabel, discoveryInfo } from './discovery.js'
+
 export const scripture =
   'Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra|Nehemiah|Esther|Job|Psalms|Proverbs|Ecclesiastes|Song of Songs|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|3 John|Jude|Revelation'.split(
     '|'
   )
-export const fold = (s) =>
-  String(s)
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9\p{L}]+/gu, ' ')
-    .trim()
 export const unique = (a) => [...new Set(a.filter(Boolean))]
 export const qty = (n) => n.toLocaleString('en-GB')
 export const count = (n, noun = 'book') => qty(n) + ' ' + noun + (n === 1 ? '' : 's')
 export const alphabetical = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare
 export const byTitle = (a, b) => alphabetical(a.sortTitle, b.sortTitle) || alphabetical(a.id, b.id)
-export function digest(s) {
-  let n = 17
-  for (const c of s) n = (Math.imul(31, n) + c.codePointAt(0)) >>> 0
-  return n
-}
-export function authorName(s) {
-  const [last, ...rest] = s.split(', ')
-  return rest.length ? [rest.join(', '), last].join(' ') : s
-}
 const bibleNames = new Map(scripture.map((s) => [fold(s), s]))
 for (const [alias, canonical] of [
   ['song of solomon', 'Song of Songs'],
@@ -212,15 +200,11 @@ export const filterNames = {
   languages: 'Language',
   tags: 'My tags',
   community: 'Community tag',
+  edition: 'Edition',
   license: 'Licence',
   discovery: 'Discover',
 }
 export const listValues = (b, key) => (Array.isArray(b[key]) ? b[key] : b[key] ? [b[key]] : [])
-export const topicLabel = (v) =>
-  v
-    .replace(/^Bible\. ([ON])\.T\. /, '$1T · ')
-    .replace(/--/g, ' · ')
-    .replace(/\.$/, '')
 export function catalogue(records) {
   const books = records
     .map((record) => {
@@ -231,7 +215,7 @@ export function catalogue(records) {
       b.themes = themeRules.filter(([, test]) => test.test(words)).map(([label]) => label)
       b.rooms = destinations(b, words)
       b.rank = b.scriptures.length ? scripture.indexOf(b.scriptures[0]) : 1000
-      const year = Number.parseInt(b.year, 10)
+      const year = publicationYear(b.year)
       b.period = !year
         ? ''
         : year < 1700
@@ -293,79 +277,6 @@ export function natural(a, b) {
     Number(a.textVolume) - Number(b.textVolume) ||
     byTitle(a, b)
   )
-}
-const discoveryLabels = [
-  'Authors with one book',
-  'Before 1900',
-  'Across sections',
-  'Unique publishers',
-  'Uncategorised books',
-  'Short series',
-  'Single volumes',
-  'Temporary licences',
-]
-export const deskShelf = 'Related to your Working Shelf'
-// Discovery links use the displayed title. Keep older saved links working.
-const oldDiscoveryLabels = new Map([
-  ['Between rooms', discoveryLabels[2]],
-  ['Outside the rooms', discoveryLabels[4]],
-  ['Related to your study desk', deskShelf],
-])
-export const discoveryLabel = (label) => oldDiscoveryLabels.get(label) || label
-export const discoveryInfo = {
-  [deskShelf]:
-    'Books that share a Bible book, topic or author with a book on your Working Shelf.',
-  [discoveryLabels[0]]: 'Each has one named author whose work appears only once in this library.',
-  [discoveryLabels[1]]: 'Books with a publication date earlier than 1900 in Logos.',
-  [discoveryLabels[2]]: 'Books that appear in three or more library sections.',
-  [discoveryLabels[3]]: 'The only book in your library from each of these publishers.',
-  [discoveryLabels[4]]: 'Books Folio could not match to a library section.',
-  [discoveryLabels[5]]: 'Series with just two or three volumes in your library.',
-  [discoveryLabels[6]]: 'Books that Logos lists without a series.',
-  [discoveryLabels[7]]: 'Books listed with a temporary licence in your latest export.',
-}
-function assignDiscoveries(books) {
-  const counts = (k) => {
-    const map = new Map()
-    for (const b of books) for (const v of listValues(b, k)) map.set(v, (map.get(v) || 0) + 1)
-    return map
-  }
-  const authors = counts('authors'),
-    publishers = counts('publishers'),
-    series = counts('series')
-  for (const b of books) {
-    const include = [
-      b.authors.length === 1 && authors.get(b.authors[0]) === 1,
-      Number.parseInt(b.year, 10) < 1900,
-      b.rooms.length >= 3,
-      b.publishers.length === 1 && publishers.get(b.publishers[0]) === 1,
-      !b.rooms.length,
-      [2, 3].includes(series.get(b.series)),
-      !b.series,
-      b.license === 'Temporary',
-    ]
-    b.discovery = discoveryLabels.filter((_, i) => include[i])
-  }
-}
-export function discover(books, desk, seed = 0) {
-  const groups = groupBooks(books, 'discovery').sort(
-    (a, b) => discoveryLabels.indexOf(a.label) - discoveryLabels.indexOf(b.label)
-  )
-  if (desk.length) {
-    const skip = new Set(desk.map((b) => b.id))
-    const shared = ['scriptures', 'authors', 'subjects'].map((k) => [k, new Set(desk.flatMap((b) => b[k]))])
-    const suggestions = books.filter(
-      (b) => !skip.has(b.id) && shared.some(([key, values]) => b[key].some((v) => values.has(v)))
-    )
-    if (suggestions.length) groups.unshift({ label: deskShelf, books: suggestions })
-  }
-  // All books in each group remain accessible, with a different starting shelf each day.
-  const today = new Date().toDateString()
-  for (const g of groups) {
-    const salt = digest(g.label + today + seed)
-    g.books.sort((a, b) => Math.sin(a.hash + salt) - Math.sin(b.hash + salt))
-  }
-  return groups
 }
 export const standalone = 'Individual books'
 export const groupValues = (book, group) =>

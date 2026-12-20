@@ -1,26 +1,18 @@
 import { useMemo, useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  House,
-  Sparkles,
-  LibraryBig,
   Library as ShelfIcon,
   Palette,
-  Plus,
-  Settings2,
-  Upload,
-  LayoutGrid,
-  ChevronDown,
   Search,
   X,
   PanelLeftClose,
   PanelLeftOpen,
   Check,
 } from 'lucide-react'
-import { catalogue, groupNames, qty, rooms } from './catalogue.js'
+import { catalogue } from './catalogue.js'
 import { useBrowsing } from './navigation.js'
 import { profile, startup, getArtwork, spineURLs, storeSpine, restoreSetup } from './imports.js'
-import { Mark, Context, useLibrary, views, roomIcons } from './ui.jsx'
+import { Mark, Context, useLibrary } from './ui.jsx'
 import { SpinePhotos, BindingChoices } from './bindings.jsx'
 import { Home, variants } from './home.jsx'
 import { SpineTooltips } from './shelves.jsx'
@@ -29,109 +21,19 @@ import { links } from './details.jsx'
 import { Dialogs, Importer } from './dialogs.jsx'
 import './style.css'
 import './room-art.css'
+import { SideNav } from './sidebar.jsx'
 import { Guide } from './spines/Guide.jsx'
 
-function SideNav() {
-  const { lib, workspace, nav, navigate, create, setDialog, dropProps } = useLibrary()
-  const [list, setList] = useState(false)
-  const activeRoom = rooms.some((r) => r.id === nav.place)
-  const active = (place, group = 'all') => (nav.place === place && nav.group === group ? 'active' : '')
-  return (
-    <aside className="sidebar">
-      <button className="brand" onClick={() => navigate('home')} aria-label="Folio home">
-        <Mark />
-        <span>Folio</span>
-      </button>
-      <nav>
-        <button className={active('home')} onClick={() => navigate('home')}>
-          <House />
-          Overview
-        </button>
-        <button className={active('all')} onClick={() => navigate('all')}>
-          <LibraryBig />
-          All books<small>{qty(lib.books.length)}</small>
-        </button>
-        <button className={active('all', 'discovery')} onClick={() => navigate('all', 'discovery')}>
-          <Sparkles />
-          Discover
-        </button>
-        <button className={activeRoom ? 'active' : ''} onClick={() => setList(!list)} aria-expanded={list}>
-          <LayoutGrid />
-          Library sections
-          <ChevronDown className={list ? 'up' : ''} />
-        </button>
-        {list && (
-          <div className="room-nav">
-            {rooms.map((r, i) => {
-              const Icon = roomIcons[i]
-              return (
-                <button
-                  className={nav.place === r.id ? 'selected' : ''}
-                  key={r.id}
-                  onClick={() => navigate(r.id)}
-                >
-                  <Icon />
-                  {r.name}
-                </button>
-              )
-            })}
-          </div>
-        )}
-        <h4>Browse by</h4>
-        {['scriptures', 'subjects', 'themes', 'type', 'series', 'authors'].map((group) => {
-          const Icon = views[group]
-          return (
-            <button key={group} className={active('all', group)} onClick={() => navigate('all', group)}>
-              <Icon />
-              {groupNames[group]}
-            </button>
-          )
-        })}
-        <h4>
-          Study Shelves
-          <button title="Create a Study Shelf" aria-label="Create a Study Shelf" onClick={() => create()}>
-            <Plus />
-          </button>
-        </h4>
-        {workspace.projects.map((p) => (
-          <button
-            key={p.id}
-            className={nav.place === p.id ? 'active custom' : 'custom'}
-            onClick={() => navigate(p.id)}
-            {...dropProps(p.id)}
-          >
-            <i style={{ background: p.color }} />
-            <span>{p.name}</span>
-            <small>{p.ids.filter((id) => lib.byId.has(id)).length}</small>
-          </button>
-        ))}
-        <button className="new-room" onClick={() => create()}>
-          <Plus />
-          New Study Shelf
-        </button>
-      </nav>
-      <footer>
-        <button className={active('spines')} onClick={() => navigate('spines')}>
-          <Palette />
-          Spine guide
-        </button>
-        <button onClick={() => setDialog({ type: 'settings' })}>
-          <Settings2 />
-          Settings
-        </button>
-      </footer>
-    </aside>
-  )
-}
-
 function Topbar({ searchRef, search, collapse, setCollapse }) {
-  const { lib, nav, workspace, clearQuery, setDialog, navigate, dropProps } = useLibrary()
+  const { lib, nav, workspace, clearQuery, navigate, dropProps } = useLibrary()
   return (
     <header className="topbar">
       <button
         className="icon-btn sidebar-toggle"
         aria-label={collapse ? 'Show sidebar' : 'Hide sidebar'}
-        title="Toggle sidebar"
+        aria-expanded={!collapse}
+        aria-controls={collapse ? undefined : 'sidebar'}
+        title={collapse ? 'Show sidebar' : 'Hide sidebar'}
         onClick={() => setCollapse(!collapse)}
       >
         {collapse ? <PanelLeftOpen /> : <PanelLeftClose />}
@@ -162,11 +64,12 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
         )}
       </label>
       <span className="spacer" />
-      <button className="text-btn import-btn" onClick={() => setDialog({ type: 'import' })}>
-        <Upload />
-        Import library
-      </button>
-      <button className="btn desk-btn" onClick={() => navigate('desk')} {...dropProps('desk')}>
+      <button
+        className="btn desk-btn"
+        aria-current={nav.place === 'desk' ? 'page' : undefined}
+        onClick={() => navigate('desk')}
+        {...dropProps('desk')}
+      >
         <ShelfIcon />
         Working Shelf<span>{workspace.desk.filter((id) => lib.byId.has(id)).length}</span>
       </button>
@@ -247,14 +150,14 @@ function Library({ initial }) {
   function editProject(room) {
     setDialog({ type: 'room', room })
   }
-  function inspect(book, event, from) {
+  function inspect(book, event, from, discovery) {
     if (event?.shiftKey) {
       const urls = links(book)
       if (workspace.target === 'web') window.open(urls.web, '_blank', 'noopener,noreferrer')
       else location.href = urls.desktop
       return
     }
-    setDialog({ type: 'book', id: book.id, from })
+    setDialog({ type: 'book', id: book.id, from, discovery })
   }
   function put(place, id, add) {
     const project = workspace.projects.find((p) => p.id === place)

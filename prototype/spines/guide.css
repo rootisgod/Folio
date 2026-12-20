@@ -498,14 +498,6 @@
     font-size: 19px;
   }
 }
-.sidebar footer button.active {
-  background: #ffffff1b;
-  color: #fff9e9;
-  font-weight: 600;
-}
-.sidebar footer button.active svg {
-  color: var(--gold);
-}
 .spine-reference {
   margin: 10px 0 12px;
 }

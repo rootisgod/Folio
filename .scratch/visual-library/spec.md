@@ -18,6 +18,14 @@ Study Shelves can start empty, with a copy of the Working Shelf or with resource
 
 The December export gives a concrete example. Logos lists 50 resources under Tyndale Commentaries, including two companion Bible texts, and a further Exodus commentary under The Tyndale Commentary Series. Both spellings share a design family. The biblical view for Romans identifies 18 resources. The wider reading shelf is a separate suggestion and stays out of the 18-book Study Shelf. Discovery by date includes 155 items starting before 1900, including 15 publication ranges.
 
+## Discover
+
+Show up to five discovery shelves per page. Rotate the starting shelf in each category daily, keep related Working Shelf suggestions first and let the reader shuffle again. Preserve the mix on Back. Keep the searchable list of discoveries in a consistent order and hide empty shelves.
+
+Use the full catalogue to identify authors, topics, series and publication dates before applying the current section, search or filters. For **A century apart**, pair the earliest and latest dated resources assigned to just one Bible book when their starting years differ by at least 100. Keep each pair or course together where space permits. A reader can open a companion from the book details even if a filter hides it. Saving the filtered view includes only its matches.
+
+The December export produces 28 non-empty discoveries covering 1,644 distinct resources before Working Shelf suggestions. These include 12 century pairs, 163 other works by commentary authors and 39 resources grouped into 11 courses. Personal and community ratings are separate. Electronic publication and last update dates are optional. Never infer acquisition, reading activity or an original composition date from them.
+
 ## Spine guide
 
 The shelf, searchable guide and printable A4 reference share the same design data. Retain records for books outside the current export. Match specific series names, aliases and individual works. Respect saved personal choices and per-book photos. Use plum for Tyndale Old Testament volumes and forest green for the New Testament. Keep the patterned IVP edition available in Spine artwork.

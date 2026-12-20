@@ -25,6 +25,9 @@ The reader’s current selection from across the **Library**. Saving it as a **S
 **View**\
 A way of organising or exploring the **Library**, a **Library section** or a reader’s shelves.
 
+**Discovery**\
+A suggested **View** of books connected by a detail in the catalogue or by the reader’s **Working Shelf**. Folio changes the selection on display each day. Readers can save the matches to a **Study Shelf**.
+
 **Topic**\
 A subject assigned to a **Resource** in Logos.
 

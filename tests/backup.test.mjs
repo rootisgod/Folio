@@ -63,6 +63,40 @@ test('one file carries the catalogue, Study Shelves, missing references, Working
   assert.ok(Number.isFinite(Date.parse(restored.savedAt)))
 })
 
+test('full backups preserve optional discovery dates alongside older records', async () => {
+  const data = structuredClone(library)
+  data.records.push({
+    ...library.records[0],
+    id: 'LLS:EARLY',
+    year: '1884–1885',
+    electronicYear: '2014',
+    lastUpdated: '2026-06-14T10:22:00Z',
+  })
+  const file = await createBackup(data, workspace, [])
+  const entries = unzipSync(new Uint8Array(await file.arrayBuffer()))
+  const manifest = JSON.parse(strFromU8(entries['setup.json']))
+  assert.deepEqual(Object.keys(manifest.library.records[1]), Object.keys(library.records[0]))
+  assert.deepEqual(manifest.dates['LLS:EARLY'], {
+    electronicYear: '2014',
+    lastUpdated: '2026-06-14T10:22:00Z',
+  })
+  const restored = await readBackup(file)
+  assert.deepEqual(restored.library, data)
+  for (const invalid of [
+    { 'LLS:MISSING': { lastUpdated: '2022' } },
+    { 'LLS:EARLY': { title: 'Other' } },
+    null,
+  ]) {
+    const setup = strToU8(JSON.stringify({ ...manifest, dates: invalid }))
+    await assert.rejects(readBackup(new Blob([zipSync({ 'setup.json': setup })])))
+  }
+  data.records[1].lastUpdated = [2026]
+  await assert.rejects(createBackup(data, workspace, []))
+  delete data.records[1].lastUpdated
+  data.records[1].unknown = 'not a catalogue field'
+  await assert.rejects(createBackup(data, workspace, []))
+})
+
 test('a restore preview refuses incomplete photos and damaged or unsupported setups', async () => {
   const saved = await createBackup(library, workspace, [
     { id: 'LLS:ROM', file: new Blob([png], { type: 'image/png' }) },

@@ -52,6 +52,8 @@ export function parseLibrary(xml) {
       languages: split(r.languages || r.language),
       license: r.license || r.licence || '',
       description: r.description || r.summary || '',
+      ...(r.electronicpublicationdate && { electronicYear: r.electronicpublicationdate }),
+      ...(r.lastupdated && { lastUpdated: r.lastupdated }),
     })
   }
   if (doc.documentElement.localName === 'Workbook') {
