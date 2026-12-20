@@ -23,6 +23,7 @@ import { profile, startup, getArtwork, spineURLs, storeSpine, restoreSetup } fro
 import { Mark, Context, useLibrary, views, roomIcons } from './ui.jsx'
 import { SpinePhotos, BindingChoices } from './bindings.jsx'
 import { Home, variants } from './home.jsx'
+import { SpineTooltips } from './shelves.jsx'
 import { Browse } from './browse.jsx'
 import { links } from './details.jsx'
 import { Dialogs, Importer } from './dialogs.jsx'
@@ -348,15 +349,17 @@ function Library({ initial }) {
               <main>
                 <Topbar {...{ searchRef, search, collapse, setCollapse }} />
                 {warning && <div className="warning">{warning}</div>}
-                <div className="page">
-                  {nav.place === 'home' ? (
-                    <Home />
-                  ) : nav.place === 'spines' ? (
-                    <Guide library={ctx} />
-                  ) : (
-                    <Browse key={nav.place} />
-                  )}
-                </div>
+                <SpineTooltips>
+                  <div className="page">
+                    {nav.place === 'home' ? (
+                      <Home />
+                    ) : nav.place === 'spines' ? (
+                      <Guide library={ctx} />
+                    ) : (
+                      <Browse key={nav.place} />
+                    )}
+                  </div>
+                </SpineTooltips>
               </main>
               <Dialogs />
             </div>

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowRight } from 'lucide-react'
 import { SpineArt, binding } from './bindings.jsx'
@@ -18,33 +18,81 @@ export function useWidth(ref) {
   return width
 }
 export const gap = 1
+
+// Only the preview changes as the pointer crosses a shelf. Keep the books mounted
+// and reuse one tooltip for both pointer and keyboard navigation.
+const ShowTip = createContext(null)
+export function SpineTooltips({ children }) {
+  const { dialog } = useLibrary()
+  const [tip, setTip] = useState(null)
+  const popup = useRef()
+  useLayoutEffect(() => {
+    if (!tip) return
+    const { anchor } = tip
+    const clear = () => setTip(null)
+    if (dialog || !anchor.isConnected) return clear()
+    function dismiss(event) {
+      if (event.key !== 'Escape') return
+      clear()
+      if (!event.target.closest('input, textarea, select, .picker')) event.stopPropagation()
+    }
+    function position() {
+      if (!anchor.isConnected) return clear()
+      const book = anchor.getBoundingClientRect()
+      const row = anchor.parentElement.getBoundingClientRect()
+      // Leave space for the lifted artwork. Use the row so short and tall books
+      // share a baseline and the preview doesn't jump between sides.
+      const above = row.top >= 160
+      const x = Math.min(innerWidth - 294, Math.max(10, book.left + book.width / 2 - 142))
+      const y = above ? row.top - 34 : Math.min(innerHeight - 128, row.bottom + 12)
+      Object.assign(popup.current.style, {
+        left: x + 'px',
+        top: y + 'px',
+        transform: above ? 'translateY(-100%)' : '',
+      })
+    }
+    position()
+    document.addEventListener('keydown', dismiss, true)
+    window.addEventListener('scroll', position)
+    window.addEventListener('resize', clear)
+    window.addEventListener('blur', clear)
+    return () => {
+      document.removeEventListener('keydown', dismiss, true)
+      window.removeEventListener('scroll', position)
+      window.removeEventListener('resize', clear)
+      window.removeEventListener('blur', clear)
+    }
+  }, [tip, dialog, children])
+  const book = tip?.book
+  const byline = book && oneLine(book)
+  return (
+    <ShowTip.Provider value={setTip}>
+      {children}
+      {book &&
+        createPortal(
+          <span className="tip" ref={popup} aria-hidden="true">
+            <strong>{book.title}</strong>
+            {byline && <span>{byline}</span>}
+            {book.series && <small>{book.series}</small>}
+          </span>,
+          document.body
+        )}
+    </ShowTip.Provider>
+  )
+}
+
 function Spine({ book, zoom, highlight, onDesk, open }) {
   const { w, h } = binding(book)
   const { put, setDialog } = useLibrary()
-  const [pos, setPos] = useState(null)
-  const timer = useRef()
+  const setTip = useContext(ShowTip)
   function reveal(e) {
-    const el = e.currentTarget
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => {
-      const bounds = el.getBoundingClientRect()
-      setPos({
-        left: Math.min(window.innerWidth - 294, Math.max(10, bounds.left + bounds.width / 2 - 142)),
-        top: bounds.top > 137 ? bounds.top - 12 : bounds.bottom + 14,
-        transform: bounds.top > 137 ? 'translateY(-100%)' : '',
-      })
-    }, 280)
+    if (!e.buttons && e.pointerType !== 'touch') setTip({ book, anchor: e.currentTarget })
   }
   function hide() {
-    clearTimeout(timer.current)
-    setPos(null)
+    setTip(null)
   }
   function shortcut(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return
-    if (e.key === 'Escape') {
-      hide()
-      return
-    }
     if (e.key.toLowerCase() === 'd' || e.key.toLowerCase() === 'r') {
       e.preventDefault()
       if (e.repeat) return
@@ -83,21 +131,16 @@ function Spine({ book, zoom, highlight, onDesk, open }) {
       next.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     }
   }
-  useLayoutEffect(
-    () => () => {
-      clearTimeout(timer.current)
-    },
-    []
-  )
   return (
     <button
       type="button"
       className={'spine ' + (highlight ? 'found' : '')}
       data-book={book.id}
-      style={{ width: w * zoom, height: h * zoom }}
+      style={{ width: w * zoom, height: h * zoom, paddingRight: gap }}
       aria-label={[book.title, oneLine(book), book.series].filter(Boolean).join(' · ')}
       onPointerEnter={reveal}
       onPointerLeave={hide}
+      onPointerCancel={hide}
       onFocus={reveal}
       onBlur={hide}
       onClick={(e) => {
@@ -113,17 +156,10 @@ function Spine({ book, zoom, highlight, onDesk, open }) {
         e.dataTransfer.effectAllowed = 'copy'
       }}
     >
-      <SpineArt book={book} />
-      {onDesk && <i className="ribbon" aria-label="On study desk" />}
-      {pos &&
-        createPortal(
-          <span className="tip" style={pos}>
-            <strong>{book.title}</strong>
-            {oneLine(book) && <span>{oneLine(book)}</span>}
-            {book.series && <small>{book.series}</small>}
-          </span>,
-          document.body
-        )}
+      <span className="spine-face">
+        <SpineArt book={book} />
+        {onDesk && <i className="ribbon" aria-label="On study desk" />}
+      </span>
     </button>
   )
 }

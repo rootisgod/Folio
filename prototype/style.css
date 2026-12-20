@@ -682,7 +682,6 @@ small,
   position: absolute;
   bottom: 13.3%;
   left: 20px;
-  gap: 1px;
 }
 .hero-rack .row-books {
   left: 1.95%;
@@ -721,7 +720,7 @@ small,
     inset 0 1px 1px #191007;
 }
 
-.spine,
+.spine-face,
 .mini-spine,
 .cover {
   position: relative;
@@ -734,20 +733,27 @@ small,
   isolation: isolate;
 }
 .spine {
+  position: relative;
+  box-sizing: content-box;
   flex: none;
-  transition:
-    transform 0.19s,
-    box-shadow 0.22s,
-    filter 0.22s;
-  transform-origin: center bottom;
   scroll-margin-top: 150px;
+}
+/* The button and its one-pixel gap stay still. Only the visible book lifts. */
+.spine-face {
+  height: 100%;
+  pointer-events: none;
+  transition:
+    transform 0.14s,
+    box-shadow 0.14s,
+    filter 0.14s;
+  transform-origin: center bottom;
 }
 .spine-art {
   display: block;
   border-radius: inherit;
   pointer-events: none;
 }
-.spine::after,
+.spine-face::after,
 .mini-spine::after,
 .cover::after {
   content: '';
@@ -782,7 +788,7 @@ small,
     inset 0 -2px 2px #2213028f,
     inset 0 1px 1px #f9e7bf80;
 }
-.spine:before,
+.spine-face:before,
 .mini-spine:before {
   content: '';
   position: absolute;
@@ -794,13 +800,13 @@ small,
 }
 /* Keep the narrow shoulders of a matte case, with just a diffuse reflection. */
 @media screen {
-  :is(.spine, .mini-spine):has(> .spine-art[data-finish='matte']) {
+  :is(.spine-face, .mini-spine):has(> .spine-art[data-finish='matte']) {
     border-radius: 2.5px;
   }
-  :is(.spine, .mini-spine):has(> .spine-art[data-finish='matte'])::before {
+  :is(.spine-face, .mini-spine):has(> .spine-art[data-finish='matte'])::before {
     opacity: 0.08;
   }
-  :is(.spine, .mini-spine):has(> .spine-art[data-finish='matte'])::after {
+  :is(.spine-face, .mini-spine):has(> .spine-art[data-finish='matte'])::after {
     background: linear-gradient(
       90deg,
       #0006,
@@ -816,9 +822,10 @@ small,
       inset 0 -1px 2px #0004;
   }
 }
-.spine:hover,
-.spine:focus-visible {
+.spine:is(:hover, :focus-visible) {
   z-index: 3;
+}
+.spine:is(:hover, :focus-visible) .spine-face {
   transform: translateY(-9px) scale(1.055);
   box-shadow:
     0 12px 10px #0c06059c,
@@ -827,9 +834,11 @@ small,
   filter: brightness(1.1);
 }
 .spine.found {
+  z-index: 2;
+}
+.spine.found .spine-face {
   outline: 3px solid #ffd58a;
   outline-offset: 1px;
-  z-index: 2;
   transform: translateY(-6px);
   box-shadow: 0 0 14px 4px #f0ab42a6;
 }

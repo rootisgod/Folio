@@ -78,6 +78,7 @@ Open [the local preview](http://127.0.0.1:4317/). Stop it with Ctrl C. Compare [
 | --- | --- |
 | `npm run build` | Checks the [spine designs](prototype/spines/), renders their previews and builds `Folio-blank.html` and `Spine-Guide.html`. |
 | `npm run package` | Builds and verifies `output/Folio.zip` containing only the blank app named `Folio.html`. |
+| `npm run test:browser` | Tests the blank app offline with sample books in Edge, Chrome or Chromium. Set `FOLIO_BROWSER` to choose a browser executable. |
 | `npm run guide:pdf` | Rebuilds the HTML and prints `output/pdf/Folio-Spine-Guide.pdf` using Edge, Chrome or Chromium. Set `FOLIO_BROWSER` to the executable path if needed. |
 
 **Distribution.** When `libraries/LogosLibrary-2026-12-19.xml` exists, the build also writes a personal `Folio.html` in the project root. This contains the private XML. Distribute only the verified `output/Folio.zip`. To self-host, extract the ZIP and serve its single file over HTTPS. The preview server is for local use.
