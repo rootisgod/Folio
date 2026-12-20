@@ -200,6 +200,9 @@ small,
 .btn.danger {
   background: #8d372c;
 }
+.btn.danger:not(:disabled):hover {
+  background: #74271f;
+}
 .text-btn {
   color: var(--pine);
   gap: 7px;
@@ -1650,6 +1653,12 @@ small,
 .welcome-box .dialog-actions {
   margin-bottom: 9px;
 }
+.restore-entry {
+  border-top: 1px solid var(--line);
+  width: 100%;
+  margin-top: 20px;
+  padding: 18px 0 0;
+}
 
 /* Details and reading lists */
 .drawer {
@@ -2249,6 +2258,27 @@ small,
 .transfer .btn svg {
   height: 16px;
   width: 16px;
+}
+.rooms-backup {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.restore-review .delta {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (max-height: 860px) {
+  .library-settings .modal-content {
+    padding-block: 21px 18px;
+  }
+  .library-settings .setting {
+    padding-block: 10px;
+  }
+  .library-settings .transfer {
+    padding-block: 13px;
+  }
+  .library-settings .dialog-actions {
+    margin-top: 12px;
+  }
 }
 .series-style {
   display: flex;

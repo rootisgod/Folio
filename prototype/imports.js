@@ -112,31 +112,46 @@ export function decode(buffer) {
 const embedded = document.getElementById('library')
 export const example = embedded.dataset.name
 export const profile = 'folio-prototype-v1-' + (example ? 'personal' : 'blank')
-async function storage(bucket, write, action) {
+async function transaction(buckets, write, action) {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(profile, 2)
+    let blocked = false
     request.onupgradeneeded = () => {
       const db = request.result
       for (const name of ['catalogue', 'artwork'])
         if (!db.objectStoreNames.contains(name)) db.createObjectStore(name)
     }
     request.onerror = () => reject(request.error)
-    request.onblocked = () => reject(Error('Close any other copies of Folio and try again.'))
+    request.onblocked = () => {
+      blocked = true
+      reject(Error('Close any other copies of Folio and try again.'))
+    }
     request.onsuccess = () => {
       const db = request.result
+      // An open request can finish after the user has already been told the operation failed.
+      if (blocked) return db.close()
       db.onversionchange = () => db.close()
-      const tx = db.transaction(bucket, write ? 'readwrite' : 'readonly')
-      const job = action(tx.objectStore(bucket))
+      const tx = db.transaction(buckets, write ? 'readwrite' : 'readonly')
+      let job
       tx.oncomplete = () => {
         db.close()
-        resolve(job.result)
+        resolve(job?.result)
       }
       tx.onabort = () => {
         db.close()
         reject(tx.error)
       }
+      try {
+        job = action(tx)
+      } catch (error) {
+        tx.abort()
+        reject(error)
+      }
     }
   })
+}
+function storage(bucket, write, action) {
+  return transaction(bucket, write, (tx) => action(tx.objectStore(bucket)))
 }
 export async function startup() {
   let warning = ''
@@ -157,26 +172,62 @@ export async function commitLibrary(next) {
   localStorage.setItem(profile + '-imported', '1')
   await storage('catalogue', true, (store) => store.put({ name: next.name, records: next.records }, 'latest'))
 }
-export async function getSpines() {
-  const rows = await storage('artwork', false, (store) => store.getAll())
+export function getArtwork() {
+  return storage('artwork', false, (store) => store.getAll())
+}
+export function spineURLs(rows) {
   return new Map(rows.map(({ id, file }) => [id, URL.createObjectURL(file)]))
 }
-export async function storeSpine(id, file) {
-  if (file) {
-    if (!['image/jpeg', 'image/webp', 'image/png'].includes(file.type) || file.size > 8 * 1024 * 1024)
-      throw Error('Use a PNG, JPEG or WebP image under 8 MB.')
-    const photo = new Image()
-    photo.src = URL.createObjectURL(file)
-    try {
-      await photo.decode()
-      if (photo.naturalWidth > photo.naturalHeight) throw Error()
-    } catch {
-      throw Error('Choose a readable, upright image cropped to the spine.')
-    } finally {
-      URL.revokeObjectURL(photo.src)
-    }
+export async function checkSpine(file) {
+  if (!['image/jpeg', 'image/webp', 'image/png'].includes(file.type) || file.size > 8 * 1024 * 1024)
+    throw Error('Use a PNG, JPEG or WebP image under 8 MB.')
+  const photo = new Image()
+  photo.src = URL.createObjectURL(file)
+  try {
+    await photo.decode()
+    if (photo.naturalWidth > photo.naturalHeight) throw Error()
+  } catch {
+    throw Error('Choose a readable, upright image cropped to the spine.')
+  } finally {
+    URL.revokeObjectURL(photo.src)
   }
+}
+export async function storeSpine(id, file) {
+  if (file) await checkSpine(file)
   await storage('artwork', true, (store) => (file ? store.put({ id, file }, id) : store.delete(id)))
+}
+
+// Keep the current profile until the new catalogue and every photo have been written.
+// If browser settings cannot be saved, abort both IndexedDB stores together.
+export async function restoreSetup({ library, workspace, artwork }) {
+  const next = JSON.stringify(workspace)
+  const imported = profile + '-imported'
+  await transaction(['catalogue', 'artwork'], true, (tx) => {
+    const images = tx.objectStore('artwork')
+    images.clear()
+    for (const row of artwork) images.put(row, row.id)
+    const last = tx.objectStore('catalogue').put(library, 'latest')
+    last.onsuccess = () => {
+      try {
+        const before = localStorage.getItem(profile)
+        const flag = localStorage.getItem(imported)
+        // A transaction can still fail at commit, for instance if the disk is full.
+        tx.addEventListener('abort', () => {
+          for (const [key, value] of [
+            [profile, before],
+            [imported, flag],
+          ]) {
+            if (value === null) localStorage.removeItem(key)
+            else localStorage.setItem(key, value)
+          }
+        })
+        localStorage.setItem(imported, '1')
+        localStorage.setItem(profile, next)
+      } catch {
+        tx.abort()
+      }
+    }
+  })
 }
 export function compare(before, after) {
   const old = new Map(before.map((b) => [b.id, b]))

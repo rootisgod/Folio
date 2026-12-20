@@ -66,6 +66,7 @@ function relatedScriptures(b) {
   }
   return unique(result).sort((a, b) => scripture.indexOf(a) - scripture.indexOf(b))
 }
+export const colors = ['#426857', '#9b613f', '#5a6586', '#944c43', '#827443', '#76536a']
 export const rooms = [
   { id: 'biblical', name: 'Biblical Studies', art: 0 },
   { id: 'commentaries', name: 'Commentaries', art: 1 },

@@ -1,112 +1,95 @@
 # Folio
 
-Explore your Logos library on virtual bookshelves in a desktop browser. Browse familiar commentary sets, rediscover books and gather resources into rooms for study projects.
+Browse your Logos library on virtual bookshelves. Find a commentary by its spine, rediscover a book you’d forgotten about, or gather a few titles for your next study.
 
-![Twelve ESV Expository Commentary volumes on a Folio shelf](output/ESV-Expository-Commentary.png)
+**[Download Folio.zip (5.8 MB)](https://github.com/rootisgod/Folio/releases/latest/download/Folio.zip)** · For desktop browsers
 
-## Start from a fresh clone
+Folio runs in your browser. The download contains one file and starts with empty shelves. You can browse offline once you’ve imported your library.
 
-With a current version of Node.js installed, run these commands in the repository folder.
+## Quick start
 
-```sh
-npm ci
-npm start
-```
+1. **Open Folio.** On Windows, right-click `Folio.zip` and choose **Extract All**. On a Mac, double-click the ZIP. Put the extracted file in a folder you’ll keep. Double-click `Folio.html` to open it in your usual desktop browser.
+2. **Export your books from Logos.** In the Logos desktop app, open **Library**, clear all filters and select all your books. Choose **⋮ → Print/Export → Spreadsheet (Excel, etc.)** and save the [XML spreadsheet](https://community.logos.com/forums/topic/202863/export-library-to-excel/). If you see a choice of formats, select **XML**. Folio needs a file ending in `.xml`.
+3. **Fill your shelves.** Drop the `.xml` file onto Folio, check the book count and choose **Open library**. Select a spine to see its details, then open the book in Logos on the web or desktop.
 
-Open [Folio](http://127.0.0.1:4317/) and choose **Import library** to load a full Logos XML export. You can also [explore the spine guide](http://127.0.0.1:4317/Spine-Guide.html) before importing. The repository excludes personal catalogues, room backups and generated HTML. See [Build from source](#build-from-source) for offline and print editions.
+Already have a `.folio` file? Choose **Restore a backup** on the welcome screen. To look around first, choose **Explore the spine guide before importing**.
 
-## Open the library
+![Folio showing a sample library, a shelf of illustrated book spines and nine library rooms](docs/images/folio-overview.png)
 
-After building, double-click **Folio-blank.html** to open the offline app. It starts with no embedded catalogue and remembers its last import in the browser.
+## Try a study on Romans
 
-If you built a personal edition, double-click **Folio.html** to open it. **Keep this file private.** It contains the full export, including any tags and ratings.
+1. Choose **Bible books → Romans**. Browse the matching books and the suggestions for wider reading.
+2. Hover over a spine to read its title. Drag a book onto **Study desk**, or click the spine and choose **Add to study desk**.
+3. Open **Study desk → Save as room**, name it *Romans study* and choose **Create room**. You’ll find it under **My rooms**. You can keep the same book in several rooms.
 
-Explore **Spine-Guide.html** without importing anything, or generate the printable A4 guide at `output/pdf/Folio-Spine-Guide.pdf`. These editions work independently of the personal library.
+Try **Shuffle shelf** for a fresh selection, **Discover** for overlooked titles, or **Series** to see matching volumes together. Search with **Ctrl K** on Windows or **Cmd K** on Mac. Select **On original shelves** to see matches among neighbouring books.
 
-Folio also runs at [the local preview address](http://127.0.0.1:4317/) while the preview server is running. Choose one way to open it and keep using that location. Opening the HTML file, using the preview server, switching browsers and moving the file can give you separate workspaces.
+## Keep your library safe
 
-## Take a first look
+Folio saves your setup in the browser on this computer. Reopen the same file in the same browser. Clearing browser data, moving the file or changing browsers can leave you with empty shelves.
 
-These links open the local preview server. Counts and available sets vary with your library.
+- **Make a backup.** Choose **Settings → Save full backup**. Keep the downloaded `.folio` file somewhere private. It includes your catalogue, tags, ratings, rooms, desk, preferences, series choices and uploaded spine photos. It isn’t encrypted.
+- **Move to another computer.** Open a fresh copy of Folio and choose **Restore a backup**. In an existing library use **Settings → Restore**. Check the date and counts before confirming. **Replace setup** overwrites the current setup. Cancel and back it up first if you want to keep both.
+- **Combine projects.** Choose **Settings → Save rooms and desk only**. In the other library, choose **Settings → Restore**, select the JSON file and choose **Merge backup**. Rooms with matching names keep their current details and gain any missing books. Older Folio room backups work too.
+- **Update the book list.** Export your full Logos library again and choose **Import library** in Folio. Check the changes before replacing the catalogue. A filtered export can remove titles from the shelves. Folio remembers their room and desk memberships if they return.
 
-- **[Create a Romans study](http://127.0.0.1:4317/#new-room/Romans)** opens the room form with direct matches from your library. Change the name or colour, then choose **Create room**. Use **Add books** to select or remove titles in bulk.
-- **[Browse Romans](http://127.0.0.1:4317/#scriptures/Romans)** shows books identified by title or biblical subject. A separate shelf suggests wider reading. Adding all matches to a room includes direct matches across all pages.
-- **[Tyndale Commentaries](http://127.0.0.1:4317/#series/Tyndale%20Commentaries)** shows the set in biblical order with plum Old Testament and forest-green New Testament designs.
-- **[New American Commentary](http://127.0.0.1:4317/#series/New%20American%20Commentary)** and **[ESV Expository Commentary](http://127.0.0.1:4317/#series/ESV%20Expository%20Commentary)** show numbered sets. The numbers follow the print editions, so there can be gaps.
-- **[Discover](http://127.0.0.1:4317/#discovery)** includes authors with a single book, publications before 1900, books outside automatic rooms and other ways to rediscover your collection. Add a book to your desk to get suggestions from shared authors, Bible books and topics.
+Folio organises your catalogue. Book text and access stay with Logos. Keep your original XML separately. Backups are manual, so save a fresh one before switching computers or updating Folio.
 
-## Browse and gather books
+## Personalise your shelves
 
-One resource can belong in several rooms. **All books** is the complete inventory. **Topics** come from Logos subjects. **Themes** and automatic rooms are inferred from metadata, so they can miss books or include unexpected titles. Folio does not search the full text or track what you have read in Logos.
+- **Settings → Quick open** sets whether Shift-click opens a book in Logos desktop or Logos web. The desktop app must be installed to open desktop links. You may need to sign in to Logos web.
+- **Settings → Compare layouts** lets you try a bookshelf, a room directory and a reading table. Close the comparison to keep your choice.
+- **Spine artwork** in a book’s details lets you change the design for a series or use a photo for one spine. Choose an upright JPG, PNG or WebP up to 8 MB. Your photo takes priority.
+- **Spine guide** shows the illustrated designs and their reference volumes, including sets you don’t own. Search by name, initials, book, author or colour. A *cover study* estimates the spine from the jacket. Colours and lettering vary by edition.
 
-Use the search field to look across your entire library. Select **On original shelves** to highlight matches among neighbouring books. **Filters** combine criteria such as author, publisher, Bible book, topic, series, language and licence. The page selector and size controls sit above the shelves.
+Folio processes the XML on your computer. **Look up cover on Logos** sends that book’s resource ID to Logos to request a cover. Automatic cover lookup is off by default.
 
-Hover or focus a spine to read the title. Select it to inspect the book, follow a related title, open it in Logos or add it to several project rooms. You can also drag spines to the study desk or to rooms in the sidebar. **Save as room** copies the desk selection into a project. Removing books from a project or clearing the desk leaves the catalogue intact.
+<details>
+<summary>Keyboard shortcuts</summary>
 
 | Shortcut | Action |
 | --- | --- |
-| Ctrl K or Cmd K | Search the full library |
+| Ctrl K or Cmd K | Search your library |
 | Arrow keys | Move between spines and shelves |
-| Home or End | Move to the first or last spine on a shelf |
-| Enter | Inspect the focused book |
-| D | Add to or remove from the desk |
-| R | Add the focused book to a project room |
-| Shift-click or Shift-Enter | Open in the preferred Logos app |
+| Home or End | Jump to the first or last spine on a shelf |
+| Enter | Inspect the selected book |
+| D | Add the book to your desk or remove it |
+| R | Add the book to a project room |
+| Shift-click or Shift-Enter | Open in your preferred Logos app |
 | Escape | Close a dialog or clear the search |
 
-**Settings → Compare layouts** offers a bookshelf, room directory and reading table. Use the arrows to switch and the close button to keep the selected layout.
-
-## Update and back up
-
-1. In the Logos desktop Library, clear filters, select all resources, choose **Print/Export → Spreadsheet (Excel, etc.)** and save the XML. Keep the original file.
-2. In Folio use **Import library**. Drop the file or select it, check the added, updated and removed counts, then confirm. A fresh full export replaces the previous catalogue. Repeated IDs are merged. A filtered export would remove books that are missing from it.
-3. Saved room and desk membership follows Logos resource IDs. If a book disappears, its reference is kept so it can return on a later import. The embedded XML in the original HTML file stays unchanged.
-4. Use **Settings → Save backup** to download a JSON file containing room names, descriptions, colours, book IDs and desk membership. **Restore** previews a merge, keeping existing selections and combining rooms with matching names. The backup excludes the library, preferences, binding designs and uploaded photos.
-
-The latest imported catalogue and spine photos use IndexedDB. Rooms, the desk and settings use browser local storage. Keep your XML, backup and original photos separately. Clearing browser data can remove this information.
-
-## Spine guide
-
-Choose **[Spine guide](http://127.0.0.1:4317/#spines)** in the sidebar. From a book, use **Spine artwork → View design and references**. In the blank edition, you can explore the guide before importing. Search by name, initials, book, author or a colour in the design notes. Select a design to see a larger drawing, colour values, reference volumes, public sources and any matching books on your shelves.
-
-- **In my library** and **Outside my library** compare the guide with the current export. **Missing designs** groups unmatched commentaries by series or title. The independent guide has no ownership information.
-- **3+ volumes** counts distinct books in a series. A photo with five readable spines counts as five books. Two views of a single volume still count as one book. **3+ spines** counts only volumes seen from the spine.
-- **Cover studies** use the jacket as a guide to likely colours and composition. A printed spine can differ. **Needs more evidence** shows draft series with fewer than three distinct examples. An individual work is recorded separately and may have a single reference.
-- **Print** prints the current selection. The saved PDF lists every design in alphabetical order. Each card links to a source when a public one is available. Bookseller listings may change.
-
-The guide covers the [Best Bible Commentaries series chart](https://www.bestbiblecommentaries.com/commentaries-comparison-chart/) and [whole-Bible chart](https://www.bestbiblecommentaries.com/one-volume-bible-commentary-comparison-chart/), plus additional series and individual works. The [Best Commentaries catalogue](https://bestcommentaries.com/series/), publishers and booksellers provided visual references. Folio draws each spine locally from the recorded cues. Opening the guide does not download photographs.
-
-### Add or refine a series with a photograph
-
-Choose **Add a design** or select **Copy request** on a design or missing series. Paste the request into Codex and attach a photograph. You can also send a photo directly with this prompt.
-
-> $folio-spines Update this series from the attached shelf photo. Keep the picture private and rebuild the guide.
-
-A straight-on picture of three different volumes from the same edition is ideal. A single spine or cover is enough to start. Include the series name if the lettering is hard to read. This also works for a series you do not own. The request button only copies text. Folio never sends the photograph or the library to Codex.
-
-To install the [Folio Spines skill](skills/folio-spines/SKILL.md), copy the whole `skills/folio-spines` directory into [Codex’s user skills directory](https://developers.openai.com/codex/skills/) at `~/.agents/skills/` and open this project. Restart Codex if the skill is missing from the picker.
-
-## Personal artwork and Logos links
-
-The export contains catalogue metadata. It includes neither spine art nor physical dimensions. Folio draws stable, approximate spines using the title, author, series, publisher and edition cues. Some titles are shortened on the spine. Select **Spine artwork** inside a book to change a series design or supply a portrait JPG, PNG or WebP cropped to that book’s spine. A photo takes priority over the series design.
-
-Generated cover designs work offline. **Look up cover on Logos** requests the selected resource ID from the Logos cover service. Automatic cover lookup is off by default. Availability varies. The XML is processed locally.
-
-**Logos web** is the initial quick-open choice. The desktop button uses the [Logos resource protocol](https://community.logos.com/wiki/reading-and-navigating/hyperlinks/). The desktop app must handle that protocol. The web app may require sign-in. Opening books depends on your Logos access, and some interactive tools or datasets may have different support. Folio includes no book text.
+</details>
 
 ## Build from source
 
-The library viewer lives in `prototype/`. With a current Node.js installation, use the following commands in this folder.
+The download above is ready to use. These instructions are for people changing the app.
 
-```powershell
-npm.cmd ci
-npm.cmd run build
-npm.cmd run guide:pdf
-npm.cmd start
+With a current Node.js installation, run the following commands in the repository folder. In Windows PowerShell you can use `npm.cmd` in place of `npm`.
+
+```sh
+npm ci
+npm test
+npm start
 ```
 
-The build verifies the [design data](prototype/spines/), renders the previews to check their SVG and produces the guide, the blank file and, when `libraries/LogosLibrary-2026-12-19.xml` is present, the personal file. The optional `guide:pdf` command rebuilds the HTML and prints the independent guide with Edge, Chrome or Chromium. Set `FOLIO_BROWSER` to the browser executable if necessary. The start command rebuilds and serves only the generated HTML on `127.0.0.1:4317`. Stop that command with Ctrl C. The standalone files work without Node.js.
+Open [the local preview](http://127.0.0.1:4317/). Stop it with Ctrl C. Compare [Bookshelf](http://127.0.0.1:4317/?variant=A), [Room directory](http://127.0.0.1:4317/?variant=B) and [Reading table](http://127.0.0.1:4317/?variant=C) while the preview is running.
 
-For direct comparisons, open [Bookshelf](http://127.0.0.1:4317/?variant=A), [Room directory](http://127.0.0.1:4317/?variant=B) or [Reading table](http://127.0.0.1:4317/?variant=C) while the server is running.
+| Command | Output |
+| --- | --- |
+| `npm run build` | Checks the [spine designs](prototype/spines/), renders their previews and builds `Folio-blank.html` and `Spine-Guide.html`. |
+| `npm run package` | Builds and verifies `output/Folio.zip` containing only the blank app named `Folio.html`. |
+| `npm run guide:pdf` | Rebuilds the HTML and prints `output/pdf/Folio-Spine-Guide.pdf` using Edge, Chrome or Chromium. Set `FOLIO_BROWSER` to the executable path if needed. |
 
-The [prototype spec](.scratch/visual-library/spec.md) records scope and design references. The [glossary](GLOSSARY.md) defines the language used in the project.
+**Distribution.** When `libraries/LogosLibrary-2026-12-19.xml` exists, the build also writes a personal `Folio.html` in the project root. This contains the private XML. Distribute only the verified `output/Folio.zip`. To self-host, extract the ZIP and serve its single file over HTTPS. The preview server is for local use.
+
+The catalogue and spine photos use IndexedDB. Rooms and settings use browser local storage. A full backup is a ZIP archive with a `.folio` extension. The current limits are 256 MB of uncompressed data, including up to 96 MB of metadata.
+
+### Design references and project notes
+
+The [prototype spec](.scratch/visual-library/spec.md) records scope and design references. The [glossary](GLOSSARY.md) defines the language used in this project.
+
+The guide covers the [Best Bible Commentaries series chart](https://www.bestbiblecommentaries.com/commentaries-comparison-chart/) and [whole-Bible chart](https://www.bestbiblecommentaries.com/one-volume-bible-commentary-comparison-chart/), plus additional series and individual works. The [Best Commentaries catalogue](https://bestcommentaries.com/series/), publishers and booksellers provided visual references. Folio draws each spine locally. The guide counts distinct volumes across sources and distinguishes spine photographs, covers and illustrations.
+
+The [Folio Spines skill](skills/folio-spines/SKILL.md) supports adding or refining a design with a photograph. To install it, copy `skills/folio-spines` into [Codex’s user skills directory](https://developers.openai.com/codex/skills/) at `~/.agents/skills/`. Use **Copy request** on a design in the guide and attach the reference in Codex. Folio only copies the text. It never sends the photograph or library to Codex.
+
+> $folio-spines Update this series from the attached shelf photo. Keep the picture private and rebuild the guide.

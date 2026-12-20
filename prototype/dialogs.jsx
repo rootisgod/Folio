@@ -4,6 +4,7 @@ import {
   Check,
   UploadCloud,
   FileText,
+  FileArchive,
   ArrowRight,
   AlertTriangle,
   Plus,
@@ -11,12 +12,12 @@ import {
   Trash2,
   ChevronRight,
 } from 'lucide-react'
-import { groupBooks, qty, count, matchBooks, fold } from './catalogue.js'
-import { Modal, Empty, useLibrary, colors, oneLine } from './ui.jsx'
+import { groupBooks, qty, count, matchBooks, fold, colors } from './catalogue.js'
+import { Modal, Empty, useLibrary, oneLine } from './ui.jsx'
 import { compare, parseLibrary, decode, commitLibrary } from './imports.js'
 import { binding } from './bindings.jsx'
 import { BindingPreview, fit } from './shelves.jsx'
-import { Transfer } from './workspace.jsx'
+import { previewBackup, ReviewBackup, Transfer } from './workspace.jsx'
 import { BookDetails } from './details.jsx'
 
 function Collect({ dialog, close }) {
@@ -311,11 +312,16 @@ export function Importer({ close, initial }) {
   const [error, setError] = useState('')
   const [hover, setHover] = useState(false)
   const input = useRef()
+  const backupInput = useRef()
   async function read(file) {
     if (!file) return
     setError('')
     setBusy(true)
     try {
+      if (/\.folio$/i.test(file.name)) {
+        setPreview({ backup: await previewBackup(file) })
+        return
+      }
       const result = parseLibrary(decode(await file.arrayBuffer()))
       const delta = compare(data.records, result.records)
       setPreview({ ...result, name: file.name, ...delta })
@@ -337,6 +343,7 @@ export function Importer({ close, initial }) {
       setBusy(false)
     }
   }
+  if (preview?.backup) return <ReviewBackup backup={preview.backup} cancel={() => setPreview(null)} />
   return (
     <>
       <h2>{preview ? 'Review import' : 'Import library'}</h2>
@@ -350,7 +357,7 @@ export function Importer({ close, initial }) {
             type="file"
             hidden
             ref={input}
-            accept=".xml,application/xml,text/xml"
+            accept=".xml,.folio,application/xml,text/xml"
             onChange={(e) => {
               read(e.target.files[0])
               e.target.value = ''
@@ -372,12 +379,33 @@ export function Importer({ close, initial }) {
             }}
           >
             <UploadCloud />
-            <strong>{busy ? 'Reading library…' : 'Drop your library XML here'}</strong>
+            <strong>{busy ? 'Reading file…' : 'Drop your library XML here'}</strong>
             <span>or select a file from your computer</span>
           </button>
           <p className="muted">
             Your library stays in this browser.{data.name ? ' Current file: ' + data.name : ''}
           </p>
+          {initial && (
+            <>
+              <input
+                type="file"
+                hidden
+                ref={backupInput}
+                accept=".folio"
+                onChange={(e) => {
+                  read(e.target.files[0])
+                  e.target.value = ''
+                }}
+              />
+              <button
+                className="text-btn restore-entry"
+                disabled={busy}
+                onClick={() => backupInput.current.click()}
+              >
+                <FileArchive /> Restore a backup
+              </button>
+            </>
+          )}
         </>
       ) : (
         <>
@@ -446,6 +474,8 @@ export function Importer({ close, initial }) {
 
 function Preferences({ close }) {
   const { workspace, modify, data, variant, setDesign } = useLibrary()
+  const [backup, setBackup] = useState(null)
+  if (backup) return <ReviewBackup backup={backup} cancel={() => setBackup(null)} />
   return (
     <>
       <h2>Library settings</h2>
@@ -489,12 +519,11 @@ function Preferences({ close }) {
           </small>
         </label>
       </div>
-      <Transfer />
+      <Transfer review={setBackup} />
       <p className="muted">
         Use the arrow keys on a spine, <b>Enter</b> for details, <b>D</b> for the desk, or <b>R</b> for rooms.
         Press <b>Ctrl K</b> to search.
       </p>
-      <p className="muted">Clearing browser storage clears your workspace. Keep your XML and room backup.</p>
       <div className="dialog-actions">
         <button className="btn" onClick={close}>
           Done
@@ -515,6 +544,7 @@ export function Dialogs() {
   return (
     <Modal
       close={close}
+      panel={dialog.type === 'settings' ? 'library-settings' : ''}
       label={{ settings: 'Library settings', import: 'Import library', clear: 'Clear desk' }[dialog.type]}
     >
       {dialog.type === 'settings' && <Preferences close={close} />}

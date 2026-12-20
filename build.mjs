@@ -1,5 +1,6 @@
 import { build } from 'esbuild'
-import { readFile, writeFile } from 'node:fs/promises'
+import { zipSync, unzipSync } from 'fflate'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { gzipSync } from 'node:zlib'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
@@ -45,8 +46,9 @@ const html = (data = '', entry = 'main') => `<!doctype html><html lang="en-GB">
 <body><div id="root"><div class="loading">Opening Folio…</div></div>
 ${entry === 'main' ? `<script type="application/octet-stream" data-name="${data ? source : ''}" data-opening="${data ? opening : ''}" id="library">${data}</script>` : ''}
 <script>${js(entry)}</script><!-- ${licences.join('\n').replaceAll('--', '- -')} --></body></html>`
+const blank = html()
 await writeFile('Spine-Guide.html', html('', 'standalone'))
-await writeFile('Folio-blank.html', html())
+await writeFile('Folio-blank.html', blank)
 if (catalogue) await writeFile('Folio.html', html(gzipSync(catalogue).toString('base64')))
 console.log('Built Spine-Guide.html without the catalogue.')
 console.log(
@@ -54,6 +56,22 @@ console.log(
     ? 'Built Folio.html with the local catalogue and Folio-blank.html without it.'
     : 'Built Folio-blank.html. Import a Logos export to begin.'
 )
+if (process.argv.includes('--zip')) {
+  // Never package the working directory or the personal Folio.html on disk.
+  const empty = '<script type="application/octet-stream" data-name="" data-opening="" id="library"></script>'
+  if (!blank.includes(empty) || blank.includes(source) || blank.includes(opening)) {
+    throw Error('The download must contain an empty library.')
+  }
+  const entry = Buffer.from(blank)
+  const zip = zipSync({ 'Folio.html': entry })
+  const files = unzipSync(zip)
+  if (Object.keys(files).length !== 1 || !entry.equals(files['Folio.html'])) {
+    throw Error('The ZIP did not reproduce the blank app.')
+  }
+  await mkdir('output', { recursive: true })
+  await writeFile('output/Folio.zip', zip)
+  console.log('Created output/Folio.zip with one blank Folio.html.')
+}
 if (process.argv.includes('--serve')) {
   const port = 4317
   const server = createServer(async (req, res) => {

@@ -1,0 +1,167 @@
+import { strToU8, strFromU8, unzipSync, zipSync } from 'fflate'
+import { colors, fold } from './catalogue.js'
+
+const format = 'folio-backup-v1'
+const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
+const photoPath = (index, type) => 'spines/' + index + '.' + extensions[type]
+const MiB = 1024 * 1024
+const maxBackup = 256 * MiB
+const maxMetadata = 96 * MiB
+const isString = (value) => typeof value === 'string'
+const isId = (value) => isString(value) && /^[\w.-]+:[\w.:-]+$/.test(value)
+const isList = (items, valid) => Array.isArray(items) && items.every(valid)
+const distinct = (items) => new Set(items).size === items.length
+const textFields = [
+  'title',
+  'original',
+  'short',
+  'type',
+  'edition',
+  'rating',
+  'communityRating',
+  'year',
+  'series',
+  'license',
+  'description',
+]
+const listFields = ['authors', 'tags', 'community', 'publishers', 'subjects', 'languages']
+
+export class BackupError extends Error {}
+
+function check(ok) {
+  if (!ok) throw new BackupError('This Folio backup is incomplete or damaged.')
+}
+function checkSize(ok) {
+  if (!ok)
+    throw new BackupError('A full backup can hold up to 256 MB, including up to 96 MB of catalogue data.')
+}
+function checkSetup({ format: version, library, workspace, photos, savedAt }) {
+  if (version !== format) throw new BackupError('This version of Folio cannot open that backup.')
+  check(isString(savedAt) && Number.isFinite(Date.parse(savedAt)))
+  check(isString(library?.name) && Array.isArray(library.records) && library.records.length)
+  const ids = new Set()
+  for (const book of library.records) {
+    check(isId(book?.id) && !ids.has(book.id))
+    ids.add(book.id)
+    check(textFields.every((key) => isString(book[key])) && book.title.trim())
+    check(listFields.every((key) => isList(book[key], isString)))
+    check(Object.keys(book).length === textFields.length + listFields.length + 1)
+  }
+  check(['A', 'B', 'C'].includes(workspace?.layout) && ['web', 'desktop'].includes(workspace.target))
+  check(typeof workspace.covers === 'boolean' && Number.isFinite(workspace.zoom))
+  check(workspace.zoom >= 0.7 && workspace.zoom <= 1.4)
+  check(workspace.styles && typeof workspace.styles === 'object' && !Array.isArray(workspace.styles))
+  const styles = [
+    'auto',
+    'navy',
+    'wine',
+    'green',
+    'sand',
+    'niv',
+    'pattern',
+    'tyndaleBand',
+    'bstWood',
+    'bstColour',
+  ]
+  check(Object.values(workspace.styles).every((style) => styles.includes(style)))
+  check(isList(workspace.desk, isId) && distinct(workspace.desk))
+  check(Array.isArray(workspace.projects))
+  for (const room of workspace.projects) {
+    check(isString(room?.id) && /^project-[\w-]+$/.test(room.id))
+    check(isString(room.name) && room.name.trim() && room.name.length <= 64)
+    check(isString(room.desc) && room.desc.length <= 180 && colors.includes(room.color))
+    check(isList(room.ids, isId) && distinct(room.ids))
+  }
+  check(
+    distinct(workspace.projects.map((p) => p.id)) && distinct(workspace.projects.map((p) => fold(p.name)))
+  )
+  // References to titles absent from the current export are still valuable on reimport.
+  check(isList(photos, (p) => isId(p?.id) && isString(p.type) && Object.hasOwn(extensions, p.type)))
+  check(distinct(photos.map((p) => p.id)))
+}
+
+// Only export the imported metadata. The searchable index and drawings are rebuilt on open.
+export async function createBackup({ name, records }, workspace, artwork) {
+  const entries = {}
+  const photos = artwork.map(({ id, file }) => ({ id, type: file.type }))
+  const setup = { format, savedAt: new Date().toISOString(), library: { name, records }, workspace, photos }
+  checkSetup(setup)
+  entries['setup.json'] = strToU8(JSON.stringify(setup))
+  const size = entries['setup.json'].length
+  checkSize(size <= maxMetadata && size + artwork.reduce((n, row) => n + row.file.size, 0) <= maxBackup)
+  for (const [i, { file }] of artwork.entries()) {
+    check(file.size > 0 && file.size <= 8 * MiB)
+    entries[photoPath(i, file.type)] = [new Uint8Array(await file.arrayBuffer()), { level: 0 }]
+  }
+  const zip = zipSync(entries, { level: 3 })
+  checkSize(zip.length <= maxBackup)
+  return new Blob([zip], { type: 'application/octet-stream' })
+}
+
+export async function readBackup(file) {
+  checkSize(file.size <= maxBackup)
+  const seen = new Set()
+  let total = 0
+  const entries = unzipSync(new Uint8Array(await file.arrayBuffer()), {
+    // Bound allocation before extraction and accept only Folio's own file names.
+    filter({ name, size, originalSize, compression }) {
+      check(!seen.has(name) && originalSize > 0)
+      seen.add(name)
+      if (name === 'setup.json') checkSize(originalSize <= maxMetadata)
+      else check(/^spines\/\d+\.(jpg|png|webp)$/.test(name) && originalSize <= 8 * MiB)
+      check(compression === 8 || (compression === 0 && size === originalSize))
+      total += originalSize
+      checkSize(total <= maxBackup)
+      return true
+    },
+  })
+  check(entries['setup.json'])
+  const setup = JSON.parse(strFromU8(entries['setup.json']))
+  checkSetup(setup)
+  const { library, workspace, photos, savedAt } = setup
+  check(seen.size === photos.length + 1)
+  const artwork = photos.map(({ id, type }, index) => {
+    const bytes = entries[photoPath(index, type)]
+    check(bytes?.length)
+    return { id, file: new Blob([bytes], { type }) }
+  })
+  return { library, workspace, artwork, savedAt }
+}
+
+// The original JSON format travels between catalogues without replacing either.
+export function createRoomsBackup({ projects, desk }) {
+  const content = { format: 'folio-rooms-v1', projects, desk }
+  return new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' })
+}
+
+function checkedIds(ids) {
+  check(isList(ids, isId))
+  return [...new Set(ids)]
+}
+export async function previewRooms(file, workspace) {
+  check(file.size <= 12 * MiB)
+  const data = JSON.parse(await file.text())
+  if (data?.format !== 'folio-rooms-v1' || !Array.isArray(data.projects)) throw Error()
+  const projects = [...workspace.projects]
+  const desk = [...new Set([...workspace.desk, ...checkedIds(data.desk)])]
+  for (const p of data.projects) {
+    if (typeof p?.name !== 'string' || !p.name.trim() || p.name.length > 64 || typeof p.desc !== 'string')
+      throw Error()
+    const name = p.name.trim()
+    const ids = checkedIds(p.ids)
+    const index = projects.findIndex((r) => fold(r.name) === fold(name))
+    if (index >= 0) {
+      const current = projects[index]
+      projects[index] = { ...current, ids: [...new Set([...current.ids, ...ids])] }
+    } else {
+      projects.push({
+        id: 'project-' + crypto.randomUUID(),
+        name,
+        desc: p.desc.slice(0, 180),
+        ids,
+        color: colors.includes(p.color) ? p.color : colors[0],
+      })
+    }
+  }
+  return { projects, desk }
+}

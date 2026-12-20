@@ -1,116 +1,206 @@
 import { useRef, useState } from 'react'
-import { Download, Upload } from 'lucide-react'
-import { useLibrary, colors } from './ui.jsx'
-import { count, fold } from './catalogue.js'
+import { AlertTriangle, Download, FileArchive, Upload } from 'lucide-react'
+import { useLibrary } from './ui.jsx'
+import { count, qty } from './catalogue.js'
+import { BackupError, createBackup, createRoomsBackup, previewRooms, readBackup } from './backup.js'
+import { checkSpine, getArtwork } from './imports.js'
 
-// An additive restore imports references only. Preferences, artwork, and the library
-// are separate so a backup can safely follow its owner to another export.
-function backup(workspace) {
-  const content = { format: 'folio-rooms-v1', projects: workspace.projects, desk: workspace.desk }
-  const file = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' })
+function download(file, name) {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(file)
-  link.download = 'Folio-rooms-' + new Date().toISOString().slice(0, 10) + '.json'
+  link.download = name
   link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000)
 }
-function checkedIds(ids) {
-  if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string' && /^[\w.-]+:[\w.:-]+$/.test(id)))
-    throw Error()
-  return [...new Set(ids)]
-}
-function merge(data, workspace) {
-  if (data?.format !== 'folio-rooms-v1' || !Array.isArray(data.projects)) throw Error()
-  const projects = [...workspace.projects]
-  const desk = [...new Set([...workspace.desk, ...checkedIds(data.desk)])]
-  for (const p of data.projects) {
-    if (typeof p?.name !== 'string' || !p.name.trim() || p.name.length > 64 || typeof p.desc !== 'string')
-      throw Error()
-    const name = p.name.trim()
-    const ids = checkedIds(p.ids)
-    const index = projects.findIndex((r) => fold(r.name) === fold(name))
-    if (index >= 0) {
-      const current = projects[index]
-      projects[index] = { ...current, ids: [...new Set([...current.ids, ...ids])] }
-    } else {
-      projects.push({
-        id: 'project-' + crypto.randomUUID(),
-        name,
-        desc: p.desc.slice(0, 180),
-        ids,
-        color: colors.includes(p.color) ? p.color : colors[0],
-      })
-    }
+
+export async function previewBackup(file) {
+  try {
+    const backup = await readBackup(file)
+    for (const { file } of backup.artwork) await checkSpine(file)
+    return { ...backup, filename: file.name }
+  } catch (error) {
+    if (error instanceof BackupError) throw error
+    throw Error('Choose a complete .folio backup. This file could not be read. Nothing has changed.')
   }
-  return { projects, desk }
 }
-export function Transfer() {
-  const { workspace, modify } = useLibrary()
-  const input = useRef()
-  const [preview, setPreview] = useState(null)
-  const [status, setStatus] = useState('')
-  async function read(file) {
-    if (!file) return
-    setStatus('')
-    setPreview(null)
+
+export function ReviewBackup({ backup, cancel }) {
+  const { data, restore, workspace: current, photos } = useLibrary()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const { workspace, library, artwork, savedAt } = backup
+  const replacing = !!(data.records.length || current.projects.length || current.desk.length || photos.size)
+  const date = new Date(savedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  async function confirm() {
+    setBusy(true)
+    setError('')
     try {
-      if (file.size > 12 * 1024 * 1024) throw Error()
-      const data = JSON.parse(await file.text())
-      setPreview(merge(data, workspace))
+      await restore(backup)
     } catch {
-      setStatus('Choose a valid Folio rooms JSON file. No changes made.')
+      setError(
+        'Folio couldn’t save the backup. Check browser storage permissions and free space, then try again.'
+      )
+      setBusy(false)
     }
   }
   return (
-    <div className="transfer">
-      <b>Rooms and study desk</b>
+    <section className="restore-review" aria-busy={busy}>
+      <h2>Restore backup?</h2>
+      <div className="file-name">
+        <FileArchive /> {backup.filename}
+      </div>
       <p className="muted">
-        Keep a backup of room names, descriptions and saved book IDs. Library files and spine photos are
-        separate.
+        Saved {date} · {library.name}
       </p>
-      {!preview ? (
-        <div className="controls">
-          <button className="btn light" onClick={() => backup(workspace)}>
-            <Download />
-            Save backup
-          </button>
-          <input
-            ref={input}
-            type="file"
-            accept=".json,application/json"
-            hidden
-            onChange={(e) => {
-              read(e.target.files[0])
-              e.target.value = ''
-            }}
-          />
-          <button className="btn light" onClick={() => input.current.click()}>
-            <Upload />
-            Restore
-          </button>
+      <div className="delta">
+        <div>
+          <strong>{qty(library.records.length)}</strong>
+          {library.records.length === 1 ? 'Resource' : 'Resources'}
         </div>
+        <div>
+          <strong>{qty(workspace.projects.length)}</strong>
+          {workspace.projects.length === 1 ? 'Room' : 'Rooms'}
+        </div>
+        <div>
+          <strong>{qty(workspace.desk.length)}</strong>On desk
+        </div>
+        <div>
+          <strong>{qty(artwork.length)}</strong>
+          {artwork.length === 1 ? 'Photo' : 'Photos'}
+        </div>
+      </div>
+      <p>
+        Includes your settings and series designs.
+        {workspace.covers && ' Online cover lookup will send book IDs to Logos when you inspect a book.'}
+      </p>
+      {replacing && (
+        <p className="notice">
+          <AlertTriangle />
+          This replaces your library, rooms, study desk, photos and settings in this browser. Cancel and save
+          a full backup first if you want to keep your current setup.
+        </p>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="dialog-actions">
+        <button autoFocus className="btn light" disabled={busy} onClick={cancel}>
+          Cancel
+        </button>
+        <button className={replacing ? 'btn danger' : 'btn'} disabled={busy} onClick={confirm}>
+          {busy ? 'Restoring…' : replacing ? 'Replace setup' : 'Restore setup'}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+export function Transfer({ review }) {
+  const { data, workspace, modify } = useLibrary()
+  const input = useRef()
+  const [rooms, setRooms] = useState(null)
+  const [status, setStatus] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function save(full) {
+    setError('')
+    setStatus(full ? 'Preparing your backup…' : '')
+    setBusy(true)
+    try {
+      const date = new Date().toISOString().slice(0, 10)
+      if (full) {
+        const backup = await createBackup(data, workspace, await getArtwork())
+        download(backup, 'Folio-' + date + '.folio')
+      } else {
+        download(createRoomsBackup(workspace), 'Folio-rooms-' + date + '.json')
+      }
+      setStatus(full ? 'Full backup download started.' : 'Rooms and study desk download started.')
+    } catch (e) {
+      setStatus('')
+      setError(
+        e instanceof BackupError
+          ? e.message
+          : 'Couldn’t create a backup. Check browser storage and try again.'
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function read(file) {
+    if (!file) return
+    setStatus('')
+    setError('')
+    setBusy(true)
+    const json = /\.json$/i.test(file.name)
+    try {
+      if (json) setRooms(await previewRooms(file, workspace))
+      else review(await previewBackup(file))
+    } catch (e) {
+      setError(json ? 'Choose a valid Folio rooms JSON file. Nothing has changed.' : e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="transfer" aria-busy={busy}>
+      <b>Backup and restore</b>
+      {!rooms ? (
+        <>
+          <p className="muted">
+            Save your catalogue, rooms, desk, settings and spine photos in one .folio file. Keep it private as
+            it isn’t encrypted.
+          </p>
+          <div className="controls">
+            <button className="btn" disabled={busy} onClick={() => save(true)}>
+              <Download /> Save full backup
+            </button>
+            <input
+              ref={input}
+              type="file"
+              accept=".folio,.json,application/json"
+              hidden
+              onChange={(e) => {
+                read(e.target.files[0])
+                e.target.value = ''
+              }}
+            />
+            <button className="btn light" disabled={busy} onClick={() => input.current.click()}>
+              <Upload /> Restore
+            </button>
+          </div>
+          <button className="text-btn rooms-backup" disabled={busy} onClick={() => save(false)}>
+            Save rooms and desk only
+          </button>
+        </>
       ) : (
         <>
           <p>
             Merge rooms with the same name and keep current books? You’ll have{' '}
-            {count(preview.projects.length, 'room')} and {count(preview.desk.length)} on your desk.
+            {count(rooms.projects.length, 'room')} and {count(rooms.desk.length)} on your desk.
           </p>
           <div className="controls">
             <button
               className="btn"
               onClick={() => {
-                modify(preview)
-                setPreview(null)
+                modify(rooms)
+                setRooms(null)
                 setStatus('Rooms and desk merged.')
               }}
             >
               Merge backup
             </button>
-            <button className="btn light" onClick={() => setPreview(null)}>
+            <button className="btn light" onClick={() => setRooms(null)}>
               Cancel
             </button>
           </div>
         </>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
       )}
       {status && (
         <p className="muted" role="status">

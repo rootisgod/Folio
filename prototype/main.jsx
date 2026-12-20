@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { catalogue, groupNames, qty, rooms } from './catalogue.js'
 import { useBrowsing } from './navigation.js'
-import { profile, startup, getSpines, storeSpine } from './imports.js'
+import { profile, startup, getArtwork, spineURLs, storeSpine, restoreSetup } from './imports.js'
 import { Mark, Context, useLibrary, views, roomIcons } from './ui.jsx'
 import { SpinePhotos, BindingChoices } from './bindings.jsx'
 import { Home, variants } from './home.jsx'
@@ -189,8 +189,8 @@ function Library({ initial }) {
   const { nav, dialog, navigate, search, clearQuery, setDialog } = browsing
   const [photos, setPhotos] = useState(() => new Map())
   useEffect(() => {
-    getSpines()
-      .then(setPhotos)
+    getArtwork()
+      .then((rows) => setPhotos(spineURLs(rows)))
       .catch(() => setWarning('Local artwork is unavailable. Check browser storage permissions.'))
   }, [])
   async function changeSpine(id, file) {
@@ -222,19 +222,20 @@ function Library({ initial }) {
       setWarning('Workspace changes are available only in this tab. Check browser storage.')
     }
   }
-  function setDesign(id, active) {
+  function compareLayout(id) {
     const url = new URL(location.href)
-    if (active) url.searchParams.set('variant', id)
-    else {
-      url.searchParams.delete('variant')
-      modify({ layout: id })
-    }
+    if (id) url.searchParams.set('variant', id)
+    else url.searchParams.delete('variant')
     try {
       history.replaceState(history.state, '', url)
     } catch {
       /* Some browsers restrict changes to file URLs. */
     }
-    setComparison(active ? id : null)
+    setComparison(id)
+  }
+  function setDesign(id, active) {
+    if (!active) modify({ layout: id })
+    compareLayout(active ? id : null)
     if (nav.place !== 'home') navigate('home')
     setDialog(null)
   }
@@ -293,6 +294,15 @@ function Library({ initial }) {
     setSeed(0)
     navigate('home')
   }
+  async function restore(backup) {
+    await restoreSetup(backup)
+    for (const url of photos.values()) URL.revokeObjectURL(url)
+    setPhotos(spineURLs(backup.artwork))
+    setWorkspace(backup.workspace)
+    if (comparison) compareLayout(null)
+    replace(backup.library)
+    notify('Backup restored')
+  }
   useEffect(() => {
     function handle(e) {
       if (dialog) return
@@ -323,6 +333,7 @@ function Library({ initial }) {
     seed,
     setSeed,
     replace,
+    restore,
     variant,
     compareMode: !!comparison,
     setDesign,

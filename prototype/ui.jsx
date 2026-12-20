@@ -53,7 +53,6 @@ export const roomIcons = [
   Globe2,
   MonitorPlay,
 ]
-export const colors = ['#426857', '#9b613f', '#5a6586', '#944c43', '#827443', '#76536a']
 export const oneLine = (book) =>
   [book.authors.slice(0, 2).map(authorName).join(' & '), book.year].filter(Boolean).join(' · ')
 export const display = (facet, value) =>
