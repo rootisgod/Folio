@@ -237,11 +237,12 @@ test('Browse by opens from the keyboard and remembers the active view', async (t
     'Book types',
     'Series',
     'Authors',
+    'Library map',
   ])
   const focused = () => nav.locator('button:focus').innerText()
   assert.equal(await focused(), 'Bible books')
   await page.keyboard.press('ArrowUp')
-  assert.equal(await focused(), 'Authors')
+  assert.equal(await focused(), 'Library map')
   await page.keyboard.press('Home')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowDown')

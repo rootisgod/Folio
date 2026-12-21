@@ -1,0 +1,245 @@
+import assert from 'node:assert/strict'
+import { after, before, test } from 'node:test'
+import { readFile } from 'node:fs/promises'
+import { chromium } from 'playwright-core'
+import { findBrowser } from '../scripts/browser.mjs'
+
+let browser
+before(async () => {
+  browser = await chromium.launch({ executablePath: findBrowser(chromium.executablePath()) })
+})
+after(() => browser?.close())
+
+const url = new URL('../Folio-blank.html', import.meta.url).href
+const button = (page, name) => page.getByRole('button', { name, exact: true })
+const heading = (page, name) => page.getByRole('heading', { name, exact: true, level: 1 }).waitFor()
+const ids = (page) =>
+  page.locator('.shelves .spine').evaluateAll((books) => books.map((b) => b.dataset.book).sort())
+const shelf = (page, name) => page.locator('.shelf-link').filter({ hasText: name })
+const xml = (books) =>
+  '<library>' +
+  books
+    .map(
+      ([id, title, type, subjects]) =>
+        '<book id="LLS:' +
+        id +
+        '"><title>' +
+        title +
+        '</title><type>' +
+        (type || 'Bible Commentary') +
+        '</type><author>Reader, Sam</author><series>Collected studies</series><subjects>' +
+        (subjects || '') +
+        '</subjects></book>'
+    )
+    .join('') +
+  '</library>'
+const books = [
+  ['FIRST', 'Romans'],
+  ['SECOND', 'Letters of Paul', '', 'Bible. N.T. Romans; Bible. N.T. Galatians'],
+  ['THIRD', 'Prayer in Romans', 'Devotional'],
+  ['FOURTH', 'Genesis'],
+  ['FIFTH', 'The whole Bible'],
+]
+const updated = [
+  ['FIRST', 'A study of John'],
+  ...books.slice(1),
+  ['LATEST', 'Reading Romans'],
+  ['ANOTHER', 'Romans for beginners'],
+]
+
+async function blank(t) {
+  const page = await browser.newPage({ offline: true, viewport: { width: 1440, height: 900 } })
+  const errors = []
+  t.after(async () => {
+    await page.close()
+    assert.deepEqual(errors, [])
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url())) errors.push(req.url())
+  })
+  page.setDefaultTimeout(7000)
+  await page.goto(url)
+  await page.locator('.welcome').waitFor()
+  return page
+}
+
+async function importBooks(page, records, replace = false) {
+  if (replace) await button(page, 'Import library').click()
+  await page.locator('input[accept*=".xml"]').setInputFiles({
+    name: 'Library.xml',
+    mimeType: 'application/xml',
+    buffer: Buffer.from(xml(records)),
+  })
+  await button(page, replace ? 'Replace library' : 'Open library').click()
+  await heading(page, 'My library')
+  await page.locator('dialog').waitFor({ state: 'detached' })
+}
+
+test('sample visitors can explore, change shelves and exit without saving demo data or launching Logos', async (t) => {
+  const page = await blank(t)
+  await page.setViewportSize({ width: 940, height: 640 })
+  const before = await page.evaluate(() => JSON.stringify(localStorage))
+  await button(page, 'Explore sample library').click()
+  await heading(page, 'Sample library')
+  assert.equal(await page.locator('input[type=file]').count(), 0)
+  assert.equal(await page.locator('.shelf-link').count(), 2)
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  const first = page.locator('.spine').first()
+  await first.press('w')
+  await first.click({ modifiers: ['Shift'] })
+  await page.getByText(/illustrative entry/).waitFor()
+  assert.equal(await page.locator('dialog a, dialog input[type=file]').count(), 0)
+  await button(page, 'Close').click()
+  await shelf(page, 'Studying Romans').click()
+  await button(page, 'Edit Smart Shelf').click()
+  await page.getByLabel('Shelf name').fill('Demo only')
+  await button(page, 'Save changes').click()
+  await heading(page, 'Demo only')
+  await button(page, 'Exit sample').click()
+  await page.locator('.welcome').waitFor()
+  assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
+  await page.reload()
+  await button(page, 'Explore sample library').click()
+  assert.equal(await shelf(page, 'Demo only').count(), 0)
+  await page.getByRole('button', { name: /^Working Shelf\s*0$/ }).waitFor()
+  await button(page, 'Use my library').click()
+  await importBooks(page, books)
+  assert.equal(await page.locator('.arrivals-link, .study-shelves').count(), 0)
+  assert.ok((await page.locator('.spine').first().getAttribute('data-book')).startsWith('LLS:'))
+})
+
+test('the 66-book map opens only matching commentaries, and Forgotten corners excludes other discoveries', async (t) => {
+  const page = await blank(t)
+  await importBooks(page, books)
+  await button(page, 'Library map').click()
+  assert.match(page.url(), /#library-map$/)
+  await page.reload()
+  await heading(page, 'Library map')
+  assert.equal(await page.locator('.map-grid button').count(), 66)
+  assert.equal(await page.locator('.map-grid button:disabled').count(), 63)
+  await page.getByText('3 commentaries covering 3 of 66 Bible books').waitFor()
+  await page.getByText(/1 commentary could not be matched/).waitFor()
+  await button(page, 'Romans · 2 commentaries').press('Enter')
+  assert.deepEqual(await ids(page), ['LLS:FIRST', 'LLS:SECOND'])
+  await button(page, 'Back').click()
+  await heading(page, 'Library map')
+  await button(page, 'Discover').click()
+  await button(page, 'All discoveries').click()
+  const search = page.getByRole('textbox', { name: 'Find a discovery' })
+  await search.fill('forgotten')
+  await search.press('Enter')
+  await heading(page, 'Forgotten corners')
+  assert.deepEqual(await ids(page), ['LLS:FIFTH', 'LLS:FIRST', 'LLS:FOURTH'])
+})
+
+test('the map reports an empty library section without inventing commentary matches', async (t) => {
+  const page = await blank(t)
+  await importBooks(page, [['JAMES', 'Prayer in James', 'Devotional']])
+  await button(page, 'Browse by').press('ArrowRight')
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  await heading(page, 'Library map')
+  assert.equal(await page.locator('.map-grid button:disabled').count(), 66)
+  assert.equal(await page.locator('.map-legend span').count(), 1)
+  assert.equal(await button(page, 'All commentaries').count(), 0)
+})
+
+test('a Smart Shelf tracks changes to map results, and arrivals persist through reload and backup', async (t) => {
+  const page = await blank(t)
+  await importBooks(page, books)
+  assert.equal(await page.locator('.arrivals-link').count(), 0)
+  await button(page, 'Library map').click()
+  await button(page, 'Romans · 2 commentaries').click()
+  await button(page, 'Save Smart Shelf').click()
+  assert.equal(await page.getByLabel('Shelf name').inputValue(), 'Romans')
+  assert.equal(await page.getByLabel('Library section', { exact: true }).inputValue(), 'commentaries')
+  assert.equal(await page.getByLabel('Bible book', { exact: true }).inputValue(), 'Romans')
+  await button(page, 'Create Smart Shelf').click()
+  await heading(page, 'Romans')
+  assert.equal(await button(page, 'Add books').count(), 0)
+  assert.equal(await page.locator('.desk-item button[title=Remove]').count(), 0)
+  await importBooks(page, updated, true)
+  await page.reload()
+  await button(page, '2 new arrivals').click()
+  assert.deepEqual(await ids(page), ['LLS:ANOTHER', 'LLS:LATEST'])
+  await shelf(page, 'Romans').click()
+  assert.deepEqual(await ids(page), ['LLS:ANOTHER', 'LLS:LATEST', 'LLS:SECOND'])
+  await page.locator('.spine').first().press('s')
+  assert.equal(await page.locator('.room-destinations button').count(), 1)
+  await button(page, 'Close').click()
+  await button(page, 'Settings').click()
+  const pending = page.waitForEvent('download')
+  await button(page, 'Save full backup').click()
+  const file = await pending
+  const buffer = await readFile(await file.path())
+  await button(page, 'Done').click()
+  await importBooks(page, updated, true)
+  assert.equal(await page.locator('.arrivals-link').count(), 0)
+  await button(page, 'Settings').click()
+  await page.locator('dialog input[accept*=".folio"]').setInputFiles({
+    name: 'Saved.folio',
+    mimeType: 'application/octet-stream',
+    buffer,
+  })
+  await button(page, 'Replace setup').click()
+  await page.locator('dialog').waitFor({ state: 'detached' })
+  await page.reload()
+  await button(page, '2 new arrivals').waitFor()
+  await shelf(page, 'Romans').click()
+  await button(page, 'Edit Smart Shelf').click()
+  await page.getByLabel('Bible book', { exact: true }).selectOption('Genesis')
+  await button(page, 'Save changes').click()
+  assert.deepEqual(await ids(page), ['LLS:FOURTH'])
+})
+
+test('a long topic list can be searched from the keyboard without submitting or closing the shelf editor', async (t) => {
+  const page = await blank(t)
+  const list = Array.from({ length: 100 }, (_, i) => ['T' + i, 'Book ' + i, 'Monograph', 'Topic ' + i])
+  await importBooks(page, list)
+  await button(page.locator('main'), 'New Study Shelf').click()
+  await button(page, 'Smart Shelf').click()
+  await page.getByLabel('Shelf name').fill('A single topic')
+  await page.getByLabel('Add filter').selectOption('subjects')
+  await button(page, 'Topic').click()
+  const find = page.getByLabel('Find topic')
+  await find.press('Escape')
+  assert.ok(await page.getByRole('dialog').isVisible())
+  assert.ok(await find.isHidden())
+  await button(page, 'Topic').click()
+  await find.fill('Topic 85')
+  await find.press('Enter')
+  await page.getByText('1 book on this shelf now').waitFor()
+  await button(page, 'Create Smart Shelf').click()
+  assert.deepEqual(await ids(page), ['LLS:T85'])
+})
+
+test('a Smart Shelf combines search with filters and can wait for a future match', async (t) => {
+  const page = await blank(t)
+  await importBooks(page, books)
+  await page.getByLabel('Search entire library').fill('Romans')
+  await button(page, 'Filters').click()
+  await button(page, 'Book type').click()
+  await page.getByRole('button', { name: /^Bible Commentary/ }).click()
+  await button(page, 'Save Smart Shelf').click()
+  assert.equal(await page.getByLabel('Search words').inputValue(), 'Romans')
+  assert.equal(
+    await page.getByRole('combobox', { name: 'Book type', exact: true }).inputValue(),
+    'Bible Commentary'
+  )
+  await button(page, 'Create Smart Shelf').click()
+  await page.reload()
+  await heading(page, 'Romans')
+  assert.deepEqual(await ids(page), ['LLS:FIRST', 'LLS:SECOND'])
+  await button(page, 'Create a Study Shelf').click()
+  await button(page, 'Smart Shelf').click()
+  await page.getByLabel('Shelf name').fill('Future reading')
+  assert.ok(await button(page, 'Create Smart Shelf').isDisabled())
+  await page.getByLabel('Add filter', { exact: true }).selectOption('scriptures')
+  await page.getByLabel('Bible book', { exact: true }).selectOption('Jude')
+  await button(page, 'Create Smart Shelf').click()
+  await page.getByText('No matches yet', { exact: true }).waitFor()
+  await importBooks(page, [...books, ['JUDE', 'Jude']], true)
+  await shelf(page, 'Future reading').click()
+  assert.deepEqual(await ids(page), ['LLS:JUDE'])
+})

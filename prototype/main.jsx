@@ -1,15 +1,10 @@
 import { useMemo, useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
-import {
-  Library as ShelfIcon,
-  Palette,
-  Search,
-  X,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Check,
-} from 'lucide-react'
+import { Library as ShelfIcon, Palette, Search, X, PanelLeftClose, PanelLeftOpen, Check } from 'lucide-react'
 import { catalogue } from './catalogue.js'
+import { resolveProjects, shelfDefinitions } from './smart.js'
+import { sampleLibrary } from './sample.js'
+import { LibraryMap } from './library-map.jsx'
 import { useBrowsing } from './navigation.js'
 import { hosted, profile, startup, getArtwork, spineURLs, storeSpine, restoreSetup } from './imports.js'
 import { Mark, Context, useLibrary } from './ui.jsx'
@@ -23,9 +18,10 @@ import './style.css'
 import './room-art.css'
 import { SideNav } from './sidebar.jsx'
 import { Guide } from './spines/Guide.jsx'
+import './features.css'
 
 function Topbar({ searchRef, search, collapse, setCollapse }) {
-  const { lib, nav, workspace, clearQuery, navigate, dropProps } = useLibrary()
+  const { lib, nav, workspace, clearQuery, navigate, dropProps, sample, exitSample } = useLibrary()
   return (
     <header className="topbar">
       <button
@@ -44,7 +40,7 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
           aria-label="Search entire library"
           ref={searchRef}
           spellCheck={false}
-          placeholder="Search books, authors, subjects…"
+          placeholder={sample ? 'Search…' : 'Search books, authors, subjects…'}
           value={nav.q}
           onChange={(e) => search(e.target.value)}
           onKeyDown={(e) => {
@@ -64,6 +60,16 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
         )}
       </label>
       <span className="spacer" />
+      {sample && (
+        <div className="sample-mode">
+          <span>
+            Sample library<small>Changes aren’t saved</small>
+          </span>
+          <button className="btn light" onClick={exitSample}>
+            Exit sample
+          </button>
+        </div>
+      )}
       <button
         className="btn desk-btn"
         aria-current={nav.place === 'desk' ? 'page' : undefined}
@@ -85,20 +91,33 @@ function loadSpace() {
     return defaults
   }
 }
-function Library({ initial }) {
+function Library({ initial, sample, startSample, exitSample }) {
   const [data, setData] = useState(initial)
-  const lib = useMemo(() => catalogue(data.records), [data])
-  const [workspace, setWorkspace] = useState(loadSpace)
+  const lib = useMemo(() => catalogue(data.records, data.arrivals), [data])
+  const [saved, setWorkspace] = useState(() => (sample ? { ...defaults, ...initial.workspace } : loadSpace()))
+  const projects = useMemo(
+    () => resolveProjects(saved.projects, lib, saved.desk),
+    [saved.projects, lib, saved.desk]
+  )
+  const workspace = { ...saved, projects }
   const [warning, setWarning] = useState(initial.warning)
-  const browsing = useBrowsing(lib, workspace.projects)
+  const browsing = useBrowsing(lib, projects, sample)
   const { nav, dialog, navigate, search, clearQuery, setDialog } = browsing
   const [photos, setPhotos] = useState(() => new Map())
   useEffect(() => {
+    if (sample) return
+    let active = true
     getArtwork()
-      .then((rows) => setPhotos(spineURLs(rows)))
+      .then((rows) => {
+        if (active) setPhotos(spineURLs(rows))
+      })
       .catch(() => setWarning('Local artwork is unavailable. Check browser storage permissions.'))
-  }, [])
+    return () => {
+      active = false
+    }
+  }, [sample])
   async function changeSpine(id, file) {
+    if (sample) return
     await storeSpine(id, file)
     const next = new Map(photos)
     if (next.has(id)) URL.revokeObjectURL(next.get(id))
@@ -119,8 +138,10 @@ function Library({ initial }) {
     timer.current = setTimeout(() => setToast(''), 2600)
   }
   function modify(change) {
-    const next = { ...workspace, ...change }
+    const next = { ...saved, ...change }
+    if (change.projects) next.projects = shelfDefinitions(change.projects)
     setWorkspace(next)
+    if (sample) return
     try {
       localStorage.setItem(profile, JSON.stringify(next))
     } catch {
@@ -151,7 +172,7 @@ function Library({ initial }) {
     setDialog({ type: 'room', room })
   }
   function inspect(book, event, from, discovery) {
-    if (event?.shiftKey) {
+    if (event?.shiftKey && !sample) {
       const urls = links(book)
       if (workspace.target === 'web') window.open(urls.web, '_blank', 'noopener,noreferrer')
       else location.href = urls.desktop
@@ -161,7 +182,7 @@ function Library({ initial }) {
   }
   function put(place, id, add) {
     const project = workspace.projects.find((p) => p.id === place)
-    if (!lib.byId.has(id) || (!project && place !== 'desk')) return
+    if (!lib.byId.has(id) || project?.rule || (!project && place !== 'desk')) return
     const ids = project ? project.ids : workspace.desk
     const name = project ? '“' + project.name + '”' : 'your Working Shelf'
     if (add && ids.includes(id)) {
@@ -200,10 +221,11 @@ function Library({ initial }) {
     navigate('home')
   }
   async function restore(backup) {
+    if (sample) return
     await restoreSetup(backup)
     for (const url of photos.values()) URL.revokeObjectURL(url)
     setPhotos(spineURLs(backup.artwork))
-    setWorkspace(backup.workspace)
+    setWorkspace({ ...backup.workspace, projects: shelfDefinitions(backup.workspace.projects) })
     if (comparison) compareLayout(null)
     replace(backup.library)
     notify('Backup restored')
@@ -223,6 +245,9 @@ function Library({ initial }) {
   })
   const ctx = {
     data,
+    sample,
+    startSample,
+    exitSample,
     workspace,
     photos,
     changeSpine,
@@ -259,6 +284,8 @@ function Library({ initial }) {
                       <Home />
                     ) : nav.place === 'spines' ? (
                       <Guide library={ctx} />
+                    ) : nav.place === 'map' ? (
+                      <LibraryMap />
                     ) : (
                       <Browse key={nav.place} />
                     )}
@@ -298,11 +325,26 @@ function Library({ initial }) {
     </Context.Provider>
   )
 }
+// A fresh tree isolates sample navigation, photos and shelf changes from the saved library.
+function App({ initial }) {
+  const [demo, setDemo] = useState(() => (location.hash === '#sample' ? sampleLibrary() : null))
+  function switchLibrary(next) {
+    window.scrollTo(0, 0)
+    setDemo(next)
+  }
+  return (
+    <Library
+      key={demo ? 'sample' : 'personal'}
+      initial={demo || initial}
+      sample={!!demo}
+      startSample={() => switchLibrary(sampleLibrary())}
+      exitSample={() => switchLibrary(null)}
+    />
+  )
+}
 const root = createRoot(document.getElementById('root'))
 startup()
-  .then((initial) => root.render(<Library initial={initial} />))
+  .then((initial) => root.render(<App initial={initial} />))
   .catch((e) =>
-    root.render(
-      <Library initial={{ records: [], warning: 'Could not open the saved library. ' + e.message }} />
-    )
+    root.render(<App initial={{ records: [], warning: 'Could not open the saved library. ' + e.message }} />)
   )

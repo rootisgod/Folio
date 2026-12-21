@@ -38,7 +38,17 @@ function relatedScriptures(b) {
     }
   }
   if (!result.length) {
-    const title = fold(b.title.split(':')[0].replace(/\b1\s*(?:and|&|[-–])\s*2\s+(\w+)/gi, '1 $1 2 $1'))
+    const main = b.title.split(':')[0].trim()
+    // When a commentary title itself is a range, include the books between
+    // the two endpoints. "Genesis 1–15" is a chapter range and stays Genesis.
+    if (b.commentary) {
+      const parts = main.replace(/^1\s*([–—-])\s*([23])\s+(\w+)$/i, '1 $3$1$2 $3').split(/[–—-]/)
+      if (parts.length === 2) {
+        const [first, last] = parts.map((name) => scripture.indexOf(bibleNames.get(fold(name))))
+        if (first >= 0 && last > first) return scripture.slice(first, last + 1)
+      }
+    }
+    const title = fold(main.replace(/\b1\s*(?:and|&|,|[-–])\s*2\s+(\w+)/gi, '1 $1 2 $1'))
     for (const name of title.match(fromTitle) || []) {
       if (
         /^(john|mark|james|job|acts|judges|ruth|joshua|numbers|peter|daniel|matthew|esther|luke|jude)$/i.test(
@@ -205,7 +215,7 @@ export const filterNames = {
   discovery: 'Discover',
 }
 export const listValues = (b, key) => (Array.isArray(b[key]) ? b[key] : b[key] ? [b[key]] : [])
-export function catalogue(records) {
+export function catalogue(records, arrivals) {
   const books = records
     .map((record) => {
       const b = { ...record }
@@ -250,7 +260,7 @@ export function catalogue(records) {
       return b
     })
     .sort(byTitle)
-  assignDiscoveries(books)
+  assignDiscoveries(books, arrivals)
   return {
     books,
     byId: new Map(books.map((b) => [b.id, b])),

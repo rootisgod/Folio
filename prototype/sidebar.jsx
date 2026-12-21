@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ChevronRight, Plus, Settings2, Upload } from 'lucide-react'
+import { ChevronRight, ListFilter, Map, Plus, Settings2, Upload } from 'lucide-react'
 import { groupNames, qty, rooms } from './catalogue.js'
 import { Artwork } from './home.jsx'
 import { Mark, useLibrary, views } from './ui.jsx'
@@ -110,7 +110,7 @@ function Volume({ number, label, current, onClick, children }) {
 }
 
 export function SideNav() {
-  const { lib, workspace, nav, navigate, create, setDialog, dropProps } = useLibrary()
+  const { lib, workspace, nav, navigate, create, setDialog, dropProps, sample, exitSample } = useLibrary()
   const activeGroup = nav.place === 'all' && nav.group
   return (
     <aside className="sidebar" id="sidebar">
@@ -120,8 +120,18 @@ export function SideNav() {
       </button>
       <nav aria-label="Library">
         <ol className="volumes">
-          <Volume number="I" label="Overview" current={nav.place === 'home'} onClick={() => navigate('home')} />
-          <Volume number="II" label="All books" current={activeGroup === 'all'} onClick={() => navigate('all')} />
+          <Volume
+            number="I"
+            label="Overview"
+            current={nav.place === 'home'}
+            onClick={() => navigate('home')}
+          />
+          <Volume
+            number="II"
+            label="All books"
+            current={activeGroup === 'all'}
+            onClick={() => navigate('all')}
+          />
           <Volume
             number="III"
             label="Discover"
@@ -143,7 +153,11 @@ export function SideNav() {
               </button>
             ))}
           </Volume>
-          <Volume number="V" label="Browse by" current={browseGroups.includes(activeGroup)}>
+          <Volume
+            number="V"
+            label="Browse by"
+            current={browseGroups.includes(activeGroup) || nav.place === 'map'}
+          >
             {browseGroups.map((group) => {
               const Icon = views[group]
               return (
@@ -157,8 +171,17 @@ export function SideNav() {
                 </button>
               )
             })}
+            <button aria-current={nav.place === 'map' ? 'page' : undefined} onClick={() => navigate('map')}>
+              <Map />
+              Library map
+            </button>
           </Volume>
-          <Volume number="VI" label="Spine guide" current={nav.place === 'spines'} onClick={() => navigate('spines')} />
+          <Volume
+            number="VI"
+            label="Spine guide"
+            current={nav.place === 'spines'}
+            onClick={() => navigate('spines')}
+          />
         </ol>
         <div className="bindery-rule" aria-hidden="true">
           <svg viewBox="0 0 62 12" stroke="currentColor" fill="none">
@@ -178,12 +201,16 @@ export function SideNav() {
           <button
             key={p.id}
             className="shelf-link"
-            title={p.name}
+            title={p.rule ? p.name + ' · Smart Shelf' : p.name}
             aria-current={nav.place === p.id ? 'page' : undefined}
             onClick={() => navigate(p.id)}
-            {...dropProps(p.id)}
+            {...(!p.rule && dropProps(p.id))}
           >
-            <i style={{ '--tag': p.color }} />
+            {p.rule ? (
+              <ListFilter aria-label="Smart Shelf" style={{ '--tag': p.color }} />
+            ) : (
+              <i style={{ '--tag': p.color }} />
+            )}
             <span>{p.name}</span>
             <small>{qty(p.ids.filter((id) => lib.byId.has(id)).length)}</small>
           </button>
@@ -196,14 +223,16 @@ export function SideNav() {
         )}
       </nav>
       <footer>
-        <button onClick={() => setDialog({ type: 'import' })}>
+        <button onClick={sample ? exitSample : () => setDialog({ type: 'import' })}>
           <Upload />
-          Import library
+          {sample ? 'Use my library' : 'Import library'}
         </button>
-        <button onClick={() => setDialog({ type: 'settings' })}>
-          <Settings2 />
-          Settings
-        </button>
+        {!sample && (
+          <button onClick={() => setDialog({ type: 'settings' })}>
+            <Settings2 />
+            Settings
+          </button>
+        )}
       </footer>
     </aside>
   )

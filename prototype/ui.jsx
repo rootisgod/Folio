@@ -176,7 +176,7 @@ function discoveryOptions(options, query) {
   })
 }
 
-export function Picker({ label, options, current = '', pick, facet, quiet = false }) {
+export function Picker({ label, options, current = '', pick, facet, inline = false }) {
   const [open, setOpen] = useState(false),
     [q, setQ] = useState('')
   const ref = useRef()
@@ -229,18 +229,19 @@ export function Picker({ label, options, current = '', pick, facet, quiet = fals
   return (
     <div
       ref={ref}
-      className={'picker ' + (quiet ? 'quiet' : '')}
+      className={'picker ' + (inline ? 'inline-picker' : '')}
       onKeyDown={(e) => {
         if (open && e.key === 'Escape') {
+          e.preventDefault()
           e.stopPropagation()
           setOpen(false)
           trigger.current.focus({ preventScroll: true })
-        } else if (open && discovery) {
+        } else if (open && (discovery || inline)) {
           const choices = [...ref.current.querySelectorAll('.menu-scroll button')]
           const index = choices.indexOf(e.target)
-          if (e.key === 'Enter' && e.target.tagName === 'INPUT' && q && items.length) {
+          if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
             e.preventDefault()
-            choose(items[0][0])
+            if (q && items.length) choose(items[0][0])
           } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault()
             const next =
@@ -251,7 +252,9 @@ export function Picker({ label, options, current = '', pick, facet, quiet = fals
       }}
     >
       <button
+        type="button"
         ref={trigger}
+        aria-label={inline ? label + (current ? ' · ' + display(facet, current) : '') : undefined}
         aria-expanded={open}
         className={'btn light ' + (current ? 'applied' : '')}
         onClick={() => {
@@ -262,7 +265,9 @@ export function Picker({ label, options, current = '', pick, facet, quiet = fals
           setOpen(!open)
         }}
       >
-        <span>{current ? display(facet, current) : label}</span>
+        <span>
+          {current ? display(facet, current) : inline ? 'Choose ' + label.toLowerCase() + '…' : label}
+        </span>
         <ChevronDown />
       </button>
       {open && (
@@ -287,8 +292,8 @@ export function Picker({ label, options, current = '', pick, facet, quiet = fals
             </label>
           )}
           <div className="menu-scroll">
-            {(!discovery || !q) && (
-              <button onClick={() => choose('')}>
+            {!inline && (!discovery || !q) && (
+              <button type="button" onClick={() => choose('')}>
                 {label}
                 {!current && <Check />}
               </button>
@@ -296,7 +301,11 @@ export function Picker({ label, options, current = '', pick, facet, quiet = fals
             {items.map(([opt, n, heading]) => (
               <Fragment key={opt}>
                 {heading && <h4>{heading}</h4>}
-                <button onClick={() => choose(opt)} title={discovery ? discoveryInfo[opt] : undefined}>
+                <button
+                  type="button"
+                  onClick={() => choose(opt)}
+                  title={discovery ? discoveryInfo[opt] : undefined}
+                >
                   <span>{display(facet, opt)}</span>
                   {opt === current ? <Check /> : <small>{qty(n)}</small>}
                 </button>

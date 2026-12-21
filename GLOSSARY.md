@@ -17,7 +17,10 @@ A named set of related volumes in Logos. A publisher may publish many different 
 An automatic grouping of **Resources**, such as Biblical Studies or Theology. Folio updates these groups on import. A book can belong to several sections.
 
 **Study Shelf**\
-A saved collection the reader names for a theme or project. The reader chooses its contents and can put the same book on several Study Shelves.
+A saved collection the reader names for a theme or project. Readers choose individual books or set rules for a **Smart Shelf**. The same book can appear on several Study Shelves.
+
+**Smart Shelf**\
+A **Study Shelf** that stores a search or filter rules. Folio selects matching **Resources** from the current **Library** and refreshes the selection when the catalogue changes.
 
 **Working Shelf**\
 The reader’s current selection from across the **Library**. Saving it as a **Study Shelf** copies the selection. Clearing the Working Shelf leaves saved shelves intact.
@@ -27,6 +30,18 @@ A way of organising or exploring the **Library**, a **Library section** or a rea
 
 **Discovery**\
 A suggested **View** of books connected by a detail in the catalogue or by the reader’s **Working Shelf**. Folio changes the selection on display each day. Readers can save the matches to a **Study Shelf**.
+
+**Forgotten corners**\
+A **Discovery** for resources missed by every other catalogue discovery. It uses the full catalogue and is independent of the **Working Shelf**.
+
+**New arrivals**\
+A **Discovery** for resource IDs present in the latest full import and absent from the previous one. The first import establishes the baseline.
+
+**Library map**\
+A **View** showing commentary coverage for each of the 66 Bible books. Each volume counts once per Bible book it covers.
+
+**Sample library**\
+A temporary example catalogue with illustrative shelves. It has its own workspace, which Folio discards on exit.
 
 **Topic**\
 A subject assigned to a **Resource** in Logos.

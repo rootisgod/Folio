@@ -1,6 +1,8 @@
 import { authorName, digest, fold, publicationYear, topicLabel } from './metadata.js'
 
 export const deskShelf = 'Related to your Working Shelf'
+export const arrivalsShelf = 'New arrivals'
+export const forgottenShelf = 'Forgotten corners'
 export const centuryShelf = 'A century apart'
 export const authorShelf = 'Beyond the commentary'
 export const courseShelf = 'Course materials'
@@ -238,9 +240,12 @@ const sections = {
 const rules = Object.values(sections).flat()
 export const discoveryInfo = {
   [deskShelf]: 'Books that share a Bible book, topic or author with a book on your Working Shelf.',
+  [arrivalsShelf]: 'Resources in your latest import that were missing from the previous one.',
+  [forgottenShelf]: 'Books the other discoveries in your catalogue missed.',
   ...Object.fromEntries(rules.map((rule) => [rule.label, rule.info])),
 }
 export const discoverySections = [
+  ['Your library', [arrivalsShelf, forgottenShelf]],
   ['Working Shelf', [deskShelf]],
   ...Object.entries(sections).map(([heading, entries]) => [heading, entries.map((r) => r.label)]),
 ]
@@ -297,8 +302,9 @@ function libraryContext(books) {
   return { authors, subjects, publishers, series, commentators, favourites, years, updated, latest, language }
 }
 
-export function assignDiscoveries(books) {
+export function assignDiscoveries(books, arrivals = []) {
   const library = libraryContext(books)
+  const added = new Set(arrivals)
   for (const b of books) {
     const tags = b.community.map((t) => fold(t).replaceAll(' ', ''))
     const context = { ...library, year: library.years.get(b.id), tags }
@@ -311,10 +317,20 @@ export function assignDiscoveries(books) {
       b.discovery.push(label)
       if (typeof result === 'string') b.discoveryNotes[label] = result
     }
+    if (added.has(b.id)) {
+      b.discovery.push(arrivalsShelf)
+      b.discoveryNotes[arrivalsShelf] = 'Added since your previous export'
+    }
+    // Decide once against every catalogue rule. Narrowing a view or changing
+    // the temporary Working Shelf must never invent a forgotten book.
+    if (!b.discovery.length) {
+      b.discovery.push(forgottenShelf)
+      b.discoveryNotes[forgottenShelf] = b.series || b.type
+    }
   }
 }
 
-function workingShelf(books, desk) {
+export function workingShelf(books, desk) {
   const skip = new Set(desk.map((b) => b.id))
   const shared = ['scriptures', 'authors', 'subjects'].map((k) => [k, new Set(desk.flatMap((b) => b[k]))])
   return books.filter(
@@ -396,6 +412,13 @@ export function discover(books, desk, shuffle = 0, today = localDay()) {
     const suggestions = workingShelf(books, desk)
     if (suggestions.length)
       result.push({ label: deskShelf, books: mix(suggestions, deskShelf, today + shuffle) })
+  }
+  if (buckets.has(arrivalsShelf)) {
+    result.push({
+      label: arrivalsShelf,
+      books: mix(buckets.get(arrivalsShelf), arrivalsShelf, today + shuffle),
+    })
+    buckets.delete(arrivalsShelf)
   }
 
   // Take one shelf from each category before repeating a category. Keep the

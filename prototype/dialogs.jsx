@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef } from 'react'
 import {
   BookPlus,
+  ListFilter,
   Check,
   Download,
   UploadCloud,
@@ -15,11 +16,15 @@ import {
 } from 'lucide-react'
 import { groupBooks, qty, count, matchBooks, fold, colors } from './catalogue.js'
 import { Modal, Empty, useLibrary, oneLine } from './ui.jsx'
-import { compare, parseLibrary, decode, commitLibrary, hosted } from './imports.js'
+import { parseLibrary, decode, commitLibrary, hosted } from './imports.js'
+import { compare } from './library.js'
 import { binding } from './bindings.jsx'
 import { BindingPreview, fit } from './shelves.jsx'
 import { previewBackup, ReviewBackup, Transfer } from './workspace.jsx'
 import { BookDetails } from './details.jsx'
+import { smartBooks, validRule } from './smart.js'
+import { SmartEditor } from './smart-editor.jsx'
+import { byStyle, evidence, previewBook } from './spines/registry.js'
 
 function Collect({ dialog, close }) {
   const { workspace, setDialog, modify, navigate, notify, lib } = useLibrary()
@@ -44,18 +49,20 @@ function Collect({ dialog, close }) {
           <b>New Study Shelf</b>
           <ChevronRight />
         </button>
-        {workspace.projects.map((p) => {
-          const inRoom = new Set(p.ids)
-          const added = ids.filter((id) => !inRoom.has(id)).length
-          return (
-            <button key={p.id} disabled={!added} onClick={() => addTo(p)}>
-              <i style={{ background: p.color }} />
-              <b>{p.name}</b>
-              <small>{added ? 'Add ' + qty(added) : 'Already added'}</small>
-              {!!added && <ChevronRight />}
-            </button>
-          )
-        })}
+        {workspace.projects
+          .filter((p) => !p.rule)
+          .map((p) => {
+            const inRoom = new Set(p.ids)
+            const added = ids.filter((id) => !inRoom.has(id)).length
+            return (
+              <button key={p.id} disabled={!added} onClick={() => addTo(p)}>
+                <i style={{ background: p.color }} />
+                <b>{p.name}</b>
+                <small>{added ? 'Add ' + qty(added) : 'Already added'}</small>
+                {!!added && <ChevronRight />}
+              </button>
+            )
+          })}
       </div>
     </Modal>
   )
@@ -69,7 +76,15 @@ function ProjectForm({ dialog, close }) {
   const [deleting, setDeleting] = useState(false)
   const invalid = workspace.projects.some((p) => p.id !== editing?.id && fold(p.name) === fold(name))
   const [source, setSource] = useState(dialog.subject || '')
-  const canChoose = !editing && !dialog.ids?.length
+  const [smart, setSmart] = useState(!!(editing?.rule || dialog.rule))
+  const [rule, setRule] = useState(editing?.rule || dialog.rule || { q: '', filters: [] })
+  const canSwitch = !editing && !dialog.ids?.length && !dialog.rule
+  const canChoose = canSwitch && !smart
+  const matches = useMemo(
+    () => (smart ? smartBooks(lib, rule, workspace.desk) : []),
+    [smart, rule, lib, workspace.desk]
+  )
+  const incomplete = smart && !validRule(rule)
   const options = useMemo(
     () =>
       canChoose
@@ -85,28 +100,29 @@ function ProjectForm({ dialog, close }) {
     setSource(next)
   }
   const selected = options.flatMap((option) => option.groups).find((group) => group.label === source)
-  const ids =
-    source === 'desk'
-      ? workspace.desk
-      : selected
-        ? selected.books.map((b) => b.id)
-        : dialog.ids
-  const n = ids?.length || 0
-  const sample = canChoose && n ? fit(ids.map((id) => lib.byId.get(id)).filter(Boolean), 408, 0.54) : []
+  const ids = source === 'desk' ? workspace.desk : selected ? selected.books.map((b) => b.id) : dialog.ids
+  const n = smart ? matches.length : ids?.length || 0
+  const previewZoom = smart ? 0.46 : 0.54
+  const sample = smart
+    ? fit(matches, 346, previewZoom)
+    : canChoose && n
+      ? fit(ids.map((id) => lib.byId.get(id)).filter(Boolean), 408, 0.54)
+      : []
   const prior = dialog.from || dialog.previous
-  const heading = editing ? 'Edit Study Shelf' : 'New Study Shelf'
+  const heading = (editing ? 'Edit ' : 'New ') + (smart ? 'Smart Shelf' : 'Study Shelf')
   function save(e) {
     e.preventDefault()
-    if (!name.trim() || invalid) return
+    if (!name.trim() || invalid || incomplete) return
     const next = {
       id: editing?.id || 'project-' + crypto.randomUUID(),
       name: name.trim(),
       desc: desc.trim(),
       color,
-      ids: editing?.ids || ids || [],
+      ids: smart ? [] : editing?.ids || ids || [],
+      ...(smart && { rule: { ...rule, q: rule.q.trim() } }),
     }
     const projects = editing
-      ? workspace.projects.map((p) => (p === editing ? next : p))
+      ? workspace.projects.map((p) => (p.id === editing.id ? next : p))
       : [...workspace.projects, next]
     modify({ projects })
     if (dialog.from) setDialog(dialog.from)
@@ -120,7 +136,12 @@ function ProjectForm({ dialog, close }) {
     notify('Shelf removed. All its books are still in your library.')
   }
   return (
-    <Modal label={heading} close={close} onBack={prior ? () => setDialog(prior) : null}>
+    <Modal
+      label={heading}
+      close={close}
+      panel={smart ? 'smart-form' : ''}
+      onBack={prior ? () => setDialog(prior) : null}
+    >
       {deleting ? (
         <>
           <h2>Remove “{editing.name}”?</h2>
@@ -137,34 +158,82 @@ function ProjectForm({ dialog, close }) {
       ) : (
         <form onSubmit={save}>
           <h2>{heading}</h2>
-          {!editing && (
-            <p>
-              {n && !canChoose
-                ? 'Start with ' + count(n) + ' from your ' + (prior ? 'selection.' : 'Working Shelf.')
-                : 'Gather books for a theme, sermon or study. You can change the selection later.'}
-            </p>
+          {canSwitch && (
+            <div className="shelf-modes" aria-label="Shelf type" role="group">
+              <button type="button" aria-pressed={!smart} onClick={() => setSmart(false)}>
+                <BookPlus /> Choose books
+              </button>
+              <button
+                type="button"
+                aria-pressed={smart}
+                onClick={() => {
+                  if (!rule.q && !rule.filters.length && selected)
+                    setRule({
+                      q: '',
+                      filters: [
+                        {
+                          field: options[0].groups.includes(selected) ? 'themes' : 'scriptures',
+                          value: selected.label,
+                        },
+                      ],
+                    })
+                  setSmart(true)
+                }}
+              >
+                <ListFilter /> Smart Shelf
+              </button>
+            </div>
           )}
-          <label className="field">
-            Shelf name
-            <input
-              autoFocus
-              placeholder="Romans sermon series"
-              maxLength={64}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </label>
-          {invalid && <p className="error">You already have a Study Shelf with this name.</p>}
-          <label className="field">
-            Description (optional)
-            <input
-              placeholder="What are you working on?"
-              maxLength={180}
-              value={desc}
-              onChange={(e) => setDesc(e.target.value)}
-            />
-          </label>
+          {smart ? (
+            <p>
+              Folio keeps this shelf up to date with every import. Change the filters to change its books.
+            </p>
+          ) : (
+            !editing && (
+              <p>
+                {n && !canChoose
+                  ? 'Start with ' + count(n) + ' from your ' + (prior ? 'selection.' : 'Working Shelf.')
+                  : 'Gather books for a theme, sermon or study. You can change the selection later.'}
+              </p>
+            )
+          )}
+          <div className="shelf-basics">
+            <label className="field">
+              Shelf name
+              <input
+                autoFocus
+                placeholder="Romans sermon series"
+                maxLength={64}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </label>
+            {invalid && <p className="error">You already have a Study Shelf with this name.</p>}
+            <label className="field">
+              Description (optional)
+              <input
+                placeholder="What are you working on?"
+                maxLength={180}
+                value={desc}
+                onChange={(e) => setDesc(e.target.value)}
+              />
+            </label>
+          </div>
+          {smart && (
+            <div className="shelf-rules">
+              <SmartEditor rule={rule} setRule={setRule} />
+              <p className="smart-count" role="status">
+                {incomplete
+                  ? rule.filters.length
+                    ? 'Choose a value for each filter or remove it.'
+                    : 'Enter search words or add a filter to start.'
+                  : n
+                    ? count(n) + ' on this shelf now'
+                    : 'No matches yet. Future imports can fill this shelf.'}
+              </p>
+            </div>
+          )}
           {canChoose && (
             <label className="field">
               Start with
@@ -187,26 +256,28 @@ function ProjectForm({ dialog, close }) {
               </select>
             </label>
           )}
-          {sample.length > 0 && (
-            <div className="starting-shelf">
-              <BindingPreview items={sample} zoom={0.54} />
-              {n > sample.length && <span>+{qty(n - sample.length)}</span>}
+          <div className="shelf-preview">
+            {sample.length > 0 && (
+              <div className="starting-shelf">
+                <BindingPreview items={sample} zoom={previewZoom} />
+                {n > sample.length && <span>+{qty(n - sample.length)}</span>}
+              </div>
+            )}
+            <span className="field">Shelf colour</span>
+            <div className="colors">
+              {colors.map((c, i) => (
+                <button
+                  key={c}
+                  type="button"
+                  style={{ background: c }}
+                  aria-pressed={color === c}
+                  aria-label={['Green', 'Brown', 'Blue', 'Red', 'Gold', 'Purple'][i]}
+                  onClick={() => setColor(c)}
+                >
+                  {color === c && <Check />}
+                </button>
+              ))}
             </div>
-          )}
-          <span className="field">Shelf colour</span>
-          <div className="colors">
-            {colors.map((c, i) => (
-              <button
-                key={c}
-                type="button"
-                style={{ background: c }}
-                aria-pressed={color === c}
-                aria-label={['Green', 'Brown', 'Blue', 'Red', 'Gold', 'Purple'][i]}
-                onClick={() => setColor(c)}
-              >
-                {color === c && <Check />}
-              </button>
-            ))}
           </div>
           <div className="dialog-actions">
             {editing && (
@@ -219,8 +290,8 @@ function ProjectForm({ dialog, close }) {
             <button className="btn light" type="button" onClick={prior ? () => setDialog(prior) : close}>
               Cancel
             </button>
-            <button className="btn" disabled={!name.trim() || invalid}>
-              {editing ? 'Save changes' : 'Create shelf'}
+            <button className="btn" disabled={!name.trim() || invalid || incomplete}>
+              {editing ? 'Save changes' : smart ? 'Create Smart Shelf' : 'Create shelf'}
             </button>
           </div>
         </form>
@@ -330,6 +401,24 @@ function OfflineDownload() {
   )
 }
 
+function SampleEntry() {
+  const { startSample } = useLibrary()
+  const items = ['totc', 'tntc', 'esvec', 'nac', 'bst', 'nivac', 'nicnt', 'ptw'].map((id) => {
+    const series = byStyle.get(id)
+    return previewBook(series, evidence(series).names[0])
+  })
+  return (
+    <button className="sample-entry" aria-label="Explore sample library" onClick={startSample}>
+      <BindingPreview items={items} zoom={0.25} />
+      <span>
+        <strong>Explore sample library</strong>
+        <small>Try Folio without an export</small>
+      </span>
+      <ArrowRight />
+    </button>
+  )
+}
+
 export function Importer({ close, initial }) {
   const { data, replace, notify } = useLibrary()
   const [preview, setPreview] = useState()
@@ -360,7 +449,7 @@ export function Importer({ close, initial }) {
     setBusy(true)
     try {
       await commitLibrary(preview)
-      replace({ records: preview.records, name: preview.name })
+      replace({ records: preview.records, name: preview.name, arrivals: preview.arrivals })
       notify('Library updated · ' + count(preview.records.length, 'resource'))
     } catch {
       setError('Browser storage is unavailable. Check your browser’s storage permissions or available space.')
@@ -428,6 +517,7 @@ export function Importer({ close, initial }) {
                 </button>
                 {hosted && <OfflineDownload />}
               </div>
+              {!busy && <SampleEntry />}
             </>
           )}
         </>
@@ -449,6 +539,12 @@ export function Importer({ close, initial }) {
               </div>
             ))}
           </div>
+          {!!preview.arrivals.length && (
+            <p className="muted">
+              Look for {count(preview.arrivals.length, 'new resource')} in <b>Discover → New arrivals</b>{' '}
+              after import.
+            </p>
+          )}
           {!!preview.removed && (
             <p className="notice">
               <AlertTriangle />
@@ -485,6 +581,7 @@ export function Importer({ close, initial }) {
             replace({
               records: preview.records,
               name: preview.name,
+              arrivals: preview.arrivals,
               warning: 'This import is temporary. It will close when the tab reloads.',
             })
           }
@@ -542,6 +639,9 @@ function Preferences({ close }) {
             {data.name} · {count(data.records.length, 'resource')}
           </small>
         </label>
+        <a className="text-btn" href="#sample" target="_blank" rel="noreferrer">
+          Explore sample library <ArrowRight />
+        </a>
       </div>
       <Transfer review={setBackup} />
       {hosted && (
@@ -557,8 +657,8 @@ function Preferences({ close }) {
         </div>
       )}
       <p className="muted">
-        Use the arrow keys on a spine, <b>Enter</b> for details, <b>W</b> for the Working Shelf or <b>S</b> for
-        Study Shelves. Press <b>Ctrl K</b> to search.
+        Use the arrow keys on a spine, <b>Enter</b> for details, <b>W</b> for the Working Shelf or <b>S</b>{' '}
+        for Study Shelves. Press <b>Ctrl K</b> to search.
       </p>
       <div className="dialog-actions">
         <button className="btn" onClick={close}>
@@ -569,8 +669,8 @@ function Preferences({ close }) {
   )
 }
 export function Dialogs() {
-  const { dialog, setDialog, modify } = useLibrary()
-  if (!dialog) return null
+  const { dialog, setDialog, modify, sample } = useLibrary()
+  if (!dialog || (sample && ['settings', 'import'].includes(dialog.type))) return null
   const close = () => setDialog(null)
   const props = { dialog, close }
   if (dialog.type === 'book') return <BookDetails key={dialog.id} {...props} />

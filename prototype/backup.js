@@ -1,5 +1,6 @@
 import { strToU8, strFromU8, unzipSync, zipSync } from 'fflate'
 import { colors, fold } from './catalogue.js'
+import { validRule } from './smart.js'
 
 const format = 'folio-backup-v1'
 const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
@@ -48,6 +49,8 @@ function checkSetup({ format: version, library, workspace, photos, savedAt, date
     check(listFields.every((key) => isList(book[key], isString)))
     check(Object.keys(book).length === textFields.length + listFields.length + 1)
   }
+  if (library.arrivals !== undefined)
+    check(isList(library.arrivals, (id) => ids.has(id)) && distinct(library.arrivals))
   check(dates && typeof dates === 'object' && !Array.isArray(dates))
   for (const [id, values] of Object.entries(dates)) {
     check(ids.has(id) && values && typeof values === 'object' && !Array.isArray(values))
@@ -77,6 +80,7 @@ function checkSetup({ format: version, library, workspace, photos, savedAt, date
     check(isString(room.name) && room.name.trim() && room.name.length <= 64)
     check(isString(room.desc) && room.desc.length <= 180 && colors.includes(room.color))
     check(isList(room.ids, isId) && distinct(room.ids))
+    if (room.rule !== undefined) check(validRule(room.rule))
   }
   check(
     distinct(workspace.projects.map((p) => p.id)) && distinct(workspace.projects.map((p) => fold(p.name)))
@@ -87,7 +91,7 @@ function checkSetup({ format: version, library, workspace, photos, savedAt, date
 }
 
 // Only export the imported metadata. The searchable index and drawings are rebuilt on open.
-export async function createBackup({ name, records }, workspace, artwork) {
+export async function createBackup({ name, records, arrivals }, workspace, artwork) {
   const entries = {}
   const photos = artwork.map(({ id, file }) => ({ id, type: file.type }))
   // Older readers check the exact keys of each record. They can safely ignore
@@ -107,7 +111,7 @@ export async function createBackup({ name, records }, workspace, artwork) {
   const setup = {
     format,
     savedAt: new Date().toISOString(),
-    library: { name, records: books },
+    library: { name, records: books, arrivals },
     workspace,
     photos,
     dates,
@@ -166,6 +170,11 @@ function checkedIds(ids) {
   check(isList(ids, isId))
   return [...new Set(ids)]
 }
+function sameRule(a, b) {
+  if (!a || !b || a.q !== b.q) return false
+  const conditions = (rule) => rule.filters.map(({ field, value }) => JSON.stringify([field, value])).sort()
+  return JSON.stringify(conditions(a)) === JSON.stringify(conditions(b))
+}
 export async function previewRooms(file, workspace) {
   check(file.size <= 12 * MiB)
   const data = JSON.parse(await file.text())
@@ -175,9 +184,24 @@ export async function previewRooms(file, workspace) {
   for (const p of data.projects) {
     if (typeof p?.name !== 'string' || !p.name.trim() || p.name.length > 64 || typeof p.desc !== 'string')
       throw Error()
-    const name = p.name.trim()
+    if (p.rule !== undefined) check(validRule(p.rule))
+    let name = p.name.trim()
     const ids = checkedIds(p.ids)
-    const index = projects.findIndex((r) => fold(r.name) === fold(name))
+    let index = projects.findIndex((r) => fold(r.name) === fold(name))
+    // Only manual shelves can be merged by union. Preserve different rules
+    // and manual selections independently when names collide.
+    if (index >= 0 && (p.rule || projects[index].rule)) {
+      let number = 2
+      while (index >= 0) {
+        const found = projects[index]
+        if (sameRule(found.rule, p.rule)) break
+        if (!p.rule && !found.rule && ids.every((id) => found.ids.includes(id))) break
+        const suffix = ' (' + number++ + ')'
+        name = p.name.trim().slice(0, 64 - suffix.length) + suffix
+        index = projects.findIndex((r) => fold(r.name) === fold(name))
+      }
+      if (index >= 0) continue
+    }
     if (index >= 0) {
       const current = projects[index]
       projects[index] = { ...current, ids: [...new Set([...current.ids, ...ids])] }
@@ -187,6 +211,7 @@ export async function previewRooms(file, workspace) {
         name,
         desc: p.desc.slice(0, 180),
         ids,
+        ...(p.rule && { rule: p.rule }),
         color: colors.includes(p.color) ? p.color : colors[0],
       })
     }

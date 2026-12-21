@@ -1,10 +1,11 @@
 // Three ways to start browsing the same library. Open ?variant=A, B or C for comparison.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, ChevronRight, Plus, Shuffle, BookMarked, ChevronLeft, X } from 'lucide-react'
+import { ArrowRight, ChevronRight, Plus, Shuffle, BookMarked, ChevronLeft, X, Map } from 'lucide-react'
 import { useLibrary, roomIcons, oneLine } from './ui.jsx'
 import { rooms, count, qty } from './catalogue.js'
 import { Featured, discoveries, BindingPreview } from './shelves.jsx'
 import { Cover } from './bindings.jsx'
+import { arrivalsShelf } from './discovery.js'
 
 export function Artwork({ art }) {
   return (
@@ -39,11 +40,14 @@ function StudyShelves() {
             key={p.id}
             onClick={() => navigate(p.id)}
             style={{ '--tint': p.color }}
-            {...dropProps(p.id)}
+            {...(!p.rule && dropProps(p.id))}
           >
             <ProjectPreview project={p} />
             <span className="room-title">{p.name}</span>
-            <span className="room-count">{count(p.ids.filter((id) => lib.byId.has(id)).length)}</span>
+            <span className="room-count">
+              {p.rule && 'Smart Shelf · '}
+              {count(p.ids.filter((id) => lib.byId.has(id)).length)}
+            </span>
             <ArrowRight />
           </button>
         ))}
@@ -58,6 +62,9 @@ function LibrarySections({ compact = false }) {
       <div className="section-title">
         <h2>Library sections</h2>
         <div className="hairline" />
+        <button className="text-btn" onClick={() => navigate('map')}>
+          <Map /> Library map
+        </button>
       </div>
       <div className={'gallery ' + (compact ? 'compact' : '')}>
         {rooms.map((r) => (
@@ -74,14 +81,22 @@ function LibrarySections({ compact = false }) {
 }
 
 function HomeTitle({ shuffle }) {
-  const { lib, create } = useLibrary()
+  const { lib, create, data, navigate, sample } = useLibrary()
   return (
     <div className="home-title heading">
       <div>
-        <h1>My library</h1>
+        <h1>{sample ? 'Sample library' : 'My library'}</h1>
         <p>
           {count(lib.books.length, 'resource')} <i /> {count(lib.authors.length, 'author')} <i />{' '}
           {qty(lib.series.length)} series
+          {!!data.arrivals?.length && (
+            <button
+              className="arrivals-link"
+              onClick={() => navigate('all', 'discovery', { focus: arrivalsShelf })}
+            >
+              {count(data.arrivals.length, 'new arrival')}
+            </button>
+          )}
         </p>
       </div>
       <div className="controls">

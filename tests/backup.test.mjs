@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate'
 import { createBackup, readBackup, createRoomsBackup, previewRooms } from '../prototype/backup.js'
+import { catalogue } from '../prototype/catalogue.js'
+import { resolveProjects, shelfDefinitions } from '../prototype/smart.js'
 
 const library = {
   name: 'Study library.xml',
@@ -146,4 +148,63 @@ test('shelves-only backups merge into the current setup without changing existin
   assert.deepEqual(Object.keys(JSON.parse(await roomsFile.text())).sort(), ['desk', 'format', 'projects'])
   assert.deepEqual(await previewRooms(roomsFile, { ...workspace, ...changes }), changes)
   await assert.rejects(previewRooms(new Blob(['{}']), workspace))
+})
+
+const smart = {
+  ...workspace.projects[0],
+  id: 'project-smart',
+  ids: ['LLS:ROM'],
+  rule: {
+    q: 'Romans',
+    filters: [
+      { field: 'rooms', value: 'commentaries' },
+      { field: 'discovery', value: 'New arrivals' },
+    ],
+  },
+}
+
+test('a full backup restores the latest arrivals and a live rule with a snapshot for older readers', async () => {
+  const data = { ...library, arrivals: ['LLS:ROM'] }
+  const before = { ...workspace, projects: [smart] }
+  const backup = await readBackup(await createBackup(data, before, []))
+  assert.deepEqual(backup.library, data)
+  assert.deepEqual(backup.workspace, before)
+  const saved = shelfDefinitions(backup.workspace.projects)
+  assert.deepEqual(saved[0].ids, [])
+  assert.deepEqual(resolveProjects(saved, catalogue(data.records, data.arrivals)), [smart])
+  assert.deepEqual(resolveProjects(saved, catalogue(data.records))[0].ids, [])
+  for (const arrivals of [['LLS:MISSING'], ['LLS:ROM', 'LLS:ROM'], null]) {
+    await assert.rejects(createBackup({ ...data, arrivals }, before, []))
+  }
+  for (const rule of [
+    null,
+    { q: '', filters: [] },
+    { q: 'test', filters: [{ field: 'unknown', value: 'x' }] },
+  ]) {
+    const broken = { ...before, projects: [{ ...smart, rule }] }
+    await assert.rejects(createBackup(data, broken, []))
+    await assert.rejects(previewRooms(createRoomsBackup(broken), workspace))
+  }
+})
+
+test('shelf imports preserve manual and smart shelves with conflicting names, even on a repeated restore', async () => {
+  const smartSetup = { ...workspace, projects: [smart] }
+  for (const [from, into] of [
+    [workspace, smartSetup],
+    [smartSetup, workspace],
+  ]) {
+    const file = createRoomsBackup(from)
+    const merged = await previewRooms(file, into)
+    assert.deepEqual(merged.projects[0], into.projects[0])
+    assert.equal(merged.projects[1].name, smart.name + ' (2)')
+    assert.deepEqual(merged.projects[1].rule, from.projects[0].rule)
+    assert.deepEqual(merged.projects[1].ids, from.projects[0].ids)
+    assert.deepEqual(await previewRooms(file, merged), merged)
+  }
+  const incoming = (rule) => createRoomsBackup({ projects: [{ ...smart, rule }], desk: [] })
+  const merged = await previewRooms(incoming({ ...smart.rule, q: 'Galatians' }), smartSetup)
+  assert.equal(merged.projects.length, 2)
+  assert.equal(merged.projects[1].rule.q, 'Galatians')
+  const reordered = { ...smart.rule, filters: [...smart.rule.filters].reverse() }
+  assert.deepEqual(await previewRooms(incoming(reordered), merged), merged)
 })

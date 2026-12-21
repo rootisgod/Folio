@@ -1,6 +1,7 @@
 import { useMemo, useState, useRef } from 'react'
 import {
   Check,
+  ListFilter,
   ChevronRight,
   Globe2,
   Plus,
@@ -19,7 +20,13 @@ export function links(book) {
   return { desktop: 'logosres:' + id, web: 'https://app.logos.com/books/' + encodeURIComponent(book.id) }
 }
 export function Links({ book, small = false }) {
-  const { workspace } = useLibrary()
+  const { workspace, sample } = useLibrary()
+  if (sample)
+    return small ? null : (
+      <p className="sample-note">
+        This is an illustrative entry. Import your library to open books in Logos.
+      </p>
+    )
   const urls = links(book)
   const webFirst = workspace.target === 'web'
   const desktop = (
@@ -190,13 +197,14 @@ function DiscoveryLink({ book, dialog }) {
 }
 
 export function BookDetails({ dialog, close }) {
-  const { lib, workspace, put, navigate, create, inspect, notify, setDialog } = useLibrary()
+  const { lib, workspace, put, navigate, create, inspect, notify, setDialog, sample } = useLibrary()
   const book = lib.byId.get(dialog.id)
   const [fetchImage, setFetchImage] = useState(false)
   const [status, setStatus] = useState('')
   const online = fetchImage || workspace.covers
   const similar = useMemo(() => related(book, lib.books), [book, lib])
   const onDesk = workspace.desk.includes(book.id)
+  const memberships = workspace.projects.filter((p) => !p.rule || p.ids.includes(book.id))
   const jumps = (values, group, display = (v) => v) =>
     values.map((value) => (
       <button key={value} onClick={() => navigate('all', group, { focus: value })}>
@@ -274,9 +282,20 @@ export function BookDetails({ dialog, close }) {
             New Study Shelf
           </button>
         </div>
-        {workspace.projects.length > 0 ? (
+        {memberships.length > 0 ? (
           <div className="memberships">
-            {workspace.projects.map((p) => {
+            {memberships.map((p) => {
+              if (p.rule)
+                return (
+                  <button
+                    className="room-check"
+                    key={p.id}
+                    onClick={() => navigate(p.id)}
+                    title="Open Smart Shelf"
+                  >
+                    <ListFilter style={{ color: p.color }} /> {p.name} <ChevronRight />
+                  </button>
+                )
               const added = p.ids.includes(book.id)
               return (
                 <button
@@ -296,7 +315,7 @@ export function BookDetails({ dialog, close }) {
           <p className="muted">Start a Study Shelf with this book and add others as you go.</p>
         )}
       </section>
-      <SpineEditor book={book} />
+      {!sample && <SpineEditor book={book} />}
       {book.description && (
         <section>
           <p>{book.description}</p>

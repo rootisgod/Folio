@@ -14,7 +14,13 @@ Saved Logos collection imports, tablet layouts, full-text search, cloud accounts
 
 The source is in [prototype](../../prototype/) and the [guide](../../README.md) explains how to open either edition. The default starting point pairs a shelf of actual resources with nine illustrated library sections. The directory and reading table are alternative starting points in Settings. The desktop browser reads the XML locally.
 
-Study Shelves can start empty, with a copy of the Working Shelf or with resources about a chosen theme or Bible book. Each Study Shelf stores a selection of resource IDs. Later imports do not automatically add books to it. A reader can add the results of a search or filter across all pages. Clearing the Working Shelf leaves every saved Study Shelf intact.
+Manual Study Shelves can start empty, with a copy of the Working Shelf or with resources about a chosen theme or Bible book. Each stores a selection of resource IDs. A reader can add the results of a search or filter across all pages. Clearing the Working Shelf leaves these selections intact.
+
+Smart Shelves keep the library section, selected group, search and filters as rules. All criteria must match. Recalculate membership against the current library, including after import, restore and changes to the Working Shelf. A rule may match no books yet. Keep rules in both backup formats, alongside a snapshot for older readers. Keep conflicting rules and manual selections separate on merge.
+
+The Library map counts distinct commentary resources assigned to each Bible book by the same subjects and titles used in the Bible books view. Show all 66 books, including gaps. A selected tile opens the matching commentaries. Count one multi-book resource once per covered book and once in the map total.
+
+Offer an optional sample library before importing and in a separate tab from Settings. Use illustrative entries and the bundled spine guide. Changes last only for the sample session. Keep the saved catalogue, workspace and photos separate and disable Logos launch for sample books.
 
 The December export gives a concrete example. Logos lists 50 resources under Tyndale Commentaries, including two companion Bible texts, and a further Exodus commentary under The Tyndale Commentary Series. Both spellings share a design family. The biblical view for Romans identifies 18 resources. The wider reading shelf is a separate suggestion and stays out of the 18-book Study Shelf. Discovery by date includes 155 items starting before 1900, including 15 publication ranges.
 
@@ -24,7 +30,9 @@ Show up to five discovery shelves per page. Rotate the starting shelf in each ca
 
 Use the full catalogue to identify authors, topics, series and publication dates before applying the current section, search or filters. For **A century apart**, pair the earliest and latest dated resources assigned to just one Bible book when their starting years differ by at least 100. Keep each pair or course together where space permits. A reader can open a companion from the book details even if a filter hides it. Saving the filtered view includes only its matches.
 
-The December export produces 28 non-empty discoveries covering 1,644 distinct resources before Working Shelf suggestions. These include 12 century pairs, 163 other works by commentary authors and 39 resources grouped into 11 courses. Personal and community ratings are separate. Electronic publication and last update dates are optional. Never infer acquisition, reading activity or an original composition date from them.
+Compare resource IDs on successive full imports. The first import establishes the baseline. Keep New arrivals until the next import, including across reload and full backup. Show it near the front of Discover when there are matches. Assign Forgotten corners to resources left out of all other catalogue discoveries before filtering.
+
+The December export produces 29 non-empty discoveries covering all 1,693 resources before Working Shelf suggestions. Forgotten corners accounts for 49 of them. These discoveries include 12 century pairs, 163 other works by commentary authors and 39 resources grouped into 11 courses. Personal and community ratings are separate. Electronic publication and last update dates are optional. Never infer acquisition, reading activity or an original composition date from them.
 
 ## Spine guide
 

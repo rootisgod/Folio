@@ -14,6 +14,7 @@ import {
   BookMarked,
   Minus,
   Library,
+  ListFilter,
 } from 'lucide-react'
 import {
   qty,
@@ -36,6 +37,8 @@ import { PageNav, useLibrary, Picker, display, Empty, views } from './ui.jsx'
 import { Rack, useWidth, fit, splitRows } from './shelves.jsx'
 import { Links } from './details.jsx'
 import { Cover } from './bindings.jsx'
+import { ruleFromView } from './smart.js'
+import { describeRule } from './smart-editor.jsx'
 
 function facets(books, key) {
   const counts = new Map()
@@ -224,6 +227,13 @@ export function Browse() {
   }, [selected, scoped, discovery, filtered, groups])
   const canGather =
     !project && !desk && selection.length > 0 && (selected || searching || !!filtersUsed.length)
+  const rule = ruleFromView(nav)
+  function saveRule() {
+    const title = focus
+      ? display(group, focus)
+      : q.trim() || (filtersUsed.length ? display(...filtersUsed[0]) : room?.name)
+    setDialog({ type: 'room', rule, name: (title || '').slice(0, 64) })
+  }
   const grouped = group !== 'all' && !selected
   const widthRef = useRef()
   const width = useWidth(widthRef)
@@ -292,6 +302,7 @@ export function Browse() {
         <div className="title-block">
           <h1>
             {desk && <Library />}
+            {project?.rule && <ListFilter />}
             {scopeLabel}
           </h1>
           <p className={discovery && selected ? 'discovery-summary' : undefined}>
@@ -312,6 +323,12 @@ export function Browse() {
               <>
                 <i />
                 {selected ? discoveryInfo[focus] : 'A new mix each day'}
+              </>
+            )}
+            {project?.rule && (
+              <>
+                <i />
+                Smart Shelf · {describeRule(project.rule)}
               </>
             )}
             {project?.desc && (
@@ -344,12 +361,14 @@ export function Browse() {
           <div className="controls">
             <button className="btn light" onClick={() => editProject(project)}>
               <PenLine />
-              Edit shelf
+              {project.rule ? 'Edit Smart Shelf' : 'Edit shelf'}
             </button>
-            <button className="btn" onClick={() => setDialog({ type: 'add', id: place })}>
-              <Plus />
-              Add books
-            </button>
+            {!project.rule && (
+              <button className="btn" onClick={() => setDialog({ type: 'add', id: place })}>
+                <Plus />
+                Add books
+              </button>
+            )}
           </div>
         )}
         {desk && base.length > 0 && (
@@ -363,21 +382,33 @@ export function Browse() {
             </button>
           </div>
         )}
-        {canGather && (
-          <div className="controls">
-            <button
-              className="btn"
-              onClick={() =>
-                setDialog({
-                  type: 'collect',
-                  ids: selection.map((b) => b.id),
-                  name: focus ? display(group, focus) : q.trim(),
-                })
-              }
-            >
-              <BookPlus />
-              Add {qty(selection.length)} to Study Shelf
-            </button>
+        {(canGather || rule) && (
+          <div className="controls shelf-controls">
+            {rule && (
+              <button
+                className="btn light"
+                title="Save the current search and filters as a shelf that updates automatically"
+                onClick={saveRule}
+              >
+                <ListFilter />
+                Save Smart Shelf
+              </button>
+            )}
+            {canGather && (
+              <button
+                className="btn"
+                onClick={() =>
+                  setDialog({
+                    type: 'collect',
+                    ids: selection.map((b) => b.id),
+                    name: focus ? display(group, focus) : q.trim(),
+                  })
+                }
+              >
+                <BookPlus />
+                Add {qty(selection.length)} to Study Shelf
+              </button>
+            )}
           </div>
         )}
         {searching && (
@@ -505,7 +536,9 @@ export function Browse() {
           icon={project ? BookMarked : desk ? Library : Search}
           title={
             project && !base.length
-              ? 'Your Study Shelf is ready'
+              ? project.rule
+                ? 'No matches yet'
+                : 'Your Study Shelf is ready'
               : desk && !base.length
                 ? 'Your Working Shelf is empty'
                 : !base.length
@@ -515,7 +548,11 @@ export function Browse() {
                     : 'No books grouped here'
           }
           action={
-            project && !base.length ? (
+            project?.rule && !base.length ? (
+              <button className="btn light" onClick={() => editProject(project)}>
+                <ListFilter /> Change filters
+              </button>
+            ) : project && !base.length ? (
               <button className="btn" onClick={() => setDialog({ type: 'add', id: place })}>
                 <Plus />
                 Choose books
@@ -538,7 +575,9 @@ export function Browse() {
           {desk && !base.length
             ? 'Drag a spine onto Working Shelf to set it aside. Save the books as a Study Shelf whenever you like.'
             : project && !base.length
-              ? 'Choose books from your library, or drag a spine onto this shelf in the sidebar.'
+              ? project.rule
+                ? 'Matching books will appear automatically the next time you import your library.'
+                : 'Choose books from your library, or drag a spine onto this shelf in the sidebar.'
               : !filtered.length
                 ? 'Try fewer filters or a shorter search.'
                 : 'Choose another view to see books with different metadata.'}
@@ -592,14 +631,16 @@ export function Browse() {
                   </span>
                 </button>
                 <Links book={b} small />
-                <button
-                  className="icon-btn"
-                  aria-label={'Remove ' + b.title}
-                  title="Remove"
-                  onClick={() => put(place, b.id, false)}
-                >
-                  <X />
-                </button>
+                {!project?.rule && (
+                  <button
+                    className="icon-btn"
+                    aria-label={'Remove ' + b.title}
+                    title="Remove"
+                    onClick={() => put(place, b.id, false)}
+                  >
+                    <X />
+                  </button>
+                )}
               </div>
             ))}
         </section>

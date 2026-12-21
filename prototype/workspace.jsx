@@ -76,8 +76,8 @@ export function ReviewBackup({ backup, cancel }) {
       {replacing && (
         <p className="notice">
           <AlertTriangle />
-          This replaces your library, Study Shelves, Working Shelf, photos and settings. Cancel and save
-          a full backup first if you want to keep your current setup.
+          This replaces your library, Study Shelves, Working Shelf, photos and settings. Cancel and save a
+          full backup first if you want to keep your current setup.
         </p>
       )}
       {error && (
@@ -149,7 +149,7 @@ export function Transfer({ review }) {
       {!rooms ? (
         <>
           <p className="muted">
-            Save your catalogue, Study Shelves, Working Shelf, settings and spine photos in one .folio file.
+            Save your catalogue, shelves, Smart Shelf rules, settings and spine photos in one .folio file.
             Keep it private as it isn’t encrypted.
           </p>
           <div className="controls">
@@ -177,9 +177,9 @@ export function Transfer({ review }) {
       ) : (
         <>
           <p>
-            Merge Study Shelves with the same name and keep the books already on them? You’ll have{' '}
-            {qty(rooms.projects.length)} {rooms.projects.length === 1 ? 'Study Shelf' : 'Study Shelves'} and{' '}
-            {count(rooms.desk.length)} on your Working Shelf.
+            Merge books on Study Shelves with the same name? Different Smart Shelf rules stay separate. You’ll
+            have {qty(rooms.projects.length)} {rooms.projects.length === 1 ? 'Study Shelf' : 'Study Shelves'}{' '}
+            and {count(rooms.desk.length)} on your Working Shelf.
           </p>
           <div className="controls">
             <button

@@ -6,13 +6,15 @@ Browse your Logos library on virtual bookshelves. Find a commentary by its spine
 
 Folio runs in a desktop browser. Both versions start with empty shelves. Your browser reads your Logos export on your computer and saves your setup there.
 
+**[Try the sample library](https://rootisgod.github.io/Folio/#sample)** or choose **Explore sample library** on the welcome screen. Open **Library map**, pick *Romans* and try **Save Smart Shelf**. The example catalogue has illustrative entries and a few sample shelves. Changes disappear when you leave. Choose **Exit sample** to return to your own library or import your XML.
+
 ## Quick start
 
 1. **Open [Folio](https://rootisgod.github.io/Folio/).** To use it offline, download the ZIP instead. On Windows, right-click `Folio.zip` and choose **Extract All**. On a Mac, double-click the ZIP. Put the extracted file in a folder you’ll keep and double-click `Folio.html`.
 2. **Export your books from Logos.** In the Logos desktop app, open **Library**, clear all filters and select all your books. Choose **⋮ → Print/Export → Spreadsheet (Excel, etc.)** and save the [XML spreadsheet](https://community.logos.com/forums/topic/202863/export-library-to-excel/). If you see a choice of formats, select **XML**. Folio needs a file ending in `.xml`.
 3. **Fill your shelves.** Drop the `.xml` file onto Folio, check the book count and choose **Open library**. Select a spine to see its details, then open the book in Logos on the web or desktop.
 
-Already have a `.folio` file? Choose **Restore a backup** on the welcome screen. To look around first, choose **Explore the spine guide before importing**.
+Already have a `.folio` file? Choose **Restore a backup** on the welcome screen. After importing, you can open **Settings → Explore sample library** in a separate tab.
 
 The six books stacked on the left are your menu. The current view is gold. Open **Library sections** to see the nine sections and their book counts, or **Browse by** to explore Bible books, topics, themes, book types, series and authors. **Import library** and **Settings** are at the bottom of the sidebar.
 
@@ -22,6 +24,8 @@ The six books stacked on the left are your menu. The current view is gold. Open 
 
 Choose **Discover** for up to five shelves per page. The mix changes each day. **Shuffle** brings different shelves and books forward. Open **All discoveries** to search the shelf names and descriptions. Only shelves with matches appear.
 
+- **Forgotten corners** gathers books that the other catalogue discoveries missed. It checks the whole library before you filter.
+- **New arrivals** shows books added since the previous import. Your first import sets the starting point. After that, look for the new arrivals link at the top of the overview. Changes to an existing title don’t count. Importing the same book list again clears this shelf.
 - **A century apart** puts two titles about the same Bible book side by side. Look for the publication years on the brass label. Click either spine to find its companion.
 - **Beyond the commentary** shows what else your commentary authors wrote. Open a book to find a commentary by the same author.
 - **Highly rated standalones** finds books outside a series with a Logos community rating of at least four out of five. **More by your favourites** uses your own ratings to suggest other books by those authors.
@@ -30,6 +34,14 @@ Choose **Discover** for up to five shelves per page. The mix changes each day. *
 Open a shelf, narrow it with **Filters**, then choose **Add to Study Shelf** to keep the matching books across all pages. Putting books on the **Working Shelf** also brings up related suggestions in Discover.
 
 **Recently updated** uses the last 30 days of updates recorded in the export. **A century to digital** compares publication and electronic publication years. Older Folio libraries may lack these dates. Import your full XML again to include them. The export provides no reading history or purchase dates.
+
+## Find commentaries with the library map
+
+Open **Browse by → Library map**. Each of the 66 Bible books shows how many commentaries Folio can match to it. Darker tiles mark fuller shelves. Select a tile to see the books behind the count.
+
+Folio checks Logos subjects first, then titles. A volume covering several Bible books can appear on several tiles. Whole-Bible works and other commentaries without a specific match are still in **Library sections → Commentaries**.
+
+![Folio’s sample library map, with darker tiles for fuller shelves and hatched tiles for gaps](docs/images/folio-library-map.png)
 
 ## Set books aside for a study
 
@@ -41,6 +53,12 @@ Folio groups books into **Library sections** automatically. Use your **Working S
 
 To start with a whole theme, choose **New Study Shelf** and pick a theme such as *Prayer & worship* under **Start with**. Folio suggests a name and previews the matching books. You can change the name, add or remove books later, and put a book on several shelves.
 
+### Keep a shelf up to date
+
+Choose **Save Smart Shelf** after a search, a filter or a selection on the map. For example, choose *Romans* on the map to keep a shelf of Romans commentaries. Check the preview, name your shelf and choose **Create Smart Shelf**. Folio checks the rules against every new import.
+
+You can also choose **New Study Shelf → Smart Shelf** and set your own rules. In a long list of topics or authors, type part of a name to find it. A book must match all the rules. A shelf with no matches can wait for future imports. Open **Edit Smart Shelf** to change the search or filters. Use **Choose books** when you want to add or remove individual books yourself.
+
 Try **Shuffle shelf** for a fresh selection or **Browse by → Series** to see matching volumes together. Search with **Ctrl K** on Windows or **Cmd K** on Mac. Select **On original shelves** to see matches among neighbouring books.
 
 ## Keep your library safe
@@ -49,9 +67,9 @@ Folio saves your setup in the browser on this computer. Reopen the same file or 
 
 **Switching between the website and the offline copy?** They keep separate libraries. On the website, choose **Download offline ZIP** on the welcome screen or in **Settings**. The ZIP always starts empty. To bring your books and shelves across, save a full backup in the version you use now, then restore it in the other one.
 
-- **Make a backup.** Choose **Settings → Save full backup**. Keep the downloaded `.folio` file somewhere private. It includes your catalogue, tags, ratings, Study Shelves, Working Shelf, preferences, series choices and uploaded spine photos. It isn’t encrypted.
+- **Make a backup.** Choose **Settings → Save full backup**. Keep the downloaded `.folio` file somewhere private. It includes your catalogue, new arrivals, tags, ratings, Study Shelves, Smart Shelf rules, Working Shelf, preferences, series choices and uploaded spine photos. It isn’t encrypted.
 - **Move to another computer.** Open a fresh copy of Folio and choose **Restore a backup**. In an existing library use **Settings → Restore**. Check the date and counts before confirming. **Replace setup** overwrites the current setup. Cancel and back it up first if you want to keep both.
-- **Combine shelves.** Choose **Settings → Save shelves only**. In the other library, choose **Settings → Restore**, select the JSON file and choose **Merge backup**. Your Working Shelf and any Study Shelves with matching names gain the missing books. Older Folio JSON backups work too.
+- **Combine shelves.** Choose **Settings → Save shelves only**. In the other library, choose **Settings → Restore**, select the JSON file and choose **Merge backup**. The Working Shelf and manual shelves with matching names gain the missing books. Smart Shelves use the receiving library’s books. If a name clashes with a different rule or a manual shelf, Folio keeps both. Older Folio JSON backups work too.
 - **Update the book list.** Export your full Logos library again and choose **Import library** in Folio. Check the changes before replacing the catalogue. A filtered export can remove titles from the shelves. Folio remembers where to put them if they return.
 
 Folio organises your catalogue. Book text and access stay with Logos. Keep your original XML separately. Backups are manual, so save a fresh one before switching computers or updating Folio.

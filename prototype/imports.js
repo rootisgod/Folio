@@ -1,4 +1,5 @@
 import { gunzipSync } from 'fflate'
+import { shelfDefinitions } from './smart.js'
 // Read only metadata. Imported values never become markup, URLs or executable rules.
 const ss = 'urn:schemas-microsoft-com:office:spreadsheet'
 const key = (text) =>
@@ -171,9 +172,9 @@ export async function startup() {
   const bytes = Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0))
   return { ...parseLibrary(decode(gunzipSync(bytes))), name: example, warning }
 }
-export async function commitLibrary(next) {
+export async function commitLibrary({ name, records, arrivals }) {
   localStorage.setItem(profile + '-imported', '1')
-  await storage('catalogue', true, (store) => store.put({ name: next.name, records: next.records }, 'latest'))
+  await storage('catalogue', true, (store) => store.put({ name, records, arrivals }, 'latest'))
 }
 export function getArtwork() {
   return storage('artwork', false, (store) => store.getAll())
@@ -203,7 +204,7 @@ export async function storeSpine(id, file) {
 // Keep the current profile until the new catalogue and every photo have been written.
 // If browser settings cannot be saved, abort both IndexedDB stores together.
 export async function restoreSetup({ library, workspace, artwork }) {
-  const next = JSON.stringify(workspace)
+  const next = JSON.stringify({ ...workspace, projects: shelfDefinitions(workspace.projects) })
   const imported = profile + '-imported'
   await transaction(['catalogue', 'artwork'], true, (tx) => {
     const images = tx.objectStore('artwork')
@@ -231,15 +232,4 @@ export async function restoreSetup({ library, workspace, artwork }) {
       }
     }
   })
-}
-export function compare(before, after) {
-  const old = new Map(before.map((b) => [b.id, b]))
-  let added = 0,
-    updated = 0
-  for (const b of after) {
-    if (!old.has(b.id)) added++
-    else if (JSON.stringify(old.get(b.id)) !== JSON.stringify(b)) updated++
-    old.delete(b.id)
-  }
-  return { added, updated, removed: old.size }
 }

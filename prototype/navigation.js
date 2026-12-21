@@ -3,7 +3,6 @@
 import { groupNames, rooms, scripture, discoveryLabel } from './catalogue.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-const session = crypto.randomUUID()
 const defaultGroup = (place) => (place === 'commentaries' ? 'series' : 'all')
 function state(place = 'home', group = defaultGroup(place), extra = {}) {
   return { place, group, filters: {}, page: 0, q: '', focus: '', locate: '', context: false, ...extra }
@@ -11,6 +10,7 @@ function state(place = 'home', group = defaultGroup(place), extra = {}) {
 function address(nav) {
   const { place, group, focus } = nav
   if (place === 'home') return '#home'
+  if (place === 'map') return '#library-map'
   if (place === 'spines') return '#spines' + (focus ? '/' + encodeURIComponent(focus) : '')
   if (place === 'search') return '#search'
   const prefix = place === 'all' ? '' : place === 'desk' ? 'working-shelf/' : place + '/'
@@ -22,6 +22,7 @@ function start(lib, projects) {
     const parts = location.hash.slice(1).split('/').map(decodeURIComponent)
     const [head, tail] = parts
     if (!head || head === 'home') return home
+    if (head === 'library-map') return { nav: state('map'), dialog: null }
     if (head === 'spines') return { nav: state('spines', 'all', { focus: tail || '' }), dialog: null }
     if (head === 'book' && lib.byId.has(tail)) return { ...home, dialog: { type: 'book', id: tail } }
     if (['settings', 'import'].includes(head)) return { ...home, dialog: { type: head } }
@@ -42,13 +43,17 @@ function start(lib, projects) {
     const group = Object.hasOwn(groupNames, parts[0]) ? parts.shift() : defaultGroup(place)
     const focus = parts[0] || ''
     const nav = state(place, group, { focus: group === 'discovery' ? discoveryLabel(focus) : focus })
-    const dialog = place.startsWith('project-') && parts[0] === 'add' ? { type: 'add', id: place } : null
+    const dialog =
+      parts[0] === 'add' && projects.some((p) => p.id === place && !p.rule)
+        ? { type: 'add', id: place }
+        : null
     return { nav, dialog }
   } catch {
     return home
   }
 }
-export function useBrowsing(lib, projects) {
+export function useBrowsing(lib, projects, sample) {
+  const [session] = useState(() => crypto.randomUUID())
   const [initial] = useState(() => start(lib, projects))
   const [nav, setNav] = useState(initial.nav)
   const [dialog, setDialog] = useState(initial.dialog)
@@ -59,7 +64,11 @@ export function useBrowsing(lib, projects) {
   currentProjects.current = projects
   function saveEntry(next, level, y = 0, push = false) {
     try {
-      history[push ? 'pushState' : 'replaceState']({ session, nav: next, depth: level, y }, '', address(next))
+      history[push ? 'pushState' : 'replaceState'](
+        { session, nav: next, depth: level, y },
+        '',
+        sample ? '#sample' : address(next)
+      )
       return true
     } catch {
       return false
