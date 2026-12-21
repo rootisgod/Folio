@@ -78,12 +78,17 @@ function seriesChoice(book, choices) {
   return book.series && Object.hasOwn(choices, book.series) ? choices[book.series] : 'auto'
 }
 
+export function protectedSpine(book, photos, choices) {
+  if (photos.has(book.id)) return 'photo'
+  if (seriesChoice(book, choices) !== 'auto') return 'custom'
+  return binding(book).builtIn
+}
+
 export function useSpineSource(book) {
-  const photo = useContext(SpinePhotos).get(book.id)
-  const choice = seriesChoice(book, useContext(BindingChoices))
+  const photos = useContext(SpinePhotos)
+  const source = protectedSpine(book, photos, useContext(BindingChoices))
   const strip = useContext(CoverStrips).get(book.id)
-  const source = photo ? 'photo' : choice !== 'auto' ? 'custom' : binding(book).builtIn
-  return { photo, source, strip: !source && strip }
+  return { photo: photos.get(book.id), source, strip: !source && strip }
 }
 
 function useDesign(book) {

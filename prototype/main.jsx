@@ -6,7 +6,16 @@ import { resolveProjects, shelfDefinitions } from './smart.js'
 import { sampleLibrary } from './sample.js'
 import { LibraryMap } from './library-map.jsx'
 import { useBrowsing } from './navigation.js'
-import { hosted, profile, startup, getArtwork, spineURLs, storeSpine, restoreSetup } from './imports.js'
+import {
+  hosted,
+  profile,
+  startup,
+  getArtwork,
+  getSavedStrips,
+  spineURLs,
+  storeSpine,
+  restoreSetup,
+} from './imports.js'
 import { Mark, Context, useLibrary } from './ui.jsx'
 import { SpinePhotos, BindingChoices } from './bindings.jsx'
 import { CoverStrips, useCoverSession } from './covers.jsx'
@@ -104,6 +113,8 @@ function loadSpace() {
     return defaults
   }
 }
+const stripMap = (rows) => new Map(rows.map((row) => [row.id, { ...row, position: null }]))
+
 function Library({ initial, sample, startSample, exitSample }) {
   const [data, setData] = useState(initial)
   const lib = useMemo(() => catalogue(data.records, data.arrivals), [data])
@@ -113,7 +124,12 @@ function Library({ initial, sample, startSample, exitSample }) {
     [saved.projects, lib, saved.desk]
   )
   const workspace = { ...saved, projects }
-  const coverSession = useCoverSession(workspace.coverSpines)
+  const [savedStrips, setSavedStrips] = useState(() => new Map())
+  const [artworkReady, setArtworkReady] = useState(null)
+  const coverSession = useCoverSession(workspace.coverSpines, savedStrips)
+  function addStrips(rows) {
+    if (rows.length) setSavedStrips((previous) => new Map([...previous, ...stripMap(rows)]))
+  }
   const [warning, setWarning] = useState(initial.warning)
   const browsing = useBrowsing(lib, projects, sample)
   const { nav, dialog, navigate, search, clearQuery, setDialog } = browsing
@@ -122,11 +138,18 @@ function Library({ initial, sample, startSample, exitSample }) {
   useEffect(() => {
     if (sample) return
     let active = true
-    getArtwork()
-      .then((rows) => {
-        if (active) setPhotos(spineURLs(rows))
+    Promise.all([getArtwork(), getSavedStrips()])
+      .then(([rows, strips]) => {
+        if (!active) return
+        setPhotos(spineURLs(rows))
+        setSavedStrips(stripMap(strips))
+        setArtworkReady(true)
       })
-      .catch(() => setWarning('Local artwork is unavailable. Check browser storage permissions.'))
+      .catch(() => {
+        if (!active) return
+        setArtworkReady(false)
+        setWarning('Local artwork is unavailable. Check browser storage permissions.')
+      })
     return () => {
       active = false
     }
@@ -262,6 +285,8 @@ function Library({ initial, sample, startSample, exitSample }) {
     await restoreSetup(backup)
     for (const url of photos.values()) URL.revokeObjectURL(url)
     setPhotos(spineURLs(backup.artwork))
+    setSavedStrips(stripMap(backup.strips))
+    setArtworkReady(true)
     setWorkspace({ ...defaults, ...backup.workspace, projects: shelfDefinitions(backup.workspace.projects) })
     if (comparison) compareLayout(null)
     replace(backup.library)
@@ -295,6 +320,8 @@ function Library({ initial, sample, startSample, exitSample }) {
     exitSample,
     workspace,
     coverSession,
+    artworkReady,
+    addStrips,
     photos,
     changeSpine,
     lib,

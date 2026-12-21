@@ -24,6 +24,7 @@ function start(lib, projects) {
     if (!head || head === 'home') return home
     if (head === 'library-map') return { nav: state('map'), dialog: null }
     if (head === 'spines') return { nav: state('spines', 'all', { focus: tail || '' }), dialog: null }
+    if (head === 'refresh-spines') return { ...home, dialog: { type: 'refresh' } }
     if (head === 'book' && lib.byId.has(tail)) return { ...home, dialog: { type: 'book', id: tail } }
     if (['settings', 'import'].includes(head)) return { ...home, dialog: { type: head } }
     if (head === 'new-study-shelf' || head === 'new-room') {

@@ -21,11 +21,21 @@ const options = {
   target: ['chrome112', 'safari17', 'firefox120'],
   legalComments: 'inline',
 }
+// Keep SQLite and its worker inside the hashed script, even in the single-file
+// edition. The browser only creates the worker when a reader chooses a file.
+const worker = await build({
+  ...options,
+  entryPoints: ['prototype/refresh-worker.js'],
+  loader: { '.wasm': 'binary' },
+  define: { 'import.meta.url': 'self.location.href' },
+})
+const refreshWorker = gzipSync(worker.outputFiles[0].contents).toString('base64')
 async function bundle(hosted) {
   const { outputFiles } = await build({
     ...options,
     entryPoints: hosted ? ['prototype/main.jsx'] : ['prototype/main.jsx', 'prototype/spines/standalone.jsx'],
     loader: { '.png': hosted ? 'file' : 'dataurl', '.woff2': 'dataurl' },
+    define: { FOLIO_REFRESH_WORKER: JSON.stringify(refreshWorker) },
     assetNames: '[name]',
   })
   return Object.fromEntries(outputFiles.map((file) => [basename(file.path), file]))
@@ -42,7 +52,11 @@ const licences = await Promise.all(
     'react',
     'react-dom',
     'fflate',
-  ].map(async (name) => name + '\n' + (await readFile('node_modules/' + name + '/LICENSE', 'utf8')))
+    '@sqlite.org/sqlite-wasm',
+  ].map(async (name) => {
+    const license = name === '@sqlite.org/sqlite-wasm' ? 'LICENSE.md' : 'LICENSE'
+    return name + '\n' + (await readFile('node_modules/' + name + '/' + license, 'utf8'))
+  })
 )
 // The curated starting selection only ships in the personal edition.
 const opening =
@@ -53,7 +67,7 @@ function html({ data = '', entry = 'main', site } = {}) {
   const script = files[entry + '.js'].text.replaceAll(/<\/script/gi, '<\\/script')
   const hash = createHash('sha256').update(script).digest('base64')
   const meta = site
-    ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://covers.logoscdn.com">
+    ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-${hash}' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://covers.logoscdn.com">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%232b1e18' width='32' height='32' rx='7'/%3E%3Cpath fill='none' stroke='%23efca82' stroke-width='2' stroke-linejoin='round' d='M16 25Q11 21 5 21V8Q11 8 16 12Q21 8 27 8V21Q21 21 16 25V12'/%3E%3C/svg%3E">
 <meta name="description" content="Browse your Logos library on virtual bookshelves. Open an XML export in your desktop browser or download Folio to use offline.">`
     : '<meta name="robots" content="noindex,nofollow">'

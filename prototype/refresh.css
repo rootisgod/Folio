@@ -1,0 +1,108 @@
+.refresh-dialog {
+  width: min(545px, 95vw);
+}
+.refresh-library {
+  color: #936528;
+  font-size: 12px;
+  font-weight: 620;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+.refresh-dialog .file-drop {
+  margin: 17px 0;
+  padding: 22px 10px;
+}
+.refresh-dialog .delta {
+  margin: 18px 0 8px;
+}
+.refresh-dialog details {
+  font-size: 13px;
+  color: var(--pine);
+}
+.refresh-dialog summary {
+  font-weight: 620;
+  padding: 5px 0;
+}
+.refresh-dialog code {
+  display: block;
+  user-select: all;
+  padding: 8px 12px;
+  border-radius: 4px;
+  color: var(--ink);
+  background: #efe8db;
+}
+.refresh-dialog .refresh-private {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+}
+.refresh-private svg {
+  color: var(--pine);
+}
+.refresh-dialog progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  accent-color: var(--pine);
+}
+.refresh-count {
+  margin: 20px 0 6px;
+  font-size: 13px;
+  color: var(--pine);
+}
+.refresh-stats {
+  margin: 20px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--line);
+  overflow: hidden;
+}
+.refresh-stats div {
+  background: var(--paper);
+  padding: 12px 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.refresh-stats dt {
+  font-size: 13px;
+  color: var(--neutral);
+}
+.refresh-stats dd {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 580;
+  line-height: 1.25;
+}
+.refresh-dialog ul {
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  max-height: 180px;
+}
+.refresh-dialog li {
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  padding: 6px 3px;
+  overflow-wrap: anywhere;
+}
+.refresh-dialog li small {
+  display: block;
+  color: var(--neutral);
+}
+.refresh-preview {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: linear-gradient(0deg, #e6dac6, transparent 80%);
+  box-shadow:
+    0 3px 0 #775039,
+    0 5px 0 #ac8461;
+  margin: 4px auto 24px;
+  overflow: hidden;
+}

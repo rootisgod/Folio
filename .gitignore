@@ -1,5 +1,7 @@
 node_modules/
 /libraries/
+catalog.db
+catalog.db-*
 Folio-rooms-*.json
 Folio-shelves-*.json
 *.folio

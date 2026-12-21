@@ -285,6 +285,7 @@
 }
 .sidebar footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   border-top: 1px solid #c29a655c;
   margin: 0 22px 0 17px;
@@ -299,6 +300,9 @@
   border-radius: 5px;
   font-size: 13px;
   font-weight: 510;
+}
+.sidebar footer .refresh-spines {
+  flex-basis: 100%;
 }
 .sidebar footer svg:not(.spine-art),
 .shelf-heading svg:not(.spine-art) {

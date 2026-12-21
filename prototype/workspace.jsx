@@ -3,7 +3,7 @@ import { AlertTriangle, Download, FileArchive, Upload } from 'lucide-react'
 import { useLibrary } from './ui.jsx'
 import { count, qty } from './catalogue.js'
 import { BackupError, createBackup, createRoomsBackup, previewRooms, readBackup } from './backup.js'
-import { checkSpine, getArtwork } from './imports.js'
+import { checkSpine, getArtwork, getSavedStrips } from './imports.js'
 
 function download(file, name) {
   const link = document.createElement('a')
@@ -28,7 +28,7 @@ export function ReviewBackup({ backup, cancel }) {
   const { data, restore, workspace: current, photos } = useLibrary()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const { workspace, library, artwork, savedAt } = backup
+  const { workspace, library, artwork, savedAt, strips } = backup
   const replacing = !!(data.records.length || current.projects.length || current.desk.length || photos.size)
   const date = new Date(savedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
   async function confirm() {
@@ -70,14 +70,15 @@ export function ReviewBackup({ backup, cancel }) {
         </div>
       </div>
       <p>
-        Includes your settings and series designs.
+        Includes your settings and series designs
+        {strips.length ? ' plus ' + count(strips.length, 'saved local spine') : ''}.
         {workspace.covers && ' Online cover lookup will send book IDs to Logos when you inspect a book.'}
       </p>
       {replacing && (
         <p className="notice">
           <AlertTriangle />
-          This replaces your library, Study Shelves, Working Shelf, photos and settings. Cancel and save a
-          full backup first if you want to keep your current setup.
+          This replaces your library, Study Shelves, Working Shelf, saved spines, photos and settings. Cancel
+          and save a full backup first if you want to keep your current setup.
         </p>
       )}
       {error && (
@@ -111,7 +112,7 @@ export function Transfer({ review }) {
     try {
       const date = new Date().toISOString().slice(0, 10)
       if (full) {
-        const backup = await createBackup(data, workspace, await getArtwork())
+        const backup = await createBackup(data, workspace, await getArtwork(), await getSavedStrips())
         download(backup, 'Folio-' + date + '.folio')
       } else {
         download(createRoomsBackup(workspace), 'Folio-shelves-' + date + '.json')
@@ -149,8 +150,8 @@ export function Transfer({ review }) {
       {!rooms ? (
         <>
           <p className="muted">
-            Save your catalogue, shelves, Smart Shelf rules, settings and spine photos in one .folio file.
-            Keep it private as it isn’t encrypted.
+            Save your catalogue, shelves, Smart Shelf rules, settings, local spine colours and photos in one
+            .folio file. Keep it private as it isn’t encrypted.
           </p>
           <div className="controls">
             <button className="btn" disabled={busy} onClick={() => save(true)}>

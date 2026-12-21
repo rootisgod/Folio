@@ -179,6 +179,18 @@ export async function commitLibrary({ name, records, arrivals }) {
 export function getArtwork() {
   return storage('artwork', false, (store) => store.getAll())
 }
+// Keep generated strips separate from both the imported 'latest' snapshot
+// and the reader's photos. Older offline copies can still open this profile.
+const stripKeys = () => IDBKeyRange.bound('strip:', 'strip:\uffff')
+export function getSavedStrips() {
+  return storage('catalogue', false, (store) => store.getAll(stripKeys()))
+}
+function putStrips(store, rows) {
+  for (const row of rows) store.put(row, 'strip:' + row.id)
+}
+export function saveStrips(rows) {
+  return storage('catalogue', true, (store) => putStrips(store, rows))
+}
 export function spineURLs(rows) {
   return new Map(rows.map(({ id, file }) => [id, URL.createObjectURL(file)]))
 }
@@ -203,14 +215,17 @@ export async function storeSpine(id, file) {
 
 // Keep the current profile until the new catalogue and every photo have been written.
 // If browser settings cannot be saved, abort both IndexedDB stores together.
-export async function restoreSetup({ library, workspace, artwork }) {
+export async function restoreSetup({ library, workspace, artwork, strips = [] }) {
   const next = JSON.stringify({ ...workspace, projects: shelfDefinitions(workspace.projects) })
   const imported = profile + '-imported'
   await transaction(['catalogue', 'artwork'], true, (tx) => {
     const images = tx.objectStore('artwork')
     images.clear()
     for (const row of artwork) images.put(row, row.id)
-    const last = tx.objectStore('catalogue').put(library, 'latest')
+    const catalogue = tx.objectStore('catalogue')
+    catalogue.delete(stripKeys())
+    putStrips(catalogue, strips)
+    const last = catalogue.put(library, 'latest')
     last.onsuccess = () => {
       try {
         const before = localStorage.getItem(profile)

@@ -1,6 +1,7 @@
 import { strToU8, strFromU8, unzipSync, zipSync } from 'fflate'
 import { colors, fold } from './catalogue.js'
 import { validRule } from './smart.js'
+import { stripHeight } from './cover-sampler.js'
 
 const format = 'folio-backup-v1'
 const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
@@ -8,6 +9,7 @@ const photoPath = (index, type) => 'spines/' + index + '.' + extensions[type]
 const MiB = 1024 * 1024
 const maxBackup = 256 * MiB
 const maxMetadata = 96 * MiB
+const stripLength = Math.ceil((stripHeight * 4) / 3) * 4 // RGBA bytes encoded as base64
 const isString = (value) => typeof value === 'string'
 const isId = (value) => isString(value) && /^[\w.-]+:[\w.:-]+$/.test(value)
 const isList = (items, valid) => Array.isArray(items) && items.every(valid)
@@ -37,7 +39,7 @@ function checkSize(ok) {
   if (!ok)
     throw new BackupError('A full backup can hold up to 256 MB, including up to 96 MB of catalogue data.')
 }
-function checkSetup({ format: version, library, workspace, photos, savedAt, dates = {} }) {
+function checkSetup({ format: version, library, workspace, photos, savedAt, dates = {}, strips = [] }) {
   if (version !== format) throw new BackupError('This version of Folio cannot open that backup.')
   check(isString(savedAt) && Number.isFinite(Date.parse(savedAt)))
   check(isString(library?.name) && Array.isArray(library.records) && library.records.length)
@@ -89,10 +91,26 @@ function checkSetup({ format: version, library, workspace, photos, savedAt, date
   // References to titles absent from the current export are still valuable on reimport.
   check(isList(photos, (p) => isId(p?.id) && isString(p.type) && Object.hasOwn(extensions, p.type)))
   check(distinct(photos.map((p) => p.id)))
+  // A local estimate is exactly one RGBA column and the source image's
+  // fingerprint. Never include database files, cover images or online samples.
+  check(
+    isList(
+      strips,
+      (row) =>
+        isId(row?.id) &&
+        Object.keys(row).length === 3 &&
+        isString(row.digest) &&
+        /^[A-Za-z0-9+/]{43}=$/.test(row.digest) &&
+        isString(row.colours) &&
+        row.colours.length === stripLength &&
+        /^[A-Za-z0-9+/]+$/.test(row.colours)
+    )
+  )
+  check(distinct(strips.map((row) => row.id)))
 }
 
 // Only export the imported metadata. The searchable index and drawings are rebuilt on open.
-export async function createBackup({ name, records, arrivals }, workspace, artwork) {
+export async function createBackup({ name, records, arrivals }, workspace, artwork, strips = []) {
   const entries = {}
   const photos = artwork.map(({ id, file }) => ({ id, type: file.type }))
   // Older readers check the exact keys of each record. They can safely ignore
@@ -116,6 +134,7 @@ export async function createBackup({ name, records, arrivals }, workspace, artwo
     workspace,
     photos,
     dates,
+    strips,
   }
   checkSetup(setup)
   entries['setup.json'] = strToU8(JSON.stringify(setup))
@@ -150,7 +169,7 @@ export async function readBackup(file) {
   check(entries['setup.json'])
   const setup = JSON.parse(strFromU8(entries['setup.json']))
   checkSetup(setup)
-  const { library, workspace, photos, savedAt, dates } = setup
+  const { library, workspace, photos, savedAt, dates, strips = [] } = setup
   if (dates) for (const book of library.records) Object.assign(book, dates[book.id])
   check(seen.size === photos.length + 1)
   const artwork = photos.map(({ id, type }, index) => {
@@ -158,7 +177,7 @@ export async function readBackup(file) {
     check(bytes?.length)
     return { id, file: new Blob([bytes], { type }) }
   })
-  return { library, workspace, artwork, savedAt }
+  return { library, workspace, artwork, savedAt, strips }
 }
 
 // The original JSON format travels between catalogues without replacing either.

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ChevronRight, ListFilter, Map, Plus, Settings2, Upload } from 'lucide-react'
+import { ChevronRight, ListFilter, Map, Plus, RefreshCw, Settings2, Upload } from 'lucide-react'
 import { groupNames, qty, rooms } from './catalogue.js'
 import { Artwork } from './home.jsx'
 import { Mark, useLibrary, views } from './ui.jsx'
@@ -223,6 +223,12 @@ export function SideNav() {
         )}
       </nav>
       <footer>
+        {!sample && (
+          <button className="refresh-spines" onClick={() => setDialog({ type: 'refresh' })}>
+            <RefreshCw />
+            Refresh Spines
+          </button>
+        )}
         <button onClick={sample ? exitSample : () => setDialog({ type: 'import' })}>
           <Upload />
           {sample ? 'Use my library' : 'Import library'}

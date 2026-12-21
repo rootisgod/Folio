@@ -16,7 +16,7 @@ Folio runs in a desktop browser. Both versions start with empty shelves. Your br
 
 Already have a `.folio` file? Choose **Restore a backup** on the welcome screen. After importing, you can open **Settings → Explore sample library** in a separate tab.
 
-The six books stacked on the left are your menu. The current view is gold. Open **Library sections** to see the nine sections and their book counts, or **Browse by** to explore Bible books, topics, themes, book types, series and authors. **Import library** and **Settings** are at the bottom of the sidebar.
+The six books stacked on the left are your menu. The current view is gold. Open **Library sections** to see the nine sections and their book counts, or **Browse by** to explore Bible books, topics, themes, book types, series and authors. [**Refresh Spines**](#refresh-spines-for-your-whole-library), **Import library** and **Settings** are at the bottom of the sidebar.
 
 ![Folio with the Bindery menu, a bookshelf, three saved Study Shelves and nine library sections](docs/images/folio-overview.png)
 
@@ -75,7 +75,7 @@ Folio saves your setup in the browser on this computer. Reopen the same file or 
 
 **Switching between the website and the offline copy?** They keep separate libraries. On the website, choose **Download offline ZIP** on the welcome screen or in **Settings**. The ZIP always starts empty. To bring your books and shelves across, save a full backup in the version you use now, then restore it in the other one.
 
-- **Make a backup.** Choose **Settings → Save full backup**. Keep the downloaded `.folio` file somewhere private. It includes your catalogue, new arrivals, tags, ratings, Study Shelves, Smart Shelf rules, Working Shelf, preferences, series choices and uploaded spine photos. It isn’t encrypted.
+- **Make a backup.** Choose **Settings → Save full backup**. Keep the downloaded `.folio` file somewhere private. It includes your catalogue, new arrivals, tags, ratings, Study Shelves, Smart Shelf rules, Working Shelf, preferences, series choices, saved local spine colours and uploaded spine photos. It isn’t encrypted.
 - **Move to another computer.** Open a fresh copy of Folio and choose **Restore a backup**. In an existing library use **Settings → Restore**. Check the date and counts before confirming. **Replace setup** overwrites the current setup. Cancel and back it up first if you want to keep both.
 - **Combine shelves.** Choose **Settings → Save shelves only**. In the other library, choose **Settings → Restore**, select the JSON file and choose **Merge backup**. The Working Shelf and manual shelves with matching names gain the missing books. Smart Shelves use the receiving library’s books. If a name clashes with a different rule or a manual shelf, Folio keeps both. Older Folio JSON backups work too.
 - **Update the book list.** Export your full Logos library again and choose **Import library** in Folio. Check the changes before replacing the catalogue. A filtered export can remove titles from the shelves. Folio remembers where to put them if they return.
@@ -89,7 +89,26 @@ Folio organises your catalogue. Book text and access stay with Logos. Keep your 
 - **Spine artwork** in a book’s details lets you change the design for a series or use a photo for one spine. Choose an upright JPG, PNG or WebP up to 8 MB. Your photo takes priority.
 - **Spine guide** shows the illustrated designs and their reference volumes, including sets you don’t own. Search by name, initials, book, author or colour. A *cover study* estimates the spine from the jacket. Colours and lettering vary by edition.
 
-### Cover images and spine colours
+### Refresh Spines for your whole library
+
+Use the covers that Logos desktop has already saved on your computer. This works on the website and in the offline HTML file, even with online cover lookup switched off.
+
+1. Import your full library XML into Folio. Quit Logos so its catalogue is up to date.
+2. Click **Refresh Spines** at the bottom left of Folio.
+3. Find your Logos data folder using the paths below. Open your profile folder, then **LibraryCatalog**. Drag `catalog.db` onto the dialog or click **Choose catalog.db** to select it.
+
+| Computer | Where to look |
+| --- | --- |
+| [Mac](https://community.logos.com/forums/topic/171277-alfred-mac-integration/) | In Finder, press **Shift + Command + G** and paste `~/Library/Application Support/Logos4/Data/`. |
+| [Windows](https://community.logos.com/forums/topic/233843-logos-library-reporter-revived-after-10-years/page/2/) | In File Explorer, enter `%LOCALAPPDATA%\Logos\Data\` in the address bar. |
+
+The profile folder usually has a random-looking name. If you have more than one, choose the profile you exported from. Keep the database private. Folio reads it locally without modifying it, uploading it or looking up covers online.
+
+Folio checks every book, including books outside the current search or shelf. Built-in designs, your series choices, personal photos and current manual adjustments are protected. Folio can read JPEG, PNG and WebP covers up to 8 MB. Expand the results to see which covers were missing or unreadable. Those books keep their previous spines.
+
+**Cancel** keeps completed batches. Choose **Resume** to continue, or select the file again after reopening Folio. For new books, import a fresh full XML export and repeat **Refresh Spines** with the latest catalogue. Folio only draws new or changed covers. The saved colours stay in this browser and travel with a full backup. The original covers and database stay out of the backup.
+
+### Online cover images and spine colours
 
 **Look up cover images** is on by default for new setups. Turn it off when reviewing your XML import or in **Settings**. Folio keeps your saved preference. With it off, you can still choose **Look up cover on Logos** for an individual book.
 
@@ -99,7 +118,7 @@ Each lookup sends the book’s resource ID to Logos. Your XML stays on your comp
 
 To pick a single strip yourself, choose **Adjust colours**. Drag on the cover or use the arrow keys to preview a position. **Reset** previews the automatic estimate again. Choose **Apply colours** to update the shelf, **Cancel** to keep the previous estimate or **Restore illustrated spine** to go back to Folio’s artwork. Adjusting colours uses the same image and makes no extra requests.
 
-To choose book by book, turn the setting off in **Settings** and select **Use cover colours** under a loaded cover. Estimates last until you reload, change libraries or close the tab. Your settings are saved, and backups exclude fetched covers and estimates.
+To choose book by book, turn the setting off in **Settings** and select **Use cover colours** under a loaded cover. Online estimates and manual adjustments last until you reload, change libraries or close the tab. Your settings are saved. Online lookups leave saved local spine colours intact, and backups exclude online covers and temporary estimates.
 
 If you only see **Cover from Logos** under a cover, you’re running an older version. Reload the website or download the latest ZIP. If you use the offline file, save a [full backup](#keep-your-library-safe) before replacing it.
 
@@ -125,7 +144,7 @@ If you only see **Cover from Logos** under a cover, you’re running an older ve
 
 The download above is ready to use. These instructions are for people changing the app.
 
-With a current Node.js installation, run the following commands in the repository folder. In Windows PowerShell you can use `npm.cmd` in place of `npm`.
+With Node.js 22 or newer, run the following commands in the repository folder. In Windows PowerShell you can use `npm.cmd` in place of `npm`.
 
 ```sh
 npm ci
@@ -153,7 +172,9 @@ This project publishes from the root of the [`gh-pages` branch](https://github.c
 
 The hosting provider handles page and asset requests. Folio reads XML and backups locally. [GitHub Pages logs visitor IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). For an entirely local copy, extract the offline ZIP and open `Folio.html`.
 
-The catalogue and spine photos use IndexedDB. Study Shelves, the Working Shelf and settings use browser local storage. A full backup is a ZIP archive with a `.folio` extension. The current limits are 256 MB of uncompressed data, including up to 96 MB of metadata.
+The catalogue, spine photos and saved local colours use IndexedDB. Study Shelves, the Working Shelf and settings use browser local storage. A full backup is a ZIP archive with a `.folio` extension. The current limits are 256 MB of uncompressed data, including up to 96 MB of metadata.
+
+The build embeds a worker with [SQLite WebAssembly](https://sqlite.org/wasm/doc/trunk/api-oo1.md). It opens the selected file read-only and joins `Records` and `Images` on `RecordId`. The cache holds a Logos resource ID, a SHA-256 fingerprint of the cover bytes and a 1 × 81 colour strip. The worker ignores `ImageUri`. Both editions use the same local reader and require no database server.
 
 ### Design references and project notes
 

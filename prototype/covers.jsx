@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { stripHeight } from './cover-sampler.js'
 
 // Only the details panel asks for covers. Keep a small set of recent responses,
 // including misses, so returning from a related book needs no second request.
@@ -75,100 +76,44 @@ function coverLookup() {
   }
 }
 
-function surface(width, height) {
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  return canvas.getContext('2d')
-}
-
-// Logos covers are drawable but not readable. Darken and lighten compute the
-// smaller and larger channel values entirely in the browser's compositor.
-// median(a,b,c) = max(min(a,b), min(max(a,b),c)).
-function median(image, width, offsets) {
-  const { height } = image
-  const low = surface(width, height)
-  const high = surface(width, height)
-  if (!low || !high) return null
-  function paint(ctx, sample, mode) {
-    ctx.globalCompositeOperation = mode
-    ctx.drawImage(image, ...offsets[sample])
-  }
-  paint(low, 0, 'source-over')
-  paint(low, 1, 'darken')
-  paint(high, 0, 'source-over')
-  paint(high, 1, 'lighten')
-  paint(high, 2, 'darken')
-  low.globalCompositeOperation = 'lighten'
-  low.drawImage(high.canvas, 0, 0)
-  return low.canvas
-}
-
-export function sampleCover(image, position = null) {
-  const { naturalWidth: width, naturalHeight: height } = image
-  if (position !== null) {
-    // Keep the exact column the reader picked, even at either edge.
-    const ctx = surface(1, Math.min(320, height))
-    if (!ctx) return null
-    ctx.imageSmoothingEnabled = false
-    ctx.drawImage(image, Math.round(((width - 1) * position) / 100), 0, 1, height, 0, 0, 1, ctx.canvas.height)
-    return { canvas: ctx.canvas, position }
-  }
-
-  // Reduce groups of three across the jacket at every height.
-  // This rejects isolated trim and lettering while keeping the jacket's bands.
-  const ctx = surface(27, 81)
-  if (!ctx) return null
-  // The cover preview uses paper behind transparent artwork.
-  ctx.fillStyle = '#f8f6f0'
-  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-  ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(image, 0, 0, ctx.canvas.width, ctx.canvas.height)
-  let strip = ctx.canvas
-  for (const columns of [9, 3, 1]) {
-    strip = median(strip, columns, [
-      [0, 0],
-      [-columns, 0],
-      [-2 * columns, 0],
-    ])
-    if (!strip) return null
-  }
-  // A horizontal line through a title can cover most of the width. Compare
-  // nearby rows to remove short streaks without rounding off a colour change.
-  const smooth = median(strip, 1, [
-    [0, 0],
-    [0, -1],
-    [0, 1],
-  ])
-  const canvas =
-    smooth &&
-    median(smooth, 1, [
-      [0, 0],
-      [0, -3],
-      [0, 3],
-    ])
-  return canvas && { canvas, position }
-}
+export { sampleCover } from './cover-sampler.js'
 
 export const CoverStrips = createContext(new Map())
 
-export function useCoverSession(automatic) {
+export function useCoverSession(automatic, saved) {
   const [lookup] = useState(coverLookup)
   const [choices, setChoices] = useState(new Map())
-  const update = useCallback((id, strip, manual = true) => {
-    setChoices((previous) => {
-      if (!manual && previous.has(id)) return previous
-      return new Map(previous).set(id, { strip, manual })
-    })
-  }, [])
+  const update = useCallback(
+    (id, strip, manual = true) => {
+      setChoices((previous) => {
+        if (!manual && previous.has(id)) return previous
+        if (strip && strip === saved.get(id)) {
+          const next = new Map(previous)
+          next.delete(id)
+          return next
+        }
+        return new Map(previous).set(id, { strip, manual })
+      })
+    },
+    [saved]
+  )
   const strips = useMemo(() => {
-    const visible = new Map()
+    const visible = new Map(saved)
     for (const [id, choice] of choices) {
-      if (choice.strip && (automatic || choice.manual)) visible.set(id, choice.strip)
+      if (choice.manual && !choice.strip) visible.delete(id)
+      else if (choice.manual || (automatic && !saved.has(id) && choice.strip)) visible.set(id, choice.strip)
     }
     return visible
-  }, [choices, automatic])
-  return { lookup, strips, update, hasChoice: (id) => choices.has(id), reset: () => setChoices(new Map()) }
+  }, [choices, automatic, saved])
+  return {
+    lookup,
+    strips,
+    update,
+    saved,
+    hasChoice: (id) => choices.has(id) || saved.has(id),
+    manual: (id) => choices.get(id)?.manual,
+    reset: () => setChoices(new Map()),
+  }
 }
 
 export function useBookCover(id, lookup, enabled) {
@@ -194,14 +139,21 @@ export function CoverImage({ image }) {
 function CoverStrip({ strip, mask }) {
   const canvas = useRef()
   useLayoutEffect(() => {
-    canvas.current.getContext('2d')?.drawImage(strip.canvas, 0, 0)
+    const ctx = canvas.current.getContext('2d')
+    if (!ctx) return
+    if (strip.canvas) ctx.drawImage(strip.canvas, 0, 0)
+    else {
+      // Decode saved local colours only for spines currently on screen.
+      const pixels = Uint8ClampedArray.from(atob(strip.colours), (c) => c.charCodeAt(0))
+      ctx.putImageData(new ImageData(pixels, 1, stripHeight), 0, 0)
+    }
   }, [strip])
   return (
     <canvas
       className={mask ? 'cover-ink' : 'cover-strip'}
       aria-hidden="true"
       width="1"
-      height={strip.canvas.height}
+      height={strip.canvas?.height ?? stripHeight}
       ref={canvas}
       style={mask ? { maskImage: 'url(#' + mask + ')' } : undefined}
     />

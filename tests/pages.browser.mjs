@@ -6,6 +6,7 @@ import { test } from 'node:test'
 import { unzipSync } from 'fflate'
 import { chromium } from 'playwright-core'
 import { findBrowser } from '../scripts/browser.mjs'
+import { catalog } from './local-catalog.mjs'
 
 const root = new URL('../', import.meta.url)
 const site = new URL('output/pages/', root)
@@ -86,6 +87,22 @@ test('Pages serves an empty library at a project path and keeps imports in this 
   await page.locator('.spine').first().waitFor()
   await page.reload()
   await page.locator('.spine').first().waitFor()
+  // Exercise the embedded SQLite worker under the hosted script policy.
+  // No extra script, WASM, database or cover request can reach the server.
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.getContext('2d').fillRect(0, 0, 300, 150)
+    return canvas.toDataURL().split(',')[1]
+  })
+  await page.getByRole('button', { name: 'Refresh Spines' }).click()
+  await page.locator('dialog input[accept*=".db"]').setInputFiles({
+    name: 'catalog.db',
+    mimeType: 'application/octet-stream',
+    buffer: catalog([['LLS:PRIVATE', Buffer.from(image, 'base64')]]),
+  })
+  await page.getByRole('heading', { name: 'Refresh complete' }).waitFor()
+  await page.getByRole('button', { name: 'Done' }).click()
+  await page.locator('.spine .cover-strip').waitFor()
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await download.waitFor()
   const settings = page.getByRole('dialog')
@@ -93,6 +110,7 @@ test('Pages serves an empty library at a project path and keeps imports in this 
   await settings.getByRole('link', { name: 'Explore sample library' }).click()
   const demo = await demoTab
   await demo.getByRole('heading', { level: 1, name: 'Sample library' }).waitFor({ timeout: 6000 })
+  assert.equal(await demo.getByRole('button', { name: 'Refresh Spines' }).count(), 0)
   await demo.locator('.spine').first().press('w')
   await demo.getByRole('button', { name: 'Exit sample' }).click()
   await demo.getByRole('heading', { level: 1, name: 'My library' }).waitFor()
@@ -103,6 +121,7 @@ test('Pages serves an empty library at a project path and keeps imports in this 
   assert.ok(await settings.isVisible())
   await page.reload()
   await page.locator('.spine').waitFor()
+  await page.locator('.spine .cover-strip').waitFor()
   assert.equal(await page.locator('.spine').getAttribute('data-book'), 'LLS:PRIVATE')
   await page.getByRole('button', { name: /^Working Shelf\s*0$/ }).waitFor()
   assert.ok(requests.includes('/Folio/shelf.png'))

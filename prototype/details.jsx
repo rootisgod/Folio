@@ -206,7 +206,9 @@ const spineLabels = {
 
 function coverCaption(image, source, strip) {
   if (image === undefined) return 'Looking up cover…'
-  const spine = spineLabels[source] || (strip ? 'Estimated spine' : 'Illustrated spine')
+  const spine =
+    spineLabels[source] ||
+    (strip?.colours ? 'Saved local spine' : strip ? 'Estimated spine' : 'Illustrated spine')
   return (image ? 'Logos cover' : 'Cover unavailable') + ' · ' + spine
 }
 
@@ -222,6 +224,8 @@ function BookPreview({ book, children }) {
   // Keep dragging local to the preview. Only Apply changes the shelf.
   const [draft, setDraft] = useState(null)
   const adjustButton = useRef()
+  const saved = coverSession.saved.get(book.id)
+  const automatic = () => saved || sampleCover(image)
   const estimate = !source && workspace.coverSpines && !coverSession.hasChoice(book.id)
   useEffect(() => {
     if (image && estimate) update(book.id, sampleCover(image), false)
@@ -268,7 +272,7 @@ function BookPreview({ book, children }) {
         </div>
         {children}
       </div>
-      {available && (
+      {(available || (saved && !source)) && (
         <div className="cover-status">
           {adjusting ? (
             <>
@@ -276,7 +280,7 @@ function BookPreview({ book, children }) {
               <button
                 className="text-btn"
                 title="Return to automatic cover colours"
-                onClick={() => setDraft(sampleCover(image))}
+                onClick={() => setDraft(automatic())}
               >
                 Reset
               </button>
@@ -290,14 +294,19 @@ function BookPreview({ book, children }) {
           ) : (
             <>
               {!requested ? (
-                <button
-                  className="text-btn cover-request"
-                  onClick={request}
-                  title="Send this resource ID to the Logos cover service"
-                >
-                  <ImageIcon />
-                  Look up cover on Logos
-                </button>
+                <>
+                  {strip?.colours && <span role="status">Saved local spine</span>}
+                  {available && (
+                    <button
+                      className="text-btn cover-request"
+                      onClick={request}
+                      title="Send this resource ID to the Logos cover service"
+                    >
+                      <ImageIcon />
+                      Look up cover on Logos
+                    </button>
+                  )}
+                </>
               ) : (
                 <span role="status">{coverCaption(image, source, strip)}</span>
               )}
@@ -311,15 +320,19 @@ function BookPreview({ book, children }) {
                   Adjust colours
                 </button>
               )}
-              {!source && (strip || image) && (
+              {!source && (strip || image || saved) && (
                 <button
                   className="text-btn"
                   title={
-                    strip ? 'Remove this colour estimate' : 'Use colours from this cover for this session'
+                    strip
+                      ? 'Hide cover colours for this session'
+                      : saved
+                        ? 'Show the local spine again'
+                        : 'Use colours from this cover for this session'
                   }
-                  onClick={() => update(book.id, strip ? null : sampleCover(image))}
+                  onClick={() => update(book.id, strip ? null : automatic())}
                 >
-                  {strip ? 'Restore illustrated spine' : 'Use cover colours'}
+                  {strip ? 'Restore illustrated spine' : saved ? 'Use saved spine' : 'Use cover colours'}
                 </button>
               )}
             </>

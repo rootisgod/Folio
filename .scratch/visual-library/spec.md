@@ -44,7 +44,13 @@ For new setups, offer automatic cover lookup when inspecting one Logos book. Res
 
 When a cover loads, estimate its main colour bands across the jacket as a temporary background for a generic spine. Reduce interference from trim, shadows and lettering. Keep the existing layout and adapt the ink to the light and dark parts of the jacket. Protect recognised books and series, manually chosen designs and photos. Show which spine is in use under the cover.
 
-Enable estimates by default, respect saved preferences and let readers switch them off independently of cover lookup. Readers can preview a single column, reset to the automatic estimate, apply their choice to one book or cancel. Reuse the loaded cover without another lookup. Keep fetched artwork and estimates out of backups, artwork records and guide evidence.
+Enable online estimates by default, respect saved preferences and let readers switch them off independently of cover lookup. Readers can preview a single column, reset to the automatic estimate, apply their choice to one book or cancel. Reuse the loaded cover without another lookup. Keep fetched artwork and online estimates out of backups, artwork records and guide evidence.
+
+**Refresh Spines** works across the current full import, regardless of view, filter, selection or page. Use a reader-selected local Logos `catalog.db` in both the hosted app and the single offline HTML file. Open the database read-only, join Images to Records by RecordId and match the library by ResourceId. Ignore image URLs. Never send a bulk cover request or store the database or cover files.
+
+Skip recognised designs, chosen series bindings, photos and current manual adjustments. Compare the local image bytes with the previous fingerprint before decoding. Generate the same colour bands as for a single cover. Persist just the resource ID, fingerprint and colours for each successful match. Saved colours take precedence over temporary automatic estimates, survive library updates and travel with full backups. Keep previous results when artwork is missing or unreadable.
+
+Report progress and counts for new, changed, unchanged and protected spines, missing covers and unreadable images. Commit batches as the work proceeds. Support cancelling and resuming within the dialog or selecting a fresh file after reopening. Recheck missing and changed artwork and include newly imported books on later runs.
 
 Use at least three different volumes of a series when possible. A single shelf picture can provide several examples. Record what each source shows and distinguish printed spines from front covers. One or two volumes can establish a draft. Count individual works separately. Draw original lettering, motifs and colour blocks. Store the description and source links without distributing reference photos. The [Folio Spines skill](../../skills/folio-spines/SKILL.md) handles new user-supplied examples.
 

@@ -75,6 +75,32 @@ test('cover lookup and estimated spine preferences are independent and optional 
   await assert.rejects(createBackup(library, { ...workspace, coverSpines: 'true' }, []))
 })
 
+test('saved local spine colours are optional, bounded and strictly checked during restore', async () => {
+  const row = {
+    id: 'LLS:ROM',
+    colours: Buffer.alloc(324, 125).toString('base64'),
+    digest: Buffer.alloc(32, 80).toString('base64'),
+  }
+  const saved = await createBackup(library, workspace, [], [row])
+  const setup = JSON.parse(strFromU8(unzipSync(new Uint8Array(await saved.arrayBuffer()))['setup.json']))
+  const repack = () => new Blob([zipSync({ 'setup.json': strToU8(JSON.stringify(setup)) })])
+  assert.deepEqual((await readBackup(saved)).strips, [row])
+  delete setup.strips
+  assert.deepEqual((await readBackup(repack())).strips, [])
+  for (const strips of [
+    null,
+    [row, row],
+    [{ ...row, id: 'bad id' }],
+    [{ ...row, digest: 'x' }],
+    [{ ...row, colours: 'x'.repeat(440) }],
+    [{ ...row, colours: '?'.repeat(432) }],
+    [{ ...row, image: 'unwanted' }],
+  ]) {
+    setup.strips = strips
+    await assert.rejects(readBackup(repack()))
+  }
+})
+
 test('full backups preserve optional discovery dates alongside older records', async () => {
   const data = structuredClone(library)
   data.records.push({

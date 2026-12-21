@@ -58,5 +58,8 @@ The visible edge of a book on a **Shelf**, with the design cues that distinguish
 **Spine design**\
 A reusable pattern of colours, lettering, markings and proportions for a **Series** or an individual work. A reader can override the design for a single **Resource** with a personal photograph.
 
+**Saved spine colours**\
+Colour bands that Folio estimates from a local front cover during **Refresh Spines**. They follow a **Resource** across shelves and library updates. A recognised **Spine design**, a reader’s series choice or a personal photograph takes priority.
+
 **Spine guide**\
 The catalogue of **Spine designs** and their visual references. It includes sets outside the reader’s **Library**.

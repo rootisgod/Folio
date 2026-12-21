@@ -23,6 +23,7 @@ import { binding } from './bindings.jsx'
 import { BindingPreview, fit } from './shelves.jsx'
 import { previewBackup, ReviewBackup, Transfer } from './workspace.jsx'
 import { BookDetails } from './details.jsx'
+import { RefreshSpines } from './refresh.jsx'
 import { smartBooks, validRule } from './smart.js'
 import { SmartEditor } from './smart-editor.jsx'
 import { byStyle, evidence, previewBook } from './spines/registry.js'
@@ -690,8 +691,8 @@ function Preferences({ close }) {
         <label htmlFor="cover-spines">
           Use cover colours for unknown spines
           <small>
-            Estimate colours across each loaded cover for this session. You can adjust them without another
-            lookup. Known designs and photos stay intact.
+            Estimate colours from online covers for this session. Saved local colours, known designs and
+            photos stay intact.
           </small>
         </label>
         <input
@@ -749,10 +750,11 @@ function Preferences({ close }) {
 }
 export function Dialogs() {
   const { dialog, setDialog, modify, sample } = useLibrary()
-  if (!dialog || (sample && ['settings', 'import'].includes(dialog.type))) return null
+  if (!dialog || (sample && ['settings', 'import', 'refresh'].includes(dialog.type))) return null
   const close = () => setDialog(null)
   const props = { dialog, close }
   if (dialog.type === 'book') return <BookDetails key={dialog.id} {...props} />
+  if (dialog.type === 'refresh') return <RefreshSpines close={close} />
   if (dialog.type === 'room') return <ProjectForm {...props} />
   if (dialog.type === 'collect') return <Collect {...props} />
   if (dialog.type === 'selection') return <ReviewSelection close={close} />
