@@ -2,6 +2,7 @@ import { memo, createContext, useContext } from 'react'
 import { digest } from './catalogue.js'
 import { findStyle, palette, testamentOf, printedVolume } from './spines/registry.js'
 import { ReferenceArt } from './spines/patterns.jsx'
+import { CoverImage, CoverStrip, CoverStrips } from './covers.jsx'
 
 // A binding belongs to a resource. Its selection never depends on the current filter or screen position.
 const foil = '#f2d497',
@@ -73,10 +74,21 @@ export function availableStyles(book) {
     sand: 'Ochre paperback',
   }
 }
+function seriesChoice(book, choices) {
+  return book.series && Object.hasOwn(choices, book.series) ? choices[book.series] : 'auto'
+}
+
+export function useSpineSource(book) {
+  const photo = useContext(SpinePhotos).get(book.id)
+  const choice = seriesChoice(book, useContext(BindingChoices))
+  const strip = useContext(CoverStrips).get(book.id)
+  const source = photo ? 'photo' : choice !== 'auto' ? 'custom' : binding(book).builtIn
+  return { photo, source, strip: !source && strip }
+}
+
 function useDesign(book) {
-  const choices = useContext(BindingChoices)
+  const choice = seriesChoice(book, useContext(BindingChoices))
   const art = binding(book)
-  const choice = book.series && Object.hasOwn(choices, book.series) ? choices[book.series] : 'auto'
   const custom = {
     navy: ['panel', '#1b3249', foil],
     wine: ['classic', '#682925', foil],
@@ -185,12 +197,27 @@ export function binding(b) {
     profile.bookWidths?.[b.scriptures[0]] ?? profile.width,
     profile.height,
   ]
-  const [kind, bg, fg, emblem, press, width, h, custom] = reference || specials[b.id] || set?.slice(1) || def
+  const known = reference || specials[b.id] || set?.slice(1)
+  const individual = profile ? profile.single : specials[b.id]
+  const [kind, bg, fg, emblem, press, width, h, custom] = known || def
   const title = custom || readableTitle(b, profile)
   const w = (b.textVolume ? Math.max(29, width - 6) : width) + (b.series ? (b.hash % 5) - 2 : 0)
   const surname = b.authors[0]?.split(',')[0] || ''
   const author = surname.length > 16 ? surname.split(' ').at(-1) : surname
-  const design = { kind, bg, fg, emblem, press, w, h, title, author, profile, accent: colors?.accent }
+  const design = {
+    kind,
+    bg,
+    fg,
+    emblem,
+    press,
+    w,
+    h,
+    title,
+    author,
+    profile,
+    accent: colors?.accent,
+    builtIn: known ? (individual ? 'book' : 'series') : null,
+  }
   covers.set(b, design)
   return design
 }
@@ -251,11 +278,13 @@ function Bands({ y, w, ink }) {
     </g>
   )
 }
-export const SpineArt = memo(function SpineArt({ book: b }) {
+export const SpineArt = memo(function SpineArt({ book: b, preview }) {
   const design = useDesign(b)
-  const photo = useContext(SpinePhotos).get(b.id)
+  const { photo, strip: applied } = useSpineSource(b)
+  const strip = applied && (preview || applied)
   if (photo) return <img className="spine-photo" alt="" draggable={false} src={photo} />
-  const { kind, bg, fg, emblem, press, w, h, title, author } = design,
+  const { kind, bg, emblem, press, w, h, title, author } = design,
+    fg = strip ? '#fff9e9' : design.fg,
     x = w / 2
   const rect = (y, height, fill) => <rect y={y} height={height} width={w} fill={fill} />
   const word = (s, y, size = 12, c = fg, o = {}) => letter(s, x, y, size, w - 6, c, o)
@@ -488,7 +517,7 @@ export const SpineArt = memo(function SpineArt({ book: b }) {
             <Bands y={8} w={w} ink={fg} />
             <Bands y={h - 13} w={w} ink={fg} />
             {emblem ? word(emblem, 29, 11, fg, upper) : <Seal x={x} y={29} c={fg} shape={b.hash % 3} />}
-            {panel && rect(43, h - 88, '#16070364')}
+            {panel && rect(43, h - 88, strip ? '#16070326' : '#16070364')}
             <Bands y={41} w={w} ink={fg} />
             {along(title, author ? x + 5 : x, 53, h - 52, Math.min(17, w * 0.41), fg, {
               caps: panel || title.length < 15,
@@ -543,45 +572,32 @@ export const SpineArt = memo(function SpineArt({ book: b }) {
         )
     }
   return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      width="100%"
-      height="100%"
-      className="spine-art"
-      data-finish={kind === design.profile?.layout ? design.profile.finish : undefined}
-    >
-      {rect(0, h, bg)}
-      {art}
-    </svg>
+    <>
+      {strip && <CoverStrip strip={strip} />}
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        width="100%"
+        height="100%"
+        className="spine-art"
+        data-finish={kind === design.profile?.layout ? design.profile.finish : undefined}
+      >
+        {rect(0, h, strip ? '#1010182d' : bg)}
+        {art}
+      </svg>
+    </>
   )
 })
-export function Cover({ book, online = false, onStatus }) {
+export function Cover({ book, image, children }) {
   const { bg, fg, emblem, press } = useDesign(book)
-  const value = book.id.toLowerCase().replace(':', '_')
   return (
     <div className="cover" style={{ backgroundColor: bg, color: fg }}>
       <span>{emblem || '✦'}</span>
       <strong>{book.title.split(':')[0]}</strong>
       <small>{book.authors[0]?.split(',')[0] || press}</small>
-      {online && /^LLS:/i.test(book.id) && (
-        <img
-          alt=""
-          key={value}
-          src={`https://covers.logoscdn.com/${encodeURIComponent(value)}/cover.jpg`}
-          referrerPolicy="no-referrer"
-          onError={(e) => {
-            e.currentTarget.hidden = true
-            onStatus?.('failed')
-          }}
-          onLoad={(e) => {
-            const ok = e.currentTarget.naturalWidth > 10
-            e.currentTarget.hidden = !ok
-            onStatus?.(ok ? 'available' : 'failed')
-          }}
-        />
-      )}
+      {image && <CoverImage image={image} />}
+      {children}
     </div>
   )
 }

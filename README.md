@@ -12,7 +12,7 @@ Folio runs in a desktop browser. Both versions start with empty shelves. Your br
 
 1. **Open [Folio](https://rootisgod.github.io/Folio/).** To use it offline, download the ZIP instead. On Windows, right-click `Folio.zip` and choose **Extract All**. On a Mac, double-click the ZIP. Put the extracted file in a folder you’ll keep and double-click `Folio.html`.
 2. **Export your books from Logos.** In the Logos desktop app, open **Library**, clear all filters and select all your books. Choose **⋮ → Print/Export → Spreadsheet (Excel, etc.)** and save the [XML spreadsheet](https://community.logos.com/forums/topic/202863/export-library-to-excel/). If you see a choice of formats, select **XML**. Folio needs a file ending in `.xml`.
-3. **Fill your shelves.** Drop the `.xml` file onto Folio, check the book count and choose **Open library**. Select a spine to see its details, then open the book in Logos on the web or desktop.
+3. **Fill your shelves.** Drop the `.xml` file onto Folio and check the book count. Leave **Look up cover images** on to fetch a cover when you open a book’s details, or switch it off to keep book IDs on your computer while browsing. Choose **Open library**. Select a spine to see its details, then open the book in Logos on the web or desktop.
 
 Already have a `.folio` file? Choose **Restore a backup** on the welcome screen. After importing, you can open **Settings → Explore sample library** in a separate tab.
 
@@ -89,7 +89,19 @@ Folio organises your catalogue. Book text and access stay with Logos. Keep your 
 - **Spine artwork** in a book’s details lets you change the design for a series or use a photo for one spine. Choose an upright JPG, PNG or WebP up to 8 MB. Your photo takes priority.
 - **Spine guide** shows the illustrated designs and their reference volumes, including sets you don’t own. Search by name, initials, book, author or colour. A *cover study* estimates the spine from the jacket. Colours and lettering vary by edition.
 
-Folio processes the XML on your computer. **Look up cover on Logos** sends that book’s resource ID to Logos to request a cover. Automatic cover lookup is off by default.
+### Cover images and spine colours
+
+**Look up cover images** is on by default for new setups. Turn it off when reviewing your XML import or in **Settings**. Folio keeps your saved preference. With it off, you can still choose **Look up cover on Logos** for an individual book.
+
+Each lookup sends the book’s resource ID to Logos. Your XML stays on your computer. Importing, browsing, hovering, selecting books and exploring the sample library make no cover requests. Folio waits briefly before a lookup, remembers recent results and starts at most one new request every two seconds per tab.
+
+**Use cover colours for unknown spines** is on by default. When a cover loads, Folio takes a one-pixel strip 6% in from the left to avoid common borders and shadows. It stretches the strip across the spine and keeps the lettering. The note below the cover tells you when Folio has kept a built-in book or series design, your series choice or your own spine photo.
+
+If an estimate picks up a shadow or a letter, choose **Adjust colours**. Drag the line across the cover or use the arrow keys to preview another strip. Choose **Apply colours** to update the shelf, **Cancel** to keep the previous estimate or **Restore illustrated spine** to go back to Folio’s artwork. Adjusting colours uses the same image and makes no extra requests.
+
+To choose book by book, turn the setting off in **Settings** and select **Use cover colours** under a loaded cover. Estimates last until you reload, change libraries or close the tab. Your settings are saved, and backups exclude fetched covers and estimates.
+
+If you only see **Cover from Logos** under a cover, you’re running an older version. Reload the website or download the latest ZIP. If you use the offline file, save a [full backup](#keep-your-library-safe) before replacing it.
 
 <details>
 <summary>Keyboard shortcuts</summary>

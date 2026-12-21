@@ -65,6 +65,16 @@ test('one file carries the catalogue, Study Shelves, missing references, Working
   assert.ok(Number.isFinite(Date.parse(restored.savedAt)))
 })
 
+test('cover lookup and estimated spine preferences are independent and optional for older backups', async () => {
+  for (const choices of [workspace, { ...workspace, covers: false, coverSpines: true }]) {
+    const file = await createBackup(library, choices, [])
+    const restored = await readBackup(file)
+    assert.deepEqual(restored.workspace, choices)
+    assert.deepEqual(restored.artwork, [])
+  }
+  await assert.rejects(createBackup(library, { ...workspace, coverSpines: 'true' }, []))
+})
+
 test('full backups preserve optional discovery dates alongside older records', async () => {
   const data = structuredClone(library)
   data.records.push({

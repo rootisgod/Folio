@@ -9,6 +9,7 @@ import { useBrowsing } from './navigation.js'
 import { hosted, profile, startup, getArtwork, spineURLs, storeSpine, restoreSetup } from './imports.js'
 import { Mark, Context, useLibrary } from './ui.jsx'
 import { SpinePhotos, BindingChoices } from './bindings.jsx'
+import { CoverStrips, useCoverSession } from './covers.jsx'
 import { Home, variants } from './home.jsx'
 import { SpineTooltips } from './shelves.jsx'
 import { SelectBooks, SelectionBar, useBookSelection } from './selection.jsx'
@@ -86,7 +87,16 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
   )
 }
 // Keep existing data and backups readable. desk stores the Working Shelf, projects the Study Shelves.
-const defaults = { styles: {}, desk: [], projects: [], zoom: 0.9, covers: false, target: 'web', layout: 'A' }
+const defaults = {
+  styles: {},
+  desk: [],
+  projects: [],
+  zoom: 0.9,
+  covers: true,
+  coverSpines: true,
+  target: 'web',
+  layout: 'A',
+}
 function loadSpace() {
   try {
     return { ...defaults, ...JSON.parse(localStorage.getItem(profile) || '{}') }
@@ -103,6 +113,7 @@ function Library({ initial, sample, startSample, exitSample }) {
     [saved.projects, lib, saved.desk]
   )
   const workspace = { ...saved, projects }
+  const coverSession = useCoverSession(workspace.coverSpines)
   const [warning, setWarning] = useState(initial.warning)
   const browsing = useBrowsing(lib, projects, sample)
   const { nav, dialog, navigate, search, clearQuery, setDialog } = browsing
@@ -240,6 +251,7 @@ function Library({ initial, sample, startSample, exitSample }) {
   }
   function replace(data) {
     picks.reset()
+    coverSession.reset()
     setData(data)
     setWarning(data.warning || '')
     setSeed(0)
@@ -250,7 +262,7 @@ function Library({ initial, sample, startSample, exitSample }) {
     await restoreSetup(backup)
     for (const url of photos.values()) URL.revokeObjectURL(url)
     setPhotos(spineURLs(backup.artwork))
-    setWorkspace({ ...backup.workspace, projects: shelfDefinitions(backup.workspace.projects) })
+    setWorkspace({ ...defaults, ...backup.workspace, projects: shelfDefinitions(backup.workspace.projects) })
     if (comparison) compareLayout(null)
     replace(backup.library)
     notify('Backup restored')
@@ -282,6 +294,7 @@ function Library({ initial, sample, startSample, exitSample }) {
     startSample,
     exitSample,
     workspace,
+    coverSession,
     photos,
     changeSpine,
     lib,
@@ -310,25 +323,27 @@ function Library({ initial, sample, startSample, exitSample }) {
           {lib.books.length ? (
             <div className={'app ' + (collapse ? 'collapsed ' : '') + (picks.active ? 'selecting' : '')}>
               {!collapse && <SideNav />}
-              <main>
-                <Topbar {...{ searchRef, search, collapse, setCollapse }} />
-                <SelectionBar />
-                {warning && <div className="warning">{warning}</div>}
-                <SpineTooltips>
-                  <div className="page" ref={picks.page}>
-                    {nav.place === 'home' ? (
-                      <Home />
-                    ) : nav.place === 'spines' ? (
-                      <Guide library={ctx} />
-                    ) : nav.place === 'map' ? (
-                      <LibraryMap />
-                    ) : (
-                      <Browse key={nav.place} />
-                    )}
-                  </div>
-                </SpineTooltips>
-              </main>
-              <Dialogs />
+              <CoverStrips.Provider value={coverSession.strips}>
+                <main>
+                  <Topbar {...{ searchRef, search, collapse, setCollapse }} />
+                  <SelectionBar />
+                  {warning && <div className="warning">{warning}</div>}
+                  <SpineTooltips>
+                    <div className="page" ref={picks.page}>
+                      {nav.place === 'home' ? (
+                        <Home />
+                      ) : nav.place === 'spines' ? (
+                        <Guide library={ctx} />
+                      ) : nav.place === 'map' ? (
+                        <LibraryMap />
+                      ) : (
+                        <Browse key={nav.place} />
+                      )}
+                    </div>
+                  </SpineTooltips>
+                </main>
+                <Dialogs />
+              </CoverStrips.Provider>
             </div>
           ) : nav.place === 'spines' ? (
             <main>

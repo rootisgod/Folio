@@ -1,4 +1,4 @@
-import { useMemo, useState, useRef } from 'react'
+import { useMemo, useState, useRef, useEffect } from 'react'
 import {
   Check,
   ListFilter,
@@ -14,7 +14,8 @@ import {
 import { Modal, useLibrary } from './ui.jsx'
 import { authorName, related, rooms, topicLabel } from './catalogue.js'
 import { centuryShelf, authorShelf, courseShelf, stars } from './discovery.js'
-import { Cover, SpineArt, binding, availableStyles } from './bindings.jsx'
+import { Cover, SpineArt, binding, availableStyles, useSpineSource } from './bindings.jsx'
+import { sampleCover, useBookCover } from './covers.jsx'
 export function links(book) {
   const id = book.id.replace(/^LLS:/i, '').toLowerCase()
   return { desktop: 'logosres:' + id, web: 'https://app.logos.com/books/' + encodeURIComponent(book.id) }
@@ -196,12 +197,138 @@ function DiscoveryLink({ book, dialog }) {
   )
 }
 
+const spineLabels = {
+  book: 'Using the built-in spine for this book',
+  series: 'Using the built-in series spine',
+  custom: 'Your series design',
+  photo: 'Your spine photo',
+}
+
+function coverCaption(image, source, strip) {
+  if (image === undefined) return 'Looking up cover…'
+  const spine = spineLabels[source] || (strip ? 'Estimated spine' : 'Illustrated spine')
+  return (image ? 'Logos cover' : 'Cover unavailable') + ' · ' + spine
+}
+
+function BookPreview({ book, children }) {
+  const { workspace, sample, coverSession } = useLibrary()
+  const { source, strip } = useSpineSource(book)
+  const { lookup, update } = coverSession
+  const { available, requested, image, request } = useBookCover(
+    sample ? '' : book.id,
+    lookup,
+    workspace.covers
+  )
+  // Keep dragging local to the preview. Only Apply changes the shelf.
+  const [draft, setDraft] = useState(null)
+  const adjustButton = useRef()
+  useEffect(() => {
+    if (image && !source && workspace.coverSpines) update(book.id, sampleCover(image), false)
+  }, [book.id, image, source, workspace.coverSpines, update])
+  useEffect(() => {
+    if (!strip) setDraft(null)
+  }, [strip])
+  const adjusting = draft && strip && image
+  function finishAdjustment(apply) {
+    if (apply && draft.position !== strip.position) update(book.id, draft)
+    setDraft(null)
+    requestAnimationFrame(() => adjustButton.current?.focus({ preventScroll: true }))
+  }
+  return (
+    <>
+      <div className="detail-head">
+        <div className="preview">
+          <div className="mini-spine" style={{ width: binding(book).w * 0.73 }}>
+            <SpineArt book={book} preview={draft} />
+          </div>
+          <Cover book={book} image={image}>
+            {adjusting && (
+              <input
+                className="cover-sampler"
+                type="range"
+                min="0"
+                max="100"
+                autoFocus
+                aria-label="Spine colour position"
+                aria-valuetext={draft.position + '% from the left'}
+                value={draft.position}
+                onChange={(e) => setDraft(sampleCover(image, e.target.valueAsNumber))}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== 'Escape') return
+                  e.preventDefault()
+                  finishAdjustment(e.key === 'Enter')
+                }}
+              />
+            )}
+          </Cover>
+        </div>
+        {children}
+      </div>
+      {available && (
+        <div className="cover-status">
+          {adjusting ? (
+            <>
+              <span>Drag on the cover or use ← →</span>
+              <button
+                className="text-btn"
+                title="Return to the default position"
+                onClick={() => setDraft(sampleCover(image))}
+              >
+                Reset
+              </button>
+              <button className="text-btn" onClick={() => finishAdjustment(false)}>
+                Cancel
+              </button>
+              <button className="text-btn" onClick={() => finishAdjustment(true)}>
+                Apply colours
+              </button>
+            </>
+          ) : (
+            <>
+              {!requested ? (
+                <button
+                  className="text-btn cover-request"
+                  onClick={request}
+                  title="Send this resource ID to the Logos cover service"
+                >
+                  <ImageIcon />
+                  Look up cover on Logos
+                </button>
+              ) : (
+                <span role="status">{coverCaption(image, source, strip)}</span>
+              )}
+              {strip && image && (
+                <button
+                  className="text-btn"
+                  ref={adjustButton}
+                  onClick={() => setDraft(strip)}
+                  title="Choose a different part of this cover for this session"
+                >
+                  Adjust colours
+                </button>
+              )}
+              {!source && (strip || image) && (
+                <button
+                  className="text-btn"
+                  title={
+                    strip ? 'Remove this colour estimate' : 'Use colours from this cover for this session'
+                  }
+                  onClick={() => update(book.id, strip ? null : sampleCover(image))}
+                >
+                  {strip ? 'Restore illustrated spine' : 'Use cover colours'}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </>
+  )
+}
+
 export function BookDetails({ dialog, close }) {
   const { lib, workspace, put, navigate, create, inspect, notify, setDialog, sample } = useLibrary()
   const book = lib.byId.get(dialog.id)
-  const [fetchImage, setFetchImage] = useState(false)
-  const [status, setStatus] = useState('')
-  const online = fetchImage || workspace.covers
   const similar = useMemo(() => related(book, lib.books), [book, lib])
   const onDesk = workspace.desk.includes(book.id)
   const memberships = workspace.projects.filter((p) => !p.rule || p.ids.includes(book.id))
@@ -211,7 +338,6 @@ export function BookDetails({ dialog, close }) {
         {display(value)}
       </button>
     ))
-  const art = binding(book)
   return (
     <Modal
       close={close}
@@ -219,13 +345,7 @@ export function BookDetails({ dialog, close }) {
       label={book.title}
       onBack={dialog.from ? () => setDialog(dialog.from) : undefined}
     >
-      <div className="detail-head">
-        <div className="preview">
-          <div className="mini-spine" style={{ width: art.w * 0.73 }}>
-            <SpineArt book={book} />
-          </div>
-          <Cover book={book} online={online} onStatus={setStatus} />
-        </div>
+      <BookPreview book={book}>
         <div>
           <span className="eyebrow">{book.type}</span>
           <h2>{book.title}</h2>
@@ -239,26 +359,7 @@ export function BookDetails({ dialog, close }) {
           </p>
           <p className="muted">{[book.publishers.join(' / '), book.year].filter(Boolean).join(' · ')}</p>
         </div>
-      </div>
-      {/^LLS:/i.test(book.id) &&
-        (!online ? (
-          <button
-            className="text-btn cover-request"
-            onClick={() => setFetchImage(true)}
-            title="Send this resource ID to the Logos cover service"
-          >
-            <ImageIcon />
-            Look up cover on Logos
-          </button>
-        ) : (
-          <p className="muted cover-status" role="status">
-            {status === 'failed'
-              ? 'Cover unavailable. Showing an illustrated binding.'
-              : status === 'available'
-                ? 'Cover from Logos'
-                : 'Looking up cover…'}
-          </p>
-        ))}
+      </BookPreview>
       <Links book={book} />
       <div className="detail-actions">
         <button

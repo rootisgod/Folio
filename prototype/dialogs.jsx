@@ -469,8 +469,31 @@ function SampleEntry() {
   )
 }
 
+function CoverSetting({ checked, change, disabled }) {
+  return (
+    <div className="setting">
+      <label htmlFor="cover">
+        Look up cover images
+        <small>
+          Only when you open book details, Folio sends that book’s resource ID to Logos for a cover. Your XML
+          stays local.
+        </small>
+      </label>
+      <input
+        id="cover"
+        className="switch"
+        type="checkbox"
+        disabled={disabled}
+        checked={checked}
+        onChange={(e) => change(e.target.checked)}
+      />
+    </div>
+  )
+}
+
 export function Importer({ close, initial }) {
-  const { data, replace, notify } = useLibrary()
+  const { data, replace, notify, workspace, modify } = useLibrary()
+  const [covers, setCovers] = useState(workspace.covers)
   const [preview, setPreview] = useState()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -500,6 +523,7 @@ export function Importer({ close, initial }) {
     try {
       await commitLibrary(preview)
       replace({ records: preview.records, name: preview.name, arrivals: preview.arrivals })
+      if (covers !== workspace.covers) modify({ covers })
       notify('Library updated · ' + count(preview.records.length, 'resource'))
     } catch {
       setError('Browser storage is unavailable. Check your browser’s storage permissions or available space.')
@@ -602,6 +626,7 @@ export function Importer({ close, initial }) {
               where missing titles belong on your Study Shelves and Working Shelf if you import them again.
             </p>
           )}
+          <CoverSetting checked={covers} change={setCovers} disabled={busy} />
           <div className="dialog-actions">
             <button
               className="btn light"
@@ -627,14 +652,15 @@ export function Importer({ close, initial }) {
       {error && preview && (
         <button
           className="text-btn"
-          onClick={() =>
+          onClick={() => {
+            if (covers !== workspace.covers) modify({ covers })
             replace({
               records: preview.records,
               name: preview.name,
               arrivals: preview.arrivals,
               warning: 'This import is temporary. It will close when the tab reloads.',
             })
-          }
+          }}
         >
           Open for this session only <ArrowRight />
         </button>
@@ -659,19 +685,21 @@ function Preferences({ close }) {
           <option value="web">Logos web</option>
         </select>
       </div>
+      <CoverSetting checked={workspace.covers} change={(covers) => modify({ covers })} />
       <div className="setting">
-        <label htmlFor="cover">
-          Look up cover images
+        <label htmlFor="cover-spines">
+          Use cover colours for unknown spines
           <small>
-            When inspecting a book, send its resource ID to the Logos cover service. Your XML stays local.
+            Sample just inside the left edge of each loaded cover for this session. You can adjust the colours
+            without another lookup. Known designs and photos stay intact.
           </small>
         </label>
         <input
           className="switch"
-          id="cover"
+          id="cover-spines"
           type="checkbox"
-          checked={workspace.covers}
-          onChange={(e) => modify({ covers: e.target.checked })}
+          checked={workspace.coverSpines}
+          onChange={(e) => modify({ coverSpines: e.target.checked })}
         />
       </div>
       <div className="setting">
