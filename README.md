@@ -53,6 +53,14 @@ Folio groups books into **Library sections** automatically. Use your **Working S
 
 To start with a whole theme, choose **New Study Shelf** and pick a theme such as *Prayer & worship* under **Start with**. Folio suggests a name and previews the matching books. You can change the name, add or remove books later, and put a book on several shelves.
 
+### Add several books at once
+
+1. Choose **Select books** and click the spines you want. To pick a whole run of volumes, click the first and Shift-click the last. Click a ticked book again to leave it out.
+2. Keep browsing, searching or changing pages. Your selection follows you. **Select page** adds the books shown on the current page. Click the **selected count** to review the list. For more than ten books, use **Find in selection** to locate a title.
+3. Choose **Add to shelf**, then pick **Working Shelf**, an existing Study Shelf or **New Study Shelf**. Folio skips duplicates. You can also drag any ticked spine onto a shelf in the sidebar or onto **Working Shelf**.
+
+**Clear** lets you start again. **Escape** exits selection mode. Add your books to a shelf before closing the tab to keep them.
+
 ### Keep a shelf up to date
 
 Choose **Save Smart Shelf** after a search, a filter or a selection on the map. For example, choose *Romans* on the map to keep a shelf of Romans commentaries. Check the preview, name your shelf and choose **Create Smart Shelf**. Folio checks the rules against every new import.
@@ -91,11 +99,13 @@ Folio processes the XML on your computer. **Look up cover on Logos** sends that 
 | Ctrl K or Cmd K | Search your library |
 | Arrow keys | Move between spines and shelves |
 | Home or End | Jump to the first or last spine on a shelf |
-| Enter | Inspect the selected book |
-| W | Add the book to your Working Shelf or remove it |
-| S | Choose a Study Shelf for the book |
-| Shift-click or Shift-Enter | Open in your preferred Logos app |
-| Escape | Close a menu or dialog, dismiss a preview or clear the search |
+| Enter | Inspect the focused book, or toggle it while selecting |
+| Ctrl-click, Cmd-click or Space on a spine | Start selecting books or toggle one book |
+| Shift-click or Shift-Enter | Select a range in **Select books** mode. Otherwise, open the book in your preferred Logos app |
+| Ctrl A or Cmd A while selecting | Add the current page to the selection. **On original shelves** includes only highlighted matches |
+| W | Put all selected books on the Working Shelf. When browsing normally, add or remove the focused book |
+| S | Choose a shelf for the selected books or a Study Shelf for the focused book |
+| Escape | Close a menu or dialog, exit selection mode, dismiss a preview or clear the search |
 
 </details>
 

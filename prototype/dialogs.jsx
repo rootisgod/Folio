@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef } from 'react'
 import {
   BookPlus,
+  Library,
   ListFilter,
   Check,
   Download,
@@ -27,48 +28,58 @@ import { SmartEditor } from './smart-editor.jsx'
 import { byStyle, evidence, previewBook } from './spines/registry.js'
 
 function Collect({ dialog, close }) {
-  const { workspace, setDialog, modify, navigate, notify, lib } = useLibrary()
-  const { ids, name } = dialog
-  function addTo(project) {
-    const contents = [...new Set([...project.ids, ...ids])]
-    modify({ projects: workspace.projects.map((p) => (p === project ? { ...p, ids: contents } : p)) })
-    navigate(project.id)
-    notify('Added ' + count(contents.length - project.ids.length) + ' to “' + project.name + '”')
+  const { workspace, setDialog, addBooks, navigate, lib } = useLibrary()
+  const { ids, name, picked } = dialog
+  const destination = picked ? 'a shelf' : 'a Study Shelf'
+  function shelfButton(id, name, contents, icon) {
+    const stored = new Set(contents)
+    const added = ids.filter((book) => !stored.has(book)).length
+    return (
+      <button
+        key={id}
+        disabled={!added}
+        onClick={() => {
+          addBooks(id, ids, picked)
+          if (id === 'desk') close()
+          else navigate(id)
+        }}
+      >
+        {icon}
+        <b>{name}</b>
+        <small>{added ? 'Add ' + qty(added) : 'Already added'}</small>
+        {!!added && <ChevronRight />}
+      </button>
+    )
   }
   return (
-    <Modal label="Add to a Study Shelf" close={close}>
-      <h2>Add {count(ids.length)} to a Study Shelf</h2>
+    <Modal label={'Add to ' + destination} close={close}>
+      <h2>
+        Add {count(ids.length)} to {destination}
+      </h2>
       <p>
         {ids.length === 1
           ? lib.byId.get(ids[0])?.title
-          : 'Includes matches from every page. Books already on the shelf are skipped.'}
+          : (picked ? 'Only the books you selected. ' : 'Includes matches from every page. ') +
+            'Books already on the shelf are skipped.'}
       </p>
       <div className="room-destinations">
-        <button onClick={() => setDialog({ type: 'room', ids, name: name.slice(0, 64), previous: dialog })}>
+        <button
+          onClick={() => setDialog({ type: 'room', ids, name: name.slice(0, 64), previous: dialog, picked })}
+        >
           <BookPlus />
           <b>New Study Shelf</b>
           <ChevronRight />
         </button>
+        {picked && shelfButton('desk', 'Working Shelf', workspace.desk, <Library />)}
         {workspace.projects
           .filter((p) => !p.rule)
-          .map((p) => {
-            const inRoom = new Set(p.ids)
-            const added = ids.filter((id) => !inRoom.has(id)).length
-            return (
-              <button key={p.id} disabled={!added} onClick={() => addTo(p)}>
-                <i style={{ background: p.color }} />
-                <b>{p.name}</b>
-                <small>{added ? 'Add ' + qty(added) : 'Already added'}</small>
-                {!!added && <ChevronRight />}
-              </button>
-            )
-          })}
+          .map((p) => shelfButton(p.id, p.name, p.ids, <i style={{ background: p.color }} />))}
       </div>
     </Modal>
   )
 }
 function ProjectForm({ dialog, close }) {
-  const { workspace, modify, navigate, setDialog, notify, lib } = useLibrary()
+  const { workspace, modify, navigate, setDialog, notify, lib, picks } = useLibrary()
   const editing = dialog.room
   const [name, setName] = useState(editing?.name || dialog.name || '')
   const [desc, setDesc] = useState(editing?.desc || '')
@@ -105,7 +116,7 @@ function ProjectForm({ dialog, close }) {
   const previewZoom = smart ? 0.46 : 0.54
   const sample = smart
     ? fit(matches, 346, previewZoom)
-    : canChoose && n
+    : (canChoose || dialog.picked) && n
       ? fit(ids.map((id) => lib.byId.get(id)).filter(Boolean), 408, 0.54)
       : []
   const prior = dialog.from || dialog.previous
@@ -125,6 +136,7 @@ function ProjectForm({ dialog, close }) {
       ? workspace.projects.map((p) => (p.id === editing.id ? next : p))
       : [...workspace.projects, next]
     modify({ projects })
+    if (dialog.picked) picks.reset()
     if (dialog.from) setDialog(dialog.from)
     else if (editing) close()
     else navigate(next.id)
@@ -192,7 +204,10 @@ function ProjectForm({ dialog, close }) {
             !editing && (
               <p>
                 {n && !canChoose
-                  ? 'Start with ' + count(n) + ' from your ' + (prior ? 'selection.' : 'Working Shelf.')
+                  ? 'Start with ' +
+                    count(n) +
+                    ' from your ' +
+                    (prior || dialog.picked ? 'selection.' : 'Working Shelf.')
                   : 'Gather books for a theme, sermon or study. You can change the selection later.'}
               </p>
             )
@@ -299,13 +314,75 @@ function ProjectForm({ dialog, close }) {
     </Modal>
   )
 }
+function BookChoices({ books, selected, choose }) {
+  const [limit, setLimit] = useState(60)
+  return (
+    <div className="choices">
+      {books.slice(0, limit).map((book) => (
+        <button key={book.id} onClick={() => choose(book.id)} aria-pressed={selected.has(book.id)}>
+          <span className="binding-dot" style={{ background: binding(book).bg }} />
+          <span>
+            <strong>{book.title}</strong>
+            <small>{[oneLine(book), book.series || book.type].filter(Boolean).join(' · ')}</small>
+          </span>
+          <span className="tick">{selected.has(book.id) && <Check />}</span>
+        </button>
+      ))}
+      {books.length > limit && (
+        <button className="more" onClick={() => setLimit(limit + 60)}>
+          Show more
+        </button>
+      )}
+      {!books.length && <p>No books match this selection.</p>}
+    </div>
+  )
+}
+
+function ReviewSelection({ close }) {
+  const { picks, lib } = useLibrary()
+  // Keep unchecked titles in place while reviewing so they can be reselected.
+  const [original] = useState(() => Array.from(picks.ids, (id) => lib.byId.get(id)))
+  const [q, setQ] = useState('')
+  const books = useMemo(() => matchBooks(original, q, {}), [original, q])
+  return (
+    <Modal label="Selected books" panel="add-books" close={close}>
+      <h2>Selected books</h2>
+      <p>
+        Untick any books you want to leave out.
+        {original.length > 10 && ' Searching keeps your other books selected.'}
+      </p>
+      {original.length > 10 && (
+        <label className="small-search">
+          <Search />
+          <input
+            aria-label="Find in selection"
+            placeholder="Find in selection"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+        </label>
+      )}
+      <BookChoices key={q} books={books} selected={picks.ids} choose={picks.toggle} />
+      <div className="dialog-actions">
+        <span aria-live="polite">{qty(picks.size)} selected</span>
+        <span className="spacer" />
+        <button className="btn light" onClick={close}>
+          Done
+        </button>
+        <button className="btn" disabled={!picks.size} onClick={picks.collect}>
+          <BookPlus /> Add to shelf
+        </button>
+      </div>
+    </Modal>
+  )
+}
+
 function AddBooks({ dialog, close }) {
   const { lib, workspace, modify, notify } = useLibrary()
   const project = workspace.projects.find((p) => p.id === dialog.id)
   const [ids, setIds] = useState(new Set(project.ids))
   const [q, setQ] = useState('')
   const [source, setSource] = useState('all')
-  const [limit, setLimit] = useState(60)
   const choices = useMemo(
     () =>
       matchBooks(lib.books, q, {}).filter(
@@ -333,21 +410,11 @@ function AddBooks({ dialog, close }) {
           autoFocus
           placeholder="Search titles, authors and subjects"
           value={q}
-          onChange={(e) => {
-            setQ(e.target.value)
-            setLimit(60)
-          }}
+          onChange={(e) => setQ(e.target.value)}
         />
       </label>
       <div className="pair">
-        <select
-          aria-label="Choose from"
-          value={source}
-          onChange={(e) => {
-            setSource(e.target.value)
-            setLimit(60)
-          }}
-        >
+        <select aria-label="Choose from" value={source} onChange={(e) => setSource(e.target.value)}>
           <option value="all">Entire library</option>
           <option value="desk">Working Shelf</option>
           <option value="current">On this shelf</option>
@@ -361,24 +428,7 @@ function AddBooks({ dialog, close }) {
           Select all {qty(choices.length)}
         </button>
       </div>
-      <div className="choices" key={q + source}>
-        {choices.slice(0, limit).map((b) => (
-          <button key={b.id} onClick={() => choose(b.id)} aria-pressed={ids.has(b.id)}>
-            <span className="binding-dot" style={{ background: binding(b).bg }} />
-            <span>
-              <strong>{b.title}</strong>
-              <small>{[oneLine(b), b.series || b.type].filter(Boolean).join(' · ')}</small>
-            </span>
-            <span className="tick">{ids.has(b.id) && <Check />}</span>
-          </button>
-        ))}
-        {choices.length > limit && (
-          <button className="more" onClick={() => setLimit(limit + 60)}>
-            Show more
-          </button>
-        )}
-        {!choices.length && <p>No books match this selection.</p>}
-      </div>
+      <BookChoices key={q + source} books={choices} selected={ids} choose={choose} />
       <div className="dialog-actions">
         <span>{qty(ids.size)} selected</span>
         <span className="spacer" />
@@ -602,7 +652,7 @@ function Preferences({ close }) {
       <h2>Library settings</h2>
       <div className="setting">
         <label htmlFor="launch">
-          Quick open<small>Shift-click a spine to open it immediately.</small>
+          Quick open<small>Shift-click opens a book unless you’re selecting a range.</small>
         </label>
         <select id="launch" value={workspace.target} onChange={(e) => modify({ target: e.target.value })}>
           <option value="desktop">Logos desktop</option>
@@ -657,8 +707,9 @@ function Preferences({ close }) {
         </div>
       )}
       <p className="muted">
-        Use the arrow keys on a spine, <b>Enter</b> for details, <b>W</b> for the Working Shelf or <b>S</b>{' '}
-        for Study Shelves. Press <b>Ctrl K</b> to search.
+        Use the arrow keys to move between spines. Press <b>Enter</b> for details or <b>Space</b> to select
+        books. Use <b>W</b> for the Working Shelf, <b>S</b> to choose a shelf and <b>Esc</b> to stop
+        selecting. Press <b>Ctrl K</b> to search.
       </p>
       <div className="dialog-actions">
         <button className="btn" onClick={close}>
@@ -676,6 +727,7 @@ export function Dialogs() {
   if (dialog.type === 'book') return <BookDetails key={dialog.id} {...props} />
   if (dialog.type === 'room') return <ProjectForm {...props} />
   if (dialog.type === 'collect') return <Collect {...props} />
+  if (dialog.type === 'selection') return <ReviewSelection close={close} />
   if (dialog.type === 'add') return <AddBooks {...props} />
   return (
     <Modal

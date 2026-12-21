@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Library as ShelfIcon, Palette, Search, X, PanelLeftClose, PanelLeftOpen, Check } from 'lucide-react'
-import { catalogue } from './catalogue.js'
+import { catalogue, count } from './catalogue.js'
 import { resolveProjects, shelfDefinitions } from './smart.js'
 import { sampleLibrary } from './sample.js'
 import { LibraryMap } from './library-map.jsx'
@@ -11,6 +11,7 @@ import { Mark, Context, useLibrary } from './ui.jsx'
 import { SpinePhotos, BindingChoices } from './bindings.jsx'
 import { Home, variants } from './home.jsx'
 import { SpineTooltips } from './shelves.jsx'
+import { SelectBooks, SelectionBar, useBookSelection } from './selection.jsx'
 import { Browse } from './browse.jsx'
 import { links } from './details.jsx'
 import { Dialogs, Importer } from './dialogs.jsx'
@@ -19,6 +20,7 @@ import './room-art.css'
 import { SideNav } from './sidebar.jsx'
 import { Guide } from './spines/Guide.jsx'
 import './features.css'
+import './selection.css'
 
 function Topbar({ searchRef, search, collapse, setCollapse }) {
   const { lib, nav, workspace, clearQuery, navigate, dropProps, sample, exitSample } = useLibrary()
@@ -70,6 +72,7 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
           </button>
         </div>
       )}
+      <SelectBooks />
       <button
         className="btn desk-btn"
         aria-current={nav.place === 'desk' ? 'page' : undefined}
@@ -103,6 +106,7 @@ function Library({ initial, sample, startSample, exitSample }) {
   const [warning, setWarning] = useState(initial.warning)
   const browsing = useBrowsing(lib, projects, sample)
   const { nav, dialog, navigate, search, clearQuery, setDialog } = browsing
+  const picks = useBookSelection(nav, setDialog, notify)
   const [photos, setPhotos] = useState(() => new Map())
   useEffect(() => {
     if (sample) return
@@ -165,13 +169,18 @@ function Library({ initial, sample, startSample, exitSample }) {
     if (nav.place !== 'home') navigate('home')
     setDialog(null)
   }
-  function create(ids = [], from) {
-    setDialog({ type: 'room', ids, from })
+  function create(ids, from) {
+    const picked = !ids && picks.size > 0
+    setDialog({ type: 'room', ids: picked ? [...picks.ids] : ids || [], from, picked })
   }
   function editProject(room) {
     setDialog({ type: 'room', room })
   }
   function inspect(book, event, from, discovery) {
+    if (event && (picks.active || event.ctrlKey || event.metaKey)) {
+      picks.toggle(book.id, event.currentTarget, event.shiftKey)
+      return
+    }
     if (event?.shiftKey && !sample) {
       const urls = links(book)
       if (workspace.target === 'web') window.open(urls.web, '_blank', 'noopener,noreferrer')
@@ -181,21 +190,34 @@ function Library({ initial, sample, startSample, exitSample }) {
     setDialog({ type: 'book', id: book.id, from, discovery })
   }
   function put(place, id, add) {
+    if (add) return addBooks(place, [id])
     const project = workspace.projects.find((p) => p.id === place)
     if (!lib.byId.has(id) || project?.rule || (!project && place !== 'desk')) return
+    saveBooks(
+      project,
+      (project ? project.ids : workspace.desk).filter((v) => v !== id)
+    )
+    notify('Removed from ' + (project ? '“' + project.name + '”' : 'your Working Shelf'))
+  }
+  function addBooks(place, incoming, picked = false) {
+    const project = workspace.projects.find((p) => p.id === place)
+    if (project?.rule || (!project && place !== 'desk')) return
     const ids = project ? project.ids : workspace.desk
     const name = project ? '“' + project.name + '”' : 'your Working Shelf'
-    if (add && ids.includes(id)) {
-      notify('Already on ' + name)
-      return
-    }
-    const updated = add ? [...ids, id] : ids.filter((v) => v !== id)
+    const next = new Set(ids)
+    for (const id of incoming) if (lib.byId.has(id)) next.add(id)
+    const added = next.size - ids.length
+    if (!added) return notify('Already on ' + name)
+    saveBooks(project, [...next])
+    if (picked) picks.reset()
+    notify('Added ' + count(added) + ' to ' + name)
+  }
+  function saveBooks(project, updated) {
     modify(
       project
         ? { projects: workspace.projects.map((p) => (p === project ? { ...p, ids: updated } : p)) }
         : { desk: updated }
     )
-    notify((add ? 'Added to ' : 'Removed from ') + name)
   }
   function dropProps(place) {
     return {
@@ -210,11 +232,14 @@ function Library({ initial, sample, startSample, exitSample }) {
       onDrop(e) {
         e.preventDefault()
         e.currentTarget.classList.remove('drop-target')
-        put(place, e.dataTransfer.getData('application/x-folio-book'), true)
+        const id = e.dataTransfer.getData('application/x-folio-book')
+        if (picks.ids?.has(id)) addBooks(place, picks.ids, true)
+        else if (lib.byId.has(id)) put(place, id, true)
       },
     }
   }
   function replace(data) {
+    picks.reset()
     setData(data)
     setWarning(data.warning || '')
     setSeed(0)
@@ -238,7 +263,15 @@ function Library({ initial, sample, startSample, exitSample }) {
         searchRef.current?.focus()
         searchRef.current?.select()
       }
-      if (e.key === 'Escape' && !e.target.closest('input,textarea,select,.picker')) clearQuery()
+      if (e.defaultPrevented || e.target.closest('input,textarea,select,.picker,[contenteditable]')) return
+      if (picks.active && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
+        e.preventDefault()
+        picks.selectPage()
+      }
+      if (e.key === 'Escape') {
+        if (picks.active) picks.reset()
+        else clearQuery()
+      }
     }
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
@@ -257,6 +290,8 @@ function Library({ initial, sample, startSample, exitSample }) {
     ...browsing,
     inspect,
     put,
+    addBooks,
+    picks,
     dropProps,
     create,
     editProject,
@@ -273,13 +308,14 @@ function Library({ initial, sample, startSample, exitSample }) {
       <SpinePhotos.Provider value={photos}>
         <BindingChoices.Provider value={workspace.styles}>
           {lib.books.length ? (
-            <div className={'app ' + (collapse ? 'collapsed' : '')}>
+            <div className={'app ' + (collapse ? 'collapsed ' : '') + (picks.active ? 'selecting' : '')}>
               {!collapse && <SideNav />}
               <main>
                 <Topbar {...{ searchRef, search, collapse, setCollapse }} />
+                <SelectionBar />
                 {warning && <div className="warning">{warning}</div>}
                 <SpineTooltips>
-                  <div className="page">
+                  <div className="page" ref={picks.page}>
                     {nav.place === 'home' ? (
                       <Home />
                     ) : nav.place === 'spines' ? (

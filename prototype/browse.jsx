@@ -39,6 +39,7 @@ import { Links } from './details.jsx'
 import { Cover } from './bindings.jsx'
 import { ruleFromView } from './smart.js'
 import { describeRule } from './smart-editor.jsx'
+import { SelectionCheck } from './selection.jsx'
 
 function facets(books, key) {
   const counts = new Map()
@@ -173,7 +174,7 @@ export function Browse() {
     setDialog,
     create,
     inspect,
-    dropProps,
+    picks,
     put,
     modify,
     clearQuery,
@@ -226,7 +227,11 @@ export function Browse() {
     return [...new Set(groups.flatMap((g) => g.books))]
   }, [selected, scoped, discovery, filtered, groups])
   const canGather =
-    !project && !desk && selection.length > 0 && (selected || searching || !!filtersUsed.length)
+    !picks.active &&
+    !project &&
+    !desk &&
+    selection.length > 0 &&
+    (selected || searching || !!filtersUsed.length)
   const rule = ruleFromView(nav)
   function saveRule() {
     const title = focus
@@ -371,7 +376,7 @@ export function Browse() {
             )}
           </div>
         )}
-        {desk && base.length > 0 && (
+        {desk && base.length > 0 && !picks.active && (
           <div className="controls">
             <button className="btn light" onClick={() => setDialog({ type: 'clear' })}>
               Clear shelf
@@ -623,15 +628,16 @@ export function Browse() {
             .filter((b) => !highlight || matches.has(b.id))
             .map((b) => (
               <div key={b.id} className="desk-item">
-                <button className="desk-book" onClick={(e) => inspect(b, e)}>
+                <button className="desk-book" {...picks.props(b.id)} onClick={(e) => inspect(b, e)}>
                   <Cover book={b} />
                   <span>
                     <strong>{b.title}</strong>
                     <small>{b.authors.join(' · ') || b.type}</small>
                   </span>
+                  <SelectionCheck id={b.id} />
                 </button>
                 <Links book={b} small />
-                {!project?.rule && (
+                {!project?.rule && !picks.active && (
                   <button
                     className="icon-btn"
                     aria-label={'Remove ' + b.title}

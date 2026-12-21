@@ -6,6 +6,7 @@ import { rooms, count, qty } from './catalogue.js'
 import { Featured, discoveries, BindingPreview } from './shelves.jsx'
 import { Cover } from './bindings.jsx'
 import { arrivalsShelf } from './discovery.js'
+import { SelectionCheck } from './selection.jsx'
 
 export function Artwork({ art }) {
   return (
@@ -163,34 +164,36 @@ export function DirectoryHome({ books, shuffle }) {
   )
 }
 export function ReadingTableHome({ books, shuffle }) {
-  const { inspect } = useLibrary()
+  const { inspect, picks } = useLibrary()
   const top = books[0]
   return (
     <>
       <HomeTitle shuffle={shuffle} />
       <div className="table-layout">
         <div className="spotlight">
-          <button className="spot-book" onClick={(e) => inspect(top, e)}>
+          <button className="spot-book" {...picks.props(top.id)} onClick={(e) => inspect(top, e)}>
             <Cover book={top} />
+            <SelectionCheck id={top.id} />
           </button>
           <div>
             <span className="eyebrow">In focus</span>
             <h2>{top.title}</h2>
             <p>{oneLine(top)}</p>
-            <button className="btn light" onClick={(e) => inspect(top, e)}>
-              Inspect book <ArrowRight />
+            <button className="btn light" {...picks.props(top.id)} onClick={(e) => inspect(top, e)}>
+              {picks.active ? (picks.ids.has(top.id) ? 'Deselect book' : 'Select book') : 'Inspect book'}{' '}
+              <ArrowRight />
             </button>
           </div>
         </div>
         <div className="suggestions">
           {books.slice(1, 5).map((b) => (
-            <button key={b.id} onClick={(e) => inspect(b, e)}>
+            <button key={b.id} {...picks.props(b.id)} onClick={(e) => inspect(b, e)}>
               <Cover book={b} />
               <span>
                 <strong>{b.title}</strong>
                 <small>{oneLine(b)}</small>
               </span>
-              <ChevronRight />
+              {picks.active ? <SelectionCheck id={b.id} /> : <ChevronRight />}
             </button>
           ))}
         </div>
@@ -206,14 +209,15 @@ export const variants = {
   C: ['Reading table', ReadingTableHome],
 }
 export function Home() {
-  const { lib, seed, setSeed, variant, compareMode, setDesign } = useLibrary()
+  const { lib, seed, setSeed, variant, compareMode, setDesign, picks } = useLibrary()
+  const comparing = compareMode && !picks.active
   const books = useMemo(() => discoveries(lib, seed), [lib, seed])
   const [label, Variant] = variants[variant]
   function cycle(by) {
     setDesign(Object.keys(variants)[(Object.keys(variants).indexOf(variant) + by + 3) % 3], true)
   }
   useEffect(() => {
-    if (!compareMode) return
+    if (!comparing) return
     const handle = (e) => {
       if (
         document.querySelector('dialog[open]') ||
@@ -231,7 +235,7 @@ export function Home() {
   return (
     <div className="home">
       <Variant books={books} shuffle={() => setSeed((s) => s + 1)} />
-      {compareMode && (
+      {comparing && (
         <div className="compare-bar">
           <button onClick={() => cycle(-1)} aria-label="Previous layout">
             <ChevronLeft />

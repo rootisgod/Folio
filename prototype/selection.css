@@ -1,0 +1,192 @@
+/* Leave the bindings untouched until the reader starts picking books. */
+.topbar .select-books {
+  border-radius: 4px;
+  border-color: #c5ae8c;
+  color: #563a28;
+  background: #faf1df;
+  padding-inline: 13px;
+  min-height: 40px;
+  font-size: 13.5px;
+  gap: 7px;
+}
+.topbar .select-books[aria-pressed='true'],
+.topbar .select-books[aria-pressed='true']:hover {
+  color: #fff3d6;
+  background: #245144;
+  border-color: #1a4036;
+}
+.selecting .page {
+  padding-bottom: 120px;
+}
+.selecting main button {
+  scroll-margin-bottom: 106px;
+}
+.selecting ~ .toast {
+  bottom: 106px;
+}
+.selection-bar {
+  position: fixed;
+  z-index: 5;
+  bottom: 18px;
+  inset-inline: var(--rail) 0;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.2vw, 23px);
+  width: min(690px, calc(100% - var(--rail) - 38px));
+  min-height: 73px;
+  padding: 11px 16px 11px 24px;
+  background: #322219;
+  color: #fff6e2;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 3px #322219,
+    inset 0 0 0 4px #b08a55,
+    0 7px 25px #2815074d;
+}
+.collapsed .selection-bar {
+  --rail: 0px;
+}
+.selection-summary {
+  flex: 1;
+}
+.review-picks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 2px;
+  font:
+    560 18px/1.3 Fraunces,
+    Georgia,
+    serif;
+  font-variant-numeric: lining-nums;
+}
+.review-picks:disabled {
+  opacity: 1;
+}
+.selection-summary small {
+  display: block;
+  color: #e4cda9;
+  font-size: 12px;
+}
+.selection-link {
+  padding: 10px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f6dfb3;
+}
+.selection-link:hover,
+.review-picks:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pick-destination {
+  background: #ebc787;
+  border-radius: 5px;
+  color: #392418;
+}
+.btn.pick-destination:enabled:hover {
+  background: #ffdfa1;
+}
+.selection-bar .icon-btn:hover:not(:disabled) {
+  background: #ffffff1f;
+}
+.selection-bar button:focus-visible {
+  outline-color: #ffda92;
+}
+.pick-check {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  aspect-ratio: 1;
+  flex: none;
+  border: 1px solid #bba378;
+  border-radius: 50%;
+  background: #fff8e9;
+  pointer-events: none;
+}
+[aria-pressed='true'] .pick-check {
+  background: #194d3c;
+  color: white;
+  border: 2px solid #ffdfa0;
+}
+.pick-check svg:not(.spine-art) {
+  width: 85%;
+  height: 85%;
+  stroke-width: 3;
+}
+.spine .pick-check,
+.spot-book .pick-check {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(22px, 94%);
+  z-index: 3;
+  box-shadow: 0 1px 5px #170b03b8;
+}
+.spine[aria-pressed='false']:not(:hover, :focus-visible) .pick-check {
+  display: none;
+}
+.spine[aria-pressed='true'] {
+  z-index: 2;
+}
+.spine[aria-pressed='true'] .spine-face {
+  outline: 2px solid #ffe1a0;
+  outline-offset: -1px;
+  transform: translateY(-8px);
+  box-shadow: 0 7px 11px #130800ba;
+}
+.spine[aria-pressed='true']:is(:hover, :focus-visible) {
+  z-index: 4;
+}
+.spine[aria-pressed='true']:is(:hover, :focus-visible) .spine-face {
+  transform: translateY(-13px) scale(1.04);
+}
+.rack:has(.found) .spine[aria-pressed='true']:not(.found):not(:hover) {
+  filter: none;
+}
+.selecting .spot-book {
+  position: relative;
+}
+.selecting .desk-book .pick-check,
+.selecting .suggestions .pick-check {
+  flex: none;
+}
+.selecting .desk-book[aria-pressed='true'],
+.selecting .suggestions button[aria-pressed='true'] {
+  background: #e2ebde;
+}
+@media (max-width: 1200px) {
+  .topbar .select-books {
+    padding-inline: 9px;
+  }
+  .topbar:has(.sample-mode) {
+    gap: 9px;
+  }
+  .selection-bar {
+    gap: 9px;
+    padding-inline: 18px 12px;
+  }
+  .selection-link {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 1080px) {
+  .topbar:has(.sample-mode) .select-books span {
+    display: none;
+  }
+}
+@media (max-width: 1020px) {
+  .topbar .sample-mode {
+    gap: 7px;
+  }
+  .topbar .sample-mode .btn {
+    padding-inline: 8px;
+  }
+}
+@media print {
+  .selection-bar {
+    display: none;
+  }
+}

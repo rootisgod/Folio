@@ -6,6 +6,7 @@ import { digest } from './catalogue.js'
 import { centuryShelf, courseShelf, discoverySets, isGroupedShelf } from './discovery.js'
 import { publicationYear } from './metadata.js'
 import { oneLine, useLibrary } from './ui.jsx'
+import { SelectionCheck } from './selection.jsx'
 
 export function useWidth(ref) {
   const [width, setWidth] = useState(0)
@@ -25,7 +26,7 @@ export const gap = 1
 // and reuse one tooltip for both pointer and keyboard navigation.
 const ShowTip = createContext(null)
 export function SpineTooltips({ children }) {
-  const { dialog } = useLibrary()
+  const { dialog, picks } = useLibrary()
   const [tip, setTip] = useState(null)
   const popup = useRef()
   useLayoutEffect(() => {
@@ -36,7 +37,7 @@ export function SpineTooltips({ children }) {
     function dismiss(event) {
       if (event.key !== 'Escape') return
       clear()
-      if (!event.target.closest('input, textarea, select, .picker')) event.stopPropagation()
+      if (!picks.active && !event.target.closest('input, textarea, select, .picker')) event.stopPropagation()
     }
     function position() {
       if (!anchor.isConnected) return clear()
@@ -64,7 +65,7 @@ export function SpineTooltips({ children }) {
       window.removeEventListener('resize', clear)
       window.removeEventListener('blur', clear)
     }
-  }, [tip, dialog, children])
+  }, [tip, dialog, children, picks.active])
   const book = tip?.book
   const byline = book && oneLine(book)
   return (
@@ -96,7 +97,7 @@ function Spine({ book, zoom, highlight, onDesk, open, discovery }) {
   const { w, h } = binding(book)
   const note = discovery && book.discoveryNotes[discovery]
   const Format = discovery === courseShelf && courseIcons[book.course.part]
-  const { put, setDialog } = useLibrary()
+  const { put, setDialog, picks, addBooks } = useLibrary()
   const setTip = useContext(ShowTip)
   function reveal(e) {
     if (!e.buttons && e.pointerType !== 'touch') setTip({ book, note, anchor: e.currentTarget })
@@ -105,6 +106,11 @@ function Spine({ book, zoom, highlight, onDesk, open, discovery }) {
     setTip(null)
   }
   function shortcut(e) {
+    if (e.key === ' ' && !e.altKey) {
+      e.preventDefault()
+      if (!e.repeat) picks.toggle(book.id, e.currentTarget, e.shiftKey)
+      return
+    }
     if (e.ctrlKey || e.metaKey || e.altKey) return
     // Older versions used D and R. Keep those shortcuts for existing readers.
     const key = e.key.toLowerCase()
@@ -112,7 +118,12 @@ function Spine({ book, zoom, highlight, onDesk, open, discovery }) {
       e.preventDefault()
       if (e.repeat) return
       hide()
-      if (key === 'w' || key === 'd') put('desk', book.id, !onDesk)
+      const working = key === 'w' || key === 'd'
+      if (picks.active) {
+        if (!picks.size) return
+        if (working) addBooks('desk', picks.ids, true)
+        else picks.collect()
+      } else if (working) put('desk', book.id, !onDesk)
       else setDialog({ type: 'collect', ids: [book.id], name: '' })
       return
     }
@@ -153,7 +164,7 @@ function Spine({ book, zoom, highlight, onDesk, open, discovery }) {
     <button
       type="button"
       className={'spine ' + (highlight ? 'found' : '')}
-      data-book={book.id}
+      {...picks.props(book.id)}
       style={{ width: w * zoom, height: h * zoom, paddingRight: gap }}
       aria-label={[book.title, oneLine(book), book.series, note].filter(Boolean).join(' · ')}
       onPointerEnter={reveal}
@@ -166,7 +177,7 @@ function Spine({ book, zoom, highlight, onDesk, open, discovery }) {
         open(book, e, undefined, discovery)
       }}
       onKeyDown={shortcut}
-      aria-keyshortcuts="W S D R Shift+Enter"
+      aria-keyshortcuts="Space W S D R Shift+Enter"
       draggable
       onDragStart={(e) => {
         hide()
@@ -182,6 +193,7 @@ function Spine({ book, zoom, highlight, onDesk, open, discovery }) {
         )}
         <SpineArt book={book} />
         {onDesk && <i className="ribbon" aria-label="On Working Shelf" />}
+        <SelectionCheck id={book.id} />
       </span>
     </button>
   )

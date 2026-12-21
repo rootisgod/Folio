@@ -16,6 +16,8 @@ The source is in [prototype](../../prototype/) and the [guide](../../README.md) 
 
 Manual Study Shelves can start empty, with a copy of the Working Shelf or with resources about a chosen theme or Bible book. Each stores a selection of resource IDs. A reader can add the results of a search or filter across all pages. Clearing the Working Shelf leaves these selections intact.
 
+Select books keeps a temporary set of resource IDs across pages, searches and views. Let readers pick individual books or a range, review them and add them to the Working Shelf or a new or existing manual Study Shelf. Select page includes the books displayed in the main results, with only the matches included in the original shelf view. Skip duplicates and preserve the source shelf. Cancelling a destination keeps the selection. Clear it after a successful addition, on exit from selection mode or when changing libraries.
+
 Smart Shelves keep the library section, selected group, search and filters as rules. All criteria must match. Recalculate membership against the current library, including after import, restore and changes to the Working Shelf. A rule may match no books yet. Keep rules in both backup formats, alongside a snapshot for older readers. Keep conflicting rules and manual selections separate on merge.
 
 The Library map counts distinct commentary resources assigned to each Bible book by the same subjects and titles used in the Bible books view. Show all 66 books, including gaps. A selected tile opens the matching commentaries. Count one multi-book resource once per covered book and once in the map total.
