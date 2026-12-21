@@ -168,6 +168,29 @@ test('turning automatic spine colours off survives reload and keeps the per-book
   assert.equal(requests.length, 1)
 })
 
+async function spineColour(spine) {
+  // Measure the upper colour band in a screenshot of our synthetic book. The
+  // dialog blurs the shelf, so individual edges and lettering may move.
+  const screenshot = await spine.screenshot({ animations: 'disabled' })
+  return spine.page().evaluate(
+    async (bytes) => {
+      const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
+      const canvas = document.createElement('canvas')
+      canvas.width = bitmap.width
+      canvas.height = bitmap.height
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(bitmap, 0, 0)
+      bitmap.close()
+      const pixels = ctx.getImageData(0, canvas.height * 0.24, canvas.width, canvas.height * 0.26).data
+      let difference = 0
+      for (let i = 0; i < pixels.length; i += 4) difference += pixels[i] - pixels[i + 1]
+      const mean = difference / (pixels.length / 4)
+      return mean < -10 ? 'teal' : mean > 10 ? 'pink' : 'shadow'
+    },
+    [...screenshot]
+  )
+}
+
 test('the sample skips a dark trim and can be moved without a second lookup', async (t) => {
   const { page, requests } = await prepare(t)
   await start(page)
@@ -176,8 +199,8 @@ test('the sample skips a dark trim and can be moved without a second lookup', as
   const preview = page.locator('.preview .mini-spine')
   await preview.locator('.cover-strip').waitFor()
   await page.evaluate(() => document.fonts.ready)
-  const original = await preview.screenshot()
-  const shelf = await book.screenshot()
+  assert.equal(await spineColour(preview), 'teal')
+  assert.equal(await spineColour(book), 'teal')
   const adjust = button(page, 'Adjust colours')
   const position = page.getByRole('slider', { name: 'Spine colour position' })
   await adjust.click()
@@ -190,25 +213,24 @@ test('the sample skips a dark trim and can be moved without a second lookup', as
   await adjust.press('Enter')
   assert.equal(await position.inputValue(), '6')
   await position.press('Home')
-  assert.ok(!original.equals(await preview.screenshot()), 'moving to the shadow should darken the preview')
+  assert.equal(await spineColour(preview), 'shadow')
   await button(page, 'Cancel').click()
-  assert.ok(original.equals(await preview.screenshot()), 'cancelling should keep the original estimate')
+  assert.equal(await spineColour(preview), 'teal')
   await adjust.click()
   await position.click({ position: { x: 55, y: 70 } })
   const middle = await position.inputValue()
   assert.ok(Number(middle) > 40 && Number(middle) < 60)
-  const changed = await preview.screenshot()
-  assert.ok(!original.equals(changed), 'the centre differs from the inset margin')
-  assert.ok(shelf.equals(await book.screenshot()), 'the shelf should stay unchanged during preview')
+  assert.equal(await spineColour(preview), 'pink')
+  assert.equal(await spineColour(book), 'teal', 'the shelf should stay unchanged during preview')
   await button(page, 'Apply colours').click()
-  assert.ok(!shelf.equals(await book.screenshot()), 'applying should update the shelf')
+  assert.equal(await spineColour(book), 'pink', 'applying should update the shelf')
   await button(page, 'Close').click()
   await book.click()
   await adjust.click()
   assert.equal(await position.inputValue(), middle)
-  assert.ok(changed.equals(await preview.screenshot()), 'reopening should retain the adjusted colours')
+  assert.equal(await spineColour(preview), 'pink', 'reopening should retain the adjusted colours')
   await button(page, 'Reset').click()
-  assert.ok(original.equals(await preview.screenshot()), 'reset should sample the inset margin again')
+  assert.equal(await spineColour(preview), 'teal', 'reset should sample the inset margin again')
   await button(page, 'Apply colours').click()
   await button(page, 'Restore illustrated spine').click()
   assert.equal(await page.locator('.cover-strip').count(), 0)
