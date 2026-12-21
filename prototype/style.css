@@ -733,7 +733,8 @@ small,
   border-radius: inherit;
   pointer-events: none;
 }
-.cover-strip {
+.cover-strip,
+.cover-ink {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -744,12 +745,24 @@ small,
 .cover-strip + .spine-art {
   position: relative;
 }
-.cover-strip + .spine-art text {
-  paint-order: stroke fill;
-  stroke: #100c0a9c;
-  stroke-width: 1.55px;
-  stroke-linejoin: round;
-  text-shadow: 0 0.7px 1.1px #100b09ab;
+.cover-marks {
+  color: #fff9e9;
+}
+.cover-marks text[fill='currentColor'] {
+  opacity: 0.4;
+  text-shadow: 0 0.8px 1px #140e0ac0;
+}
+.cover-letters {
+  color: white;
+}
+.cover-letters rect:not([fill='currentColor']),
+.cover-letters text:not([fill='currentColor']) {
+  display: none;
+}
+.cover-ink {
+  /* Invert the jacket's brightness inside the lettering. A high contrast
+     keeps the ink dark on pale paper and ivory on deeper colours. */
+  filter: grayscale(1) brightness(0.86) contrast(32) invert(1) contrast(0.86) sepia(0.16);
 }
 .spine-face::after,
 .mini-spine::after,
@@ -1877,6 +1890,9 @@ small,
   cursor: ew-resize;
   background: transparent;
   --sample-line: 0 0 0 1px #211713ed, 0 0 4px #21171388;
+}
+.cover-sampler[data-automatic] {
+  opacity: 0.35;
 }
 .cover:has(.cover-sampler:focus-visible) {
   outline: 2px solid #b28542;

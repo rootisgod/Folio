@@ -95,9 +95,9 @@ Folio organises your catalogue. Book text and access stay with Logos. Keep your 
 
 Each lookup sends the book’s resource ID to Logos. Your XML stays on your computer. Importing, browsing, hovering, selecting books and exploring the sample library make no cover requests. Folio waits briefly before a lookup, remembers recent results and starts at most one new request every two seconds per tab.
 
-**Use cover colours for unknown spines** is on by default. When a cover loads, Folio takes a one-pixel strip 6% in from the left to avoid common borders and shadows. It stretches the strip across the spine and keeps the lettering. The note below the cover tells you when Folio has kept a built-in book or series design, your series choice or your own spine photo.
+**Use cover colours for unknown spines** is on by default. When a cover loads, Folio samples across it from top to bottom. This keeps the main colour bands and reduces streaks from borders, shadows and printed words. Lettering switches between light and dark to stay readable. Folio keeps built-in book and series designs, your series choices and your spine photos.
 
-If an estimate picks up a shadow or a letter, choose **Adjust colours**. Drag the line across the cover or use the arrow keys to preview another strip. Choose **Apply colours** to update the shelf, **Cancel** to keep the previous estimate or **Restore illustrated spine** to go back to Folio’s artwork. Adjusting colours uses the same image and makes no extra requests.
+To pick a single strip yourself, choose **Adjust colours**. Drag on the cover or use the arrow keys to preview a position. **Reset** previews the automatic estimate again. Choose **Apply colours** to update the shelf, **Cancel** to keep the previous estimate or **Restore illustrated spine** to go back to Folio’s artwork. Adjusting colours uses the same image and makes no extra requests.
 
 To choose book by book, turn the setting off in **Settings** and select **Use cover colours** under a loaded cover. Estimates last until you reload, change libraries or close the tab. Your settings are saved, and backups exclude fetched covers and estimates.
 

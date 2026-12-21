@@ -222,9 +222,10 @@ function BookPreview({ book, children }) {
   // Keep dragging local to the preview. Only Apply changes the shelf.
   const [draft, setDraft] = useState(null)
   const adjustButton = useRef()
+  const estimate = !source && workspace.coverSpines && !coverSession.hasChoice(book.id)
   useEffect(() => {
-    if (image && !source && workspace.coverSpines) update(book.id, sampleCover(image), false)
-  }, [book.id, image, source, workspace.coverSpines, update])
+    if (image && estimate) update(book.id, sampleCover(image), false)
+  }, [book.id, image, estimate, update])
   useEffect(() => {
     if (!strip) setDraft(null)
   }, [strip])
@@ -245,13 +246,16 @@ function BookPreview({ book, children }) {
             {adjusting && (
               <input
                 className="cover-sampler"
+                data-automatic={draft.position === null || undefined}
                 type="range"
                 min="0"
                 max="100"
                 autoFocus
                 aria-label="Spine colour position"
-                aria-valuetext={draft.position + '% from the left'}
-                value={draft.position}
+                aria-valuetext={
+                  draft.position === null ? 'Automatic colours' : draft.position + '% from the left'
+                }
+                value={draft.position ?? 6}
                 onChange={(e) => setDraft(sampleCover(image, e.target.valueAsNumber))}
                 onKeyDown={(e) => {
                   if (e.key !== 'Enter' && e.key !== 'Escape') return
@@ -268,10 +272,10 @@ function BookPreview({ book, children }) {
         <div className="cover-status">
           {adjusting ? (
             <>
-              <span>Drag on the cover or use ← →</span>
+              <span>{draft.position === null && 'Auto · '}Drag on the cover or use ← →</span>
               <button
                 className="text-btn"
-                title="Return to the default position"
+                title="Return to automatic cover colours"
                 onClick={() => setDraft(sampleCover(image))}
               >
                 Reset

@@ -2,7 +2,7 @@ import { memo, createContext, useContext } from 'react'
 import { digest } from './catalogue.js'
 import { findStyle, palette, testamentOf, printedVolume } from './spines/registry.js'
 import { ReferenceArt } from './spines/patterns.jsx'
-import { CoverImage, CoverStrip, CoverStrips } from './covers.jsx'
+import { CoverImage, EstimatedSpine, CoverStrips } from './covers.jsx'
 
 // A binding belongs to a resource. Its selection never depends on the current filter or screen position.
 const foil = '#f2d497',
@@ -284,7 +284,7 @@ export const SpineArt = memo(function SpineArt({ book: b, preview }) {
   const strip = applied && (preview || applied)
   if (photo) return <img className="spine-photo" alt="" draggable={false} src={photo} />
   const { kind, bg, emblem, press, w, h, title, author } = design,
-    fg = strip ? '#fff9e9' : design.fg,
+    fg = strip ? 'currentColor' : design.fg,
     x = w / 2
   const rect = (y, height, fill) => <rect y={y} height={height} width={w} fill={fill} />
   const word = (s, y, size = 12, c = fg, o = {}) => letter(s, x, y, size, w - 6, c, o)
@@ -551,7 +551,7 @@ export const SpineArt = memo(function SpineArt({ book: b, preview }) {
         art = (
           <>
             {rect(8, 35, cream)}
-            {word(emblem || press || '✦', 26, 12, bg, upper)}
+            {word(emblem || press || '✦', 26, 12, strip ? '#30231c' : bg, upper)}
             {along(title, x, 50, h - 72, 16.5, fg, { font: kind === 'band' ? serif : sans, weight: 750 })}
             {along(author, x, h - 68, h - 30, 11, fg, upper)}
             {rect(h - 27, 2, cream)}
@@ -571,22 +571,25 @@ export const SpineArt = memo(function SpineArt({ book: b, preview }) {
           </>
         )
     }
-  return (
-    <>
-      {strip && <CoverStrip strip={strip} />}
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        width="100%"
-        height="100%"
-        className="spine-art"
-        data-finish={kind === design.profile?.layout ? design.profile.finish : undefined}
-      >
-        {rect(0, h, strip ? '#1010182d' : bg)}
+  if (strip)
+    return (
+      <EstimatedSpine strip={strip} w={w} h={h}>
         {art}
-      </svg>
-    </>
+      </EstimatedSpine>
+    )
+  return (
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      width="100%"
+      height="100%"
+      className="spine-art"
+      data-finish={kind === design.profile?.layout ? design.profile.finish : undefined}
+    >
+      {rect(0, h, bg)}
+      {art}
+    </svg>
   )
 })
 export function Cover({ book, image, children }) {

@@ -32,7 +32,7 @@ const xml = [
   )
   .join('')
 
-async function prepare(t) {
+async function prepare(t, { split = false } = {}) {
   const page = await browser.newPage({ viewport: { width: 1320, height: 840 } })
   page.setDefaultTimeout(6500)
   const requests = []
@@ -42,24 +42,32 @@ async function prepare(t) {
     await page.close()
     assert.deepEqual(errors, [])
   })
-  // A dark trim surrounds a two-colour margin and a contrasting pink centre.
+  // A two-colour jacket with wide trim and a bright mark down the centre.
+  // A single column taken 6% in from either edge sees only the trim.
   // Fulfil every image locally, with no CORS header, just like the cover service.
   const png = Buffer.from(
-    await page.evaluate(() => {
+    await page.evaluate((split) => {
       const canvas = document.createElement('canvas')
       canvas.width = 80
       canvas.height = 120
       const ctx = canvas.getContext('2d')
-      ctx.fillStyle = '#e33386'
-      ctx.fillRect(0, 0, 80, 120)
       ctx.fillStyle = '#1a7870'
-      ctx.fillRect(0, 0, 8, 70)
-      ctx.fillStyle = '#b66126'
-      ctx.fillRect(0, 70, 8, 50)
+      ctx.fillRect(0, 0, 80, 70)
+      ctx.fillStyle = '#e33386'
+      ctx.fillRect(0, 70, 80, 50)
+      ctx.fillRect(36, 0, 8, 70)
       ctx.fillStyle = '#121212'
-      ctx.fillRect(0, 0, 4, 120)
+      ctx.fillRect(0, 0, 10, 120)
+      ctx.fillStyle = '#fffdf5'
+      ctx.fillRect(70, 0, 10, 120)
+      if (split) {
+        ctx.fillStyle = '#fff9ed'
+        ctx.fillRect(0, 0, 80, 60)
+        ctx.fillStyle = '#151922'
+        ctx.fillRect(0, 60, 80, 60)
+      }
       return canvas.toDataURL().split(',')[1]
-    }),
+    }, split),
     'base64'
   )
   await page.context().route('**/*', (route) => {
@@ -168,12 +176,12 @@ test('turning automatic spine colours off survives reload and keeps the per-book
   assert.equal(requests.length, 1)
 })
 
-async function spineColour(spine) {
-  // Measure the upper colour band in a screenshot of our synthetic book. The
+async function measureBand(spine, start, end) {
+  // Measure a colour band in a screenshot of our synthetic book. The
   // dialog blurs the shelf, so individual edges and lettering may move.
   const screenshot = await spine.screenshot({ animations: 'disabled' })
   return spine.page().evaluate(
-    async (bytes) => {
+    async ({ bytes, start, end }) => {
       const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
       const canvas = document.createElement('canvas')
       canvas.width = bitmap.width
@@ -181,17 +189,54 @@ async function spineColour(spine) {
       const ctx = canvas.getContext('2d')
       ctx.drawImage(bitmap, 0, 0)
       bitmap.close()
-      const pixels = ctx.getImageData(0, canvas.height * 0.24, canvas.width, canvas.height * 0.26).data
+      // Stay clear of the shadows at either edge of the binding.
+      const pixels = ctx.getImageData(
+        canvas.width * 0.2,
+        canvas.height * start,
+        canvas.width * 0.6,
+        canvas.height * (end - start)
+      ).data
       let difference = 0
-      for (let i = 0; i < pixels.length; i += 4) difference += pixels[i] - pixels[i + 1]
-      const mean = difference / (pixels.length / 4)
-      return mean < -10 ? 'teal' : mean > 10 ? 'pink' : 'shadow'
+      let dark = 0
+      let light = 0
+      for (let i = 0; i < pixels.length; i += 4) {
+        difference += pixels[i] - pixels[i + 1]
+        if (pixels[i + 1] < 100) dark++
+        if (pixels[i + 1] > 165) light++
+      }
+      return { mean: difference / (pixels.length / 4), dark, light }
     },
-    [...screenshot]
+    { bytes: [...screenshot], start, end }
   )
 }
 
-test('the sample skips a dark trim and can be moved without a second lookup', async (t) => {
+async function spineColour(spine, band = 'upper') {
+  const { mean } =
+    band === 'upper' ? await measureBand(spine, 0.24, 0.46) : await measureBand(spine, 0.66, 0.88)
+  return mean < -10 ? 'teal' : mean > 10 ? 'pink' : 'shadow'
+}
+
+test('lettering contrasts with pale and dark parts of one jacket in the preview and at different shelf sizes', async (t) => {
+  const { page, requests } = await prepare(t, { split: true })
+  await start(page)
+  const book = spine(page, 'FIRST')
+  async function checkInk(spine) {
+    const upper = await measureBand(spine, 0.31, 0.48)
+    const lower = await measureBand(spine, 0.53, 0.76)
+    assert.ok(upper.light > upper.dark && upper.dark > 8, 'the pale band needs dark lettering')
+    assert.ok(lower.dark > lower.light && lower.light > 8, 'the dark band needs light lettering')
+  }
+  await book.click()
+  await page.locator('.preview .cover-strip').waitFor()
+  await checkInk(page.locator('.preview .mini-spine'))
+  await button(page, 'Close').click()
+  await checkInk(book)
+  for (let i = 0; i < 4; i++) await button(page, 'Larger spines').click()
+  await checkInk(book)
+  assert.equal(requests.length, 1)
+})
+
+test('automatic colours keep the bands behind the trim and centre mark, and allow precise adjustments', async (t) => {
   const { page, requests } = await prepare(t)
   await start(page)
   const book = spine(page, 'FIRST')
@@ -200,10 +245,12 @@ test('the sample skips a dark trim and can be moved without a second lookup', as
   await preview.locator('.cover-strip').waitFor()
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await spineColour(preview), 'teal')
+  assert.equal(await spineColour(preview, 'lower'), 'pink')
   assert.equal(await spineColour(book), 'teal')
   const adjust = button(page, 'Adjust colours')
   const position = page.getByRole('slider', { name: 'Spine colour position' })
   await adjust.click()
+  assert.equal(await position.getAttribute('aria-valuetext'), 'Automatic colours')
   assert.equal(await position.inputValue(), '6')
   await position.press('ArrowRight')
   assert.equal(await position.inputValue(), '7')
@@ -230,8 +277,11 @@ test('the sample skips a dark trim and can be moved without a second lookup', as
   assert.equal(await position.inputValue(), middle)
   assert.equal(await spineColour(preview), 'pink', 'reopening should retain the adjusted colours')
   await button(page, 'Reset').click()
-  assert.equal(await spineColour(preview), 'teal', 'reset should sample the inset margin again')
+  assert.equal(await position.getAttribute('aria-valuetext'), 'Automatic colours')
+  assert.equal(await spineColour(preview), 'teal', 'reset should return to automatic colours')
+  assert.equal(await spineColour(preview, 'lower'), 'pink')
   await button(page, 'Apply colours').click()
+  assert.equal(await spineColour(book), 'teal')
   await button(page, 'Restore illustrated spine').click()
   assert.equal(await page.locator('.cover-strip').count(), 0)
   assert.equal(await adjust.count(), 0)

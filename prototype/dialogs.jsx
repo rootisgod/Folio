@@ -690,8 +690,8 @@ function Preferences({ close }) {
         <label htmlFor="cover-spines">
           Use cover colours for unknown spines
           <small>
-            Sample just inside the left edge of each loaded cover for this session. You can adjust the colours
-            without another lookup. Known designs and photos stay intact.
+            Estimate colours across each loaded cover for this session. You can adjust them without another
+            lookup. Known designs and photos stay intact.
           </small>
         </label>
         <input
