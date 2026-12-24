@@ -161,9 +161,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 9px;
-  background: #fef6e7;
-  color: #3c2b1e;
-  border: 1px solid #c3a378;
+  background: var(--panel, #fef6e7);
+  color: var(--panel-ink, #3c2b1e);
+  border: 1px solid var(--control-line, #c3a378);
   border-radius: 8px;
   box-shadow: 0 4px 6px #2c200c12, 0 14px 42px #31210729;
 }
@@ -187,15 +187,15 @@
   text-align: left;
 }
 .sidebar .volume-menu button:focus-visible {
-  outline-color: #8a5926;
+  outline-color: var(--focus, #8a5926);
   outline-offset: -2px;
 }
 .volume-menu button:hover {
-  background: #f4e9d7;
+  background: var(--hover, #f4e9d7);
 }
 .volume-menu button[aria-current] {
-  color: #6a3026;
-  background: #efdfc7;
+  color: var(--caption, #6a3026);
+  background: var(--control, #efdfc7);
   font-weight: 680;
 }
 .volume-menu small,

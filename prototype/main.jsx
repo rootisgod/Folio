@@ -6,9 +6,10 @@ import { resolveProjects, shelfDefinitions } from './smart.js'
 import { sampleLibrary } from './sample.js'
 import { LibraryMap } from './library-map.jsx'
 import { useBrowsing } from './navigation.js'
+import { AppearanceButton } from './appearance.jsx'
+import { profile, readPreferences } from './preferences.js'
 import {
   hosted,
-  profile,
   startup,
   getArtwork,
   getSavedStrips,
@@ -74,14 +75,16 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
       <span className="spacer" />
       {sample && (
         <div className="sample-mode">
-          <span>
-            Sample library<small>Changes aren’t saved</small>
-          </span>
+          <div>
+            <span>Sample library</span>
+            <small>Changes aren’t saved</small>
+          </div>
           <button className="btn light" onClick={exitSample}>
             Exit sample
           </button>
         </div>
       )}
+      <AppearanceButton />
       <SelectBooks />
       <button
         className="btn desk-btn"
@@ -105,20 +108,18 @@ const defaults = {
   coverSpines: true,
   target: 'web',
   layout: 'A',
-}
-function loadSpace() {
-  try {
-    return { ...defaults, ...JSON.parse(localStorage.getItem(profile) || '{}') }
-  } catch {
-    return defaults
-  }
+  appearance: 'system',
 }
 const stripMap = (rows) => new Map(rows.map((row) => [row.id, { ...row, position: null }]))
 
 function Library({ initial, sample, startSample, exitSample }) {
   const [data, setData] = useState(initial)
   const lib = useMemo(() => catalogue(data.records, data.arrivals), [data])
-  const [saved, setWorkspace] = useState(() => (sample ? { ...defaults, ...initial.workspace } : loadSpace()))
+  const [saved, setWorkspace] = useState(() => {
+    const preferences = readPreferences()
+    const appearance = ['light', 'dark'].includes(preferences.appearance) ? preferences.appearance : 'system'
+    return { ...defaults, ...(sample ? initial.workspace : preferences), appearance }
+  })
   const projects = useMemo(
     () => resolveProjects(saved.projects, lib, saved.desk),
     [saved.projects, lib, saved.desk]
@@ -378,6 +379,7 @@ function Library({ initial, sample, startSample, exitSample }) {
             </main>
           ) : (
             <div className="landing">
+              <AppearanceButton />
               <div className="welcome">
                 <h1 className="brand">
                   <Mark />

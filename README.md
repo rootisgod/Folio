@@ -84,6 +84,7 @@ Folio organises your catalogue. Book text and access stay with Logos. Keep your 
 
 ## Personalise your shelves
 
+- **[Dark mode](docs/images/folio-dark-mode.png)** keeps covers and spines in their original colours. Click the moon or sun on the welcome screen or library toolbar to switch modes. Choose **Settings → Appearance → System** to follow your device again. Folio uses System by default and saves your choice in this browser and in full backups.
 - **Settings → Quick open** sets whether Shift-click opens a book in Logos desktop or Logos web. The desktop app must be installed to open desktop links. You may need to sign in to Logos web.
 - **Settings → Compare layouts** lets you try a bookshelf, a section directory and a reading table. Close the comparison to keep your choice.
 - **Spine artwork** in a book’s details lets you change the design for a series or use a photo for one spine. Choose an upright JPG, PNG or WebP up to 8 MB. Your photo takes priority.

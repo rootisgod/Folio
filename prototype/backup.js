@@ -61,6 +61,7 @@ function checkSetup({ format: version, library, workspace, photos, savedAt, date
   check(['A', 'B', 'C'].includes(workspace?.layout) && ['web', 'desktop'].includes(workspace.target))
   check(typeof workspace.covers === 'boolean' && Number.isFinite(workspace.zoom))
   check(workspace.coverSpines === undefined || typeof workspace.coverSpines === 'boolean')
+  check(workspace.appearance === undefined || ['system', 'light', 'dark'].includes(workspace.appearance))
   check(workspace.zoom >= 0.7 && workspace.zoom <= 1.4)
   check(workspace.styles && typeof workspace.styles === 'object' && !Array.isArray(workspace.styles))
   const styles = [

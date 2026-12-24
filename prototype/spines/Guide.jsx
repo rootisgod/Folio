@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import { Mark, Modal } from '../ui.jsx'
+import { AppearanceButton } from '../appearance.jsx'
 import { SpineArt, binding } from '../bindings.jsx'
 import { count, fold, qty, unique, natural } from '../catalogue.js'
 import {
@@ -441,6 +442,7 @@ export function Guide({ library }) {
             <Mark />
             <strong>Folio</strong>
             <span>Reference library</span>
+            <AppearanceButton />
           </div>
         </div>
       )}

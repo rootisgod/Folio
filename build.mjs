@@ -30,6 +30,8 @@ const worker = await build({
   define: { 'import.meta.url': 'self.location.href' },
 })
 const refreshWorker = gzipSync(worker.outputFiles[0].contents).toString('base64')
+const firstPaint = (await build({ ...options, entryPoints: ['prototype/first-paint.js'] })).outputFiles[0].text
+const scriptHash = (text) => "'sha256-" + createHash('sha256').update(text).digest('base64') + "'"
 async function bundle(hosted) {
   const { outputFiles } = await build({
     ...options,
@@ -65,15 +67,16 @@ function html({ data = '', entry = 'main', site } = {}) {
   if (site && data) throw Error('A hosted app cannot embed a library.')
   const files = site || offline
   const script = files[entry + '.js'].text.replaceAll(/<\/script/gi, '<\\/script')
-  const hash = createHash('sha256').update(script).digest('base64')
+  const profile = entry === 'main' ? 'folio-prototype-v1-' + (data ? 'personal' : 'blank') : 'folio-spine-guide'
   const meta = site
-    ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-${hash}' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://covers.logoscdn.com">
+    ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src ${scriptHash(firstPaint)} ${scriptHash(script)} 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://covers.logoscdn.com">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%232b1e18' width='32' height='32' rx='7'/%3E%3Cpath fill='none' stroke='%23efca82' stroke-width='2' stroke-linejoin='round' d='M16 25Q11 21 5 21V8Q11 8 16 12Q21 8 27 8V21Q21 21 16 25V12'/%3E%3C/svg%3E">
 <meta name="description" content="Browse your Logos library on virtual bookshelves. Open an XML export in your desktop browser or download Folio to use offline.">`
     : '<meta name="robots" content="noindex,nofollow">'
-  return `<!doctype html><html lang="en-GB"${site ? ' data-hosted' : ''}>
+  return `<!doctype html><html lang="en-GB" data-profile="${profile}"${site ? ' data-hosted' : ''}>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">${meta}
+<script>${firstPaint}</script>
 <title>Folio · ${entry === 'main' ? 'Logos library' : 'Spine guide'}</title><style>${files[entry + '.css'].text}</style></head>
 <body><div id="root"><div class="loading">Opening Folio…</div></div>
 ${entry === 'main' ? `<script type="application/octet-stream" data-name="${data ? source : ''}" data-opening="${data ? opening : ''}" id="library">${data}</script>` : ''}

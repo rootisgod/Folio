@@ -35,7 +35,16 @@ test('Pages serves an empty library at a project path and keeps imports in this 
 
   const browser = await chromium.launch({ executablePath: findBrowser(chromium.executablePath()) })
   t.after(() => browser.close())
-  const page = await browser.newPage({ acceptDownloads: true })
+  const page = await browser.newPage({ acceptDownloads: true, colorScheme: 'light' })
+  // Check the loading screen as well as the finished library on the next visit.
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector('.loading')) return
+      window.openingScheme = getComputedStyle(document.documentElement).colorScheme
+      observer.disconnect()
+    })
+    observer.observe(document, { subtree: true, childList: true })
+  })
   page.setDefaultTimeout(6000)
   const unexpected = []
   const requests = []
@@ -72,6 +81,8 @@ test('Pages serves an empty library at a project path and keeps imports in this 
   const download = page.getByRole('link', { name: /download offline zip/i })
   await download.waitFor()
   assert.deepEqual(requests, ['/Folio/'])
+  assert.equal(await page.evaluate(() => window.openingScheme), 'light')
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   const pending = page.waitForEvent('download')
   await download.click()
   const copy = await pending
@@ -87,6 +98,8 @@ test('Pages serves an empty library at a project path and keeps imports in this 
   await page.locator('.spine').first().waitFor()
   await page.reload()
   await page.locator('.spine').first().waitFor()
+  assert.equal(await page.evaluate(() => window.openingScheme), 'dark')
+  await page.getByRole('button', { name: 'Switch to light mode' }).waitFor()
   // Exercise the embedded SQLite worker under the hosted script policy.
   // No extra script, WASM, database or cover request can reach the server.
   const image = await page.evaluate(() => {

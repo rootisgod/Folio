@@ -2,7 +2,7 @@
   width: min(545px, 95vw);
 }
 .refresh-library {
-  color: #936528;
+  color: var(--caption, #936528);
   font-size: 12px;
   font-weight: 620;
   text-transform: uppercase;
@@ -30,7 +30,7 @@
   padding: 8px 12px;
   border-radius: 4px;
   color: var(--ink);
-  background: #efe8db;
+  background: var(--field, #efe8db);
 }
 .refresh-dialog .refresh-private {
   display: flex;
@@ -99,7 +99,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: linear-gradient(0deg, #e6dac6, transparent 80%);
+  background: linear-gradient(0deg, var(--control, #e6dac6), transparent 80%);
   box-shadow:
     0 3px 0 #775039,
     0 5px 0 #ac8461;

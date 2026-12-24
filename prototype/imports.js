@@ -1,5 +1,6 @@
 import { gunzipSync } from 'fflate'
 import { shelfDefinitions } from './smart.js'
+import { profile } from './preferences.js'
 // Read only metadata. Imported values never become markup, URLs or executable rules.
 const ss = 'urn:schemas-microsoft-com:office:spreadsheet'
 const key = (text) =>
@@ -115,7 +116,6 @@ export function decode(buffer) {
 const embedded = document.getElementById('library')
 export const hosted = document.documentElement.hasAttribute('data-hosted')
 export const example = embedded.dataset.name
-export const profile = 'folio-prototype-v1-' + (example ? 'personal' : 'blank')
 async function transaction(buckets, write, action) {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(profile, 2)

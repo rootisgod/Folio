@@ -1,9 +1,9 @@
 /* Leave the bindings untouched until the reader starts picking books. */
 .topbar .select-books {
   border-radius: 4px;
-  border-color: #c5ae8c;
-  color: #563a28;
-  background: #faf1df;
+  border-color: var(--control-line, #c5ae8c);
+  color: var(--panel-ink, #563a28);
+  background: var(--control, #faf1df);
   padding-inline: 13px;
   min-height: 40px;
   font-size: 13.5px;
@@ -13,7 +13,7 @@
 .topbar .select-books[aria-pressed='true']:hover {
   color: #fff3d6;
   background: #245144;
-  border-color: #1a4036;
+  border-color: var(--selected-line, #1a4036);
 }
 .selecting .page {
   padding-bottom: 120px;
@@ -155,14 +155,11 @@
 }
 .selecting .desk-book[aria-pressed='true'],
 .selecting .suggestions button[aria-pressed='true'] {
-  background: #e2ebde;
+  background: var(--selected, #e2ebde);
 }
 @media (max-width: 1200px) {
   .topbar .select-books {
     padding-inline: 9px;
-  }
-  .topbar:has(.sample-mode) {
-    gap: 9px;
   }
   .selection-bar {
     gap: 9px;
@@ -172,17 +169,31 @@
     padding-inline: 3px;
   }
 }
-@media (max-width: 1080px) {
-  .topbar:has(.sample-mode) .select-books span {
+/* Leave room to type even with the sample notice and appearance switch. */
+@media (max-width: 1290px) {
+  .app:not(.collapsed) .topbar:has(.sample-mode) {
+    gap: 9px;
+  }
+  .app:not(.collapsed) .topbar:has(.sample-mode) kbd {
     display: none;
   }
 }
-@media (max-width: 1020px) {
-  .topbar .sample-mode {
-    gap: 7px;
+@media (max-width: 1150px) {
+  .app:not(.collapsed) .topbar:has(.sample-mode) .select-books span {
+    display: none;
   }
-  .topbar .sample-mode .btn {
-    padding-inline: 8px;
+}
+@media (max-width: 1060px) {
+  .app:not(.collapsed) .sample-mode {
+    flex-direction: column-reverse;
+    gap: 3px;
+  }
+  .app:not(.collapsed) .sample-mode span {
+    display: none;
+  }
+  .app:not(.collapsed) .sample-mode .btn {
+    min-height: 31px;
+    width: 100%;
   }
 }
 @media print {

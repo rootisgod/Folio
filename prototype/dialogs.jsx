@@ -678,6 +678,18 @@ function Preferences({ close }) {
     <>
       <h2>Library settings</h2>
       <div className="setting">
+        <label htmlFor="appearance">Appearance</label>
+        <select
+          id="appearance"
+          value={workspace.appearance}
+          onChange={(e) => modify({ appearance: e.target.value })}
+        >
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+      <div className="setting">
         <label htmlFor="launch">
           Quick open<small>Shift-click opens a book unless you’re selecting a range.</small>
         </label>

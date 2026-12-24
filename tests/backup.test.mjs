@@ -75,6 +75,14 @@ test('cover lookup and estimated spine preferences are independent and optional 
   await assert.rejects(createBackup(library, { ...workspace, coverSpines: 'true' }, []))
 })
 
+test('full backups preserve appearance and accept older setups without a preference', async () => {
+  for (const appearance of ['light', 'dark', 'system', undefined]) {
+    const file = await createBackup(library, { ...workspace, appearance }, [])
+    assert.equal((await readBackup(file)).workspace.appearance, appearance)
+  }
+  await assert.rejects(createBackup(library, { ...workspace, appearance: 'unknown' }, []))
+})
+
 test('saved local spine colours are optional, bounded and strictly checked during restore', async () => {
   const row = {
     id: 'LLS:ROM',
