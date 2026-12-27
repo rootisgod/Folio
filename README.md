@@ -39,9 +39,13 @@ Open a shelf, narrow it with **Filters**, then choose **Add to Study Shelf** to 
 
 ## Find commentaries with the library map
 
+Open **Library sections → Commentaries** for the full list. Folio recognises book types such as *Kommentar*, *Bibelkommentar*, *Commentaire biblique* and *Comentario bíblico*. It keeps the original labels in your filters and book details.
+
+**Missing commentaries after an update?** Reload Folio, then open a known commentary in **All books**. If the book type above its title says *Other*, use **Import library** to select your original full XML again. Older versions could miss translated headings such as *Typ*.
+
 Open **Browse by → Library map**. Each of the 66 Bible books shows how many commentaries Folio can match to it. Darker tiles mark fuller shelves. Select a tile to see the books behind the count.
 
-Folio checks Logos subjects first, then titles. A volume covering several Bible books can appear on several tiles. Whole-Bible works and other commentaries without a specific match are still in **Library sections → Commentaries**.
+Folio checks Logos subjects first, then titles. The map recognises English and German Bible book names. For example, *Der Römerbrief* appears under *Romans*. A volume covering several Bible books can appear on several tiles. Whole-Bible works and other commentaries without a specific match stay in **Library sections → Commentaries**.
 
 ![Folio’s sample library map, with darker tiles for fuller shelves and hatched tiles for gaps](docs/images/folio-library-map.png)
 

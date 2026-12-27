@@ -1,5 +1,6 @@
-import { authorName, digest, fold, publicationYear, topicLabel } from './metadata.js'
+import { authorName, digest, fold, isCommentaryType, publicationYear, topicLabel } from './metadata.js'
 import { assignDiscoveries } from './discovery.js'
+import { germanBibleNames } from './german-bible.js'
 export { authorName, digest, fold, topicLabel }
 export { discover, deskShelf, discoveryLabel, discoveryInfo } from './discovery.js'
 
@@ -12,7 +13,7 @@ export const qty = (n) => n.toLocaleString('en-GB')
 export const count = (n, noun = 'book') => qty(n) + ' ' + noun + (n === 1 ? '' : 's')
 export const alphabetical = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare
 export const byTitle = (a, b) => alphabetical(a.sortTitle, b.sortTitle) || alphabetical(a.id, b.id)
-const bibleNames = new Map(scripture.map((s) => [fold(s), s]))
+const standardNames = new Map(scripture.map((s) => [fold(s), s]))
 for (const [alias, canonical] of [
   ['song of solomon', 'Song of Songs'],
   ['canticles', 'Song of Songs'],
@@ -21,16 +22,23 @@ for (const [alias, canonical] of [
   ['revelation of john', 'Revelation'],
   ['acts of the apostles', 'Acts'],
 ])
-  bibleNames.set(alias, canonical)
-const namePattern = [...bibleNames.keys()].sort((a, b) => b.length - a.length).join('|')
-const biblePattern = new RegExp('^(?:' + namePattern + ')(?:\\b|$)', 'i')
-const fromTitle = new RegExp('\\b(?:' + namePattern + ')\\b', 'gi')
+  standardNames.set(alias, canonical)
+// Accept German names in explicit Bible subjects and commentary titles.
+// A name like "Johannes" in a biography is insufficient evidence on its own.
+const bibleNames = new Map(standardNames)
+for (const [name, aliases] of Object.entries(germanBibleNames))
+  for (const alias of aliases) bibleNames.set(fold(alias), name)
+const namePattern = (names) => [...names.keys()].sort((a, b) => b.length - a.length).join('|')
+const allNames = namePattern(bibleNames)
+const biblePattern = new RegExp('^(?:' + allNames + ')\\b')
+const fromCommentary = new RegExp('\\b(?:' + allNames + ')\\b', 'g')
+const fromTitle = new RegExp('\\b(?:' + namePattern(standardNames) + ')\\b', 'g')
 function relatedScriptures(b) {
   // Explicit Bible subjects have priority, especially for commentaries covering several books.
   const result = []
   for (const subject of b.subjects) {
     const match = subject.match(
-      /(?:^|--)Bible[., ]+\s*(?:[ON]\.?\s*T\.?\s+|(?:New|Old) Testament\.?\s+)?(.+)/i
+      /(?:^|--)(?:Bible|Bibel)[., ]+\s*(?:[ONA]\.?\s*T\.?\s+|(?:New|Old|Altes|Neues) Testament\.?\s+)?(.+)/i
     )
     if (match) {
       const found = fold(match[1]).match(biblePattern)?.[0]
@@ -42,19 +50,20 @@ function relatedScriptures(b) {
     // When a commentary title itself is a range, include the books between
     // the two endpoints. "Genesis 1–15" is a chapter range and stays Genesis.
     if (b.commentary) {
-      const parts = main.replace(/^1\s*([–—-])\s*([23])\s+(\w+)$/i, '1 $3$1$2 $3').split(/[–—-]/)
+      const parts = main.replace(/^1\.?\s*([–—-])\s*([23])\.?\s+(\p{L}+)$/u, '1 $3$1$2 $3').split(/[–—-]/)
       if (parts.length === 2) {
         const [first, last] = parts.map((name) => scripture.indexOf(bibleNames.get(fold(name))))
         if (first >= 0 && last > first) return scripture.slice(first, last + 1)
       }
     }
-    const title = fold(main.replace(/\b1\s*(?:and|&|,|[-–])\s*2\s+(\w+)/gi, '1 $1 2 $1'))
-    for (const name of title.match(fromTitle) || []) {
+    const title = fold(main.replace(/\b1\.?\s*(?:and|und|&|,|[-–])\s*2\.?\s+(\p{L}+)/giu, '1 $1 2 $1'))
+    for (const name of title.match(b.commentary ? fromCommentary : fromTitle) || []) {
       if (
         /^(john|mark|james|job|acts|judges|ruth|joshua|numbers|peter|daniel|matthew|esther|luke|jude)$/i.test(
           name
         ) &&
-        !/commentary|study guide|bible study/i.test(b.type) &&
+        !b.commentary &&
+        !/study guide|bible study/i.test(b.type) &&
         !new RegExp('(gospel of|book of|letter of|study of|epistle of) ' + name + '\\b').test(title)
       )
         continue
@@ -219,7 +228,7 @@ export function catalogue(records, arrivals) {
   const books = records
     .map((record) => {
       const b = { ...record }
-      b.commentary = /commentar/i.test(b.type)
+      b.commentary = isCommentaryType(b.type)
       b.scriptures = relatedScriptures(b)
       const words = fold([b.title, b.series, ...b.subjects, ...b.tags, ...b.community].join(' '))
       b.themes = themeRules.filter(([, test]) => test.test(words)).map(([label]) => label)

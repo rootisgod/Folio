@@ -1,14 +1,47 @@
 import { gunzipSync } from 'fflate'
-import { isResourceId } from './metadata.js'
+import { fold, isResourceId } from './metadata.js'
 import { shelfDefinitions } from './smart.js'
 import { profile } from './preferences.js'
 // Read only metadata. Imported values never become markup, URLs or executable rules.
 const ss = 'urn:schemas-microsoft-com:office:spreadsheet'
-const key = (text) =>
-  text
-    .trim()
-    .replace(/[^a-zA-Z0-9]/g, '')
-    .toLowerCase()
+// A workbook can mix English and localised headings. Resolve each column
+// independently, leaving its values (especially the resource ID) untouched.
+const headerKey = (label) => fold(label).replaceAll(' ', '')
+const aliases = new Map()
+for (const [field, labels] of Object.entries({
+  resourceid: [
+    'Ressourcen-ID', 'Ressource-ID', 'Werk-ID', 'Buch-ID', 'ID del recurso', 'ID de recurso',
+    'ID do recurso', 'ID de la ressource', 'ID risorsa', '자료 ID', '资源 ID', '資源 ID',
+  ],
+  title: ['Titel', 'Título', 'Titre', 'Titolo', '제목', '标题', '標題'],
+  logostitle: ['Logos-Titel'],
+  abbreviatedtitle: ['Kurztitel', 'Abgekürzter Titel'],
+  logosabbreviatedtitle: ['Logos-Kurztitel', 'Abgekürzter Logos-Titel'],
+  resourcetype: [
+    'Typ', 'Ressourcentyp', 'Ressource-Typ', 'Ressourcenart', 'Werktyp', 'Buchtyp', 'Book type',
+    'Tipo', 'Tipo de recurso', 'Tipo del recurso', 'Tipo do recurso', 'Type de ressource',
+    'Type de la ressource', 'Tipo di risorsa', '유형', '자료 유형', '类型', '资源类型', '類型', '資源類型',
+  ],
+  series: ['Reihe', 'Serie', 'Reihentitel', 'Colección', '시리즈', '系列'],
+  authors: ['Autor', 'Autoren', 'Verfasser'],
+  subjects: ['Schlagwörter', 'Schlagworte', 'Sachgebiete', 'Themen'],
+  languages: ['Sprache', 'Sprachen'],
+  edition: ['Ausgabe'],
+  mytags: ['Meine Tags', 'Meine Schlagwörter'],
+  myrating: ['Meine Bewertung'],
+  communityrating: ['Community-Bewertung'],
+  publishers: ['Verlag', 'Verlage'],
+  publicationdate: ['Erscheinungsdatum', 'Erscheinungsjahr', 'Veröffentlichungsdatum'],
+  electronicpublicationdate: ['Elektronisches Veröffentlichungsdatum', 'Elektronisches Erscheinungsdatum'],
+  lastupdated: ['Zuletzt aktualisiert', 'Letzte Aktualisierung'],
+  license: ['Lizenz'],
+})) {
+  for (const label of labels) aliases.set(headerKey(label), field)
+}
+function key(text) {
+  const name = headerKey(text)
+  return aliases.get(name) || name
+}
 const all = (node, tag) => Array.from(node.getElementsByTagNameNS('*', tag))
 const text = (node) => node?.textContent.trim() || ''
 const split = (raw) => [

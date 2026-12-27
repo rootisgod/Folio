@@ -9,6 +9,24 @@ export const fold = (s) =>
     .replace(/['’]/g, '')
     .replace(/[^a-z0-9\p{L}]+/gu, ' ')
     .trim()
+
+// Logos can localise the resource type independently of the book's language.
+// Match the type alone. Keep the original label for display and saved filters.
+const commentaryTerms = new Set(
+  [
+    'commentaire', 'commentaires', 'comentario', 'comentarios', 'commentario', 'commentari',
+    '주석', '주석서', '성경주석', '성경주석서',
+    '注释', '注释书', '圣经注释', '圣经注释书', '註釋', '註釋書', '聖經註釋', '聖經註釋書',
+  ].map(fold)
+)
+
+export function isCommentaryType(type) {
+  // Match compounds such as Bibelkommentar and Bijbelcommentaar as well.
+  return fold(type).split(' ').some((term) =>
+    /(?:commentary|commentaries|kommentare?|commentaar|commentaren)$/.test(term) || commentaryTerms.has(term)
+  )
+}
+
 export function digest(s) {
   let n = 17
   for (const c of s) n = (Math.imul(31, n) + c.codePointAt(0)) >>> 0

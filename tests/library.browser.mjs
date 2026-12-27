@@ -138,6 +138,82 @@ test('a single incomplete spreadsheet row cannot block the rest of a Logos expor
   assert.deepEqual(await ids(page), ['LLS:NO_TITLE'])
 })
 
+async function openCommentaries(page) {
+  await button(page, 'Library sections').click()
+  const menu = page.getByRole('group', { name: 'Library sections' })
+  await menu.getByRole('button', { name: /^Commentaries/ }).click()
+  await heading(page, 'Commentaries')
+}
+
+function worksheet(headers, ...rows) {
+  const cells = (row) => row.map((v) => '<Cell><Data>' + v + '</Data></Cell>').join('')
+  return '<Worksheet><Table>' + [headers, ...rows].map((row) => '<Row>' + cells(row) + '</Row>').join('') +
+    '</Table></Worksheet>'
+}
+
+test('German resource types appear in Commentaries after reloading a saved library', async (t) => {
+  const page = await blank(t)
+  await importBooks(page, [
+    ['FIRST', 'Auslegung', 'Kommentar'],
+    ['SECOND', 'John', 'Bibelkommentar'],
+    ['THIRD', 'Einführung in den Bibelkommentar', 'Monographie'],
+  ])
+  await page.reload()
+  await button(page, 'All books').click()
+  assert.deepEqual(await ids(page), ['LLS:FIRST', 'LLS:SECOND', 'LLS:THIRD'])
+  await openCommentaries(page)
+  assert.match(await page.locator('.heading .title-block').innerText(), /2 resources/)
+  await page.getByLabel('View by').selectOption('all')
+  assert.deepEqual(await ids(page), ['LLS:FIRST', 'LLS:SECOND'])
+  await page.locator('.spine[data-book="LLS:FIRST"]').click()
+  assert.equal(await page.locator('dialog .eyebrow').first().textContent(), 'Kommentar')
+})
+
+test('German spreadsheet headings work with German or English resource types on import and replacement', async (t) => {
+  const page = await blank(t)
+  const records = [
+    ['LLS:ONE', 'John', 'Bible Commentary', 'Reihe A'],
+    ['LLS:TWO', 'Der Römerbrief', 'Bibelkommentar', 'Reihe B'],
+    ['LLS:THREE', 'Kommentar', 'Monographie', 'Reihe A'],
+  ]
+  const workbook = (headers) => '<Workbook>' + worksheet(headers, ...records) + '</Workbook>'
+  await reviewXML(page, workbook(['Resource ID', 'Title', 'Typ', 'Series']))
+  await button(page, 'Open library').click()
+  await openCommentaries(page)
+  assert.match(await page.locator('.heading .title-block').innerText(), /2 resources/)
+  await button(page, 'Import library').click()
+  const review = await reviewXML(page, workbook(['Ressourcen-ID', 'Titel', 'Ressourcentyp', 'Reihe']))
+  assert.deepEqual(await review.getByRole('alert').allTextContents(), [])
+  assert.deepEqual(await review.locator('.delta strong').allInnerTexts(), ['0', '0', '0'])
+  await button(page, 'Replace library').click()
+  await heading(page, 'My library')
+  await openCommentaries(page)
+  assert.match(await page.locator('.heading .title-block').innerText(), /2 groups/)
+  await page.getByLabel('View by').selectOption('all')
+  assert.deepEqual(await ids(page), ['LLS:ONE', 'LLS:TWO'])
+  await button(page, 'Overview').click()
+  await button(page, 'Library map').click()
+  await button(page, 'Romans · 1 commentary').click()
+  assert.deepEqual(await ids(page), ['LLS:TWO'])
+})
+
+test('a multilingual workbook can mix languages across worksheets', async (t) => {
+  const page = await blank(t)
+  const review = await reviewXML(page,
+    '<Workbook>' +
+      worksheet(['ID del recurso', 'Título', 'Tipo de recurso'], ['LLS:ES', 'Romanos', 'Comentario bíblico']) +
+      worksheet(['Resource ID', 'Titre', 'Type'], ['LLS:FR', 'Romains', 'Commentaire biblique']) +
+      worksheet(['자료 ID', '제목', '유형'], ['LLS:KO', '로마서', '성경 주석']) +
+      worksheet(['资源 ID', '标题', '资源类型'], ['LLS:ZH', '罗马书', '圣经注释']) +
+    '</Workbook>'
+  )
+  assert.match(await review.innerText(), /4 resources ready to import/)
+  await button(page, 'Open library').click()
+  await openCommentaries(page)
+  await page.getByLabel('View by').selectOption('all')
+  assert.deepEqual(await ids(page), ['LLS:ES', 'LLS:FR', 'LLS:KO', 'LLS:ZH'])
+})
+
 test('failed and cancelled XML replacements leave the saved catalogue and Working Shelf intact', async (t) => {
   const page = await blank(t)
   await importBooks(page, books.slice(0, 2))
@@ -336,6 +412,12 @@ test('the map reports an empty library section without inventing commentary matc
   assert.equal(await page.locator('.map-grid button:disabled').count(), 66)
   assert.equal(await page.locator('.map-legend span').count(), 1)
   assert.equal(await button(page, 'All commentaries').count(), 0)
+  await openCommentaries(page)
+  const help = await page.locator('.empty').innerText()
+  assert.match(help, /book type/i)
+  assert.doesNotMatch(help, /fewer filters/)
+  await button(page, 'Browse all books').click()
+  assert.deepEqual(await ids(page), ['LLS:JAMES'])
 })
 
 test('a Smart Shelf tracks changes to map results, and arrivals persist through reload and backup', async (t) => {

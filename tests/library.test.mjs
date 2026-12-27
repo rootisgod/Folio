@@ -62,6 +62,67 @@ test('the first import is a baseline, and only IDs new to the last import are ne
   assert.deepEqual(sorted(matchBooks(books, '', { discovery: 'New arrivals' })), ['LLS:Luke'])
 })
 
+test('Commentaries recognise localised resource types without rewriting them or guessing from titles', () => {
+  const types = [
+    'Bible Commentary', 'Commentary', 'Textual Commentary', 'Kommentar', 'Bibelkommentar',
+    'Bibel-Kommentar', 'BIBELKOMMENTARE', 'Kommentar zum Neuen Testament',
+    'Comentario bíblico', 'Comentário Bíblico', 'Commentaire biblique', 'Commentario biblico',
+    'Bijbelcommentaar', '성경 주석', '圣经注释', '聖經註釋', 'Kurzkommentar', 'BibleCommentary',
+  ]
+  const target = types.map((type, i) => book('C' + i, { type, languages: ['English'] }))
+  const lib = catalogue([
+    ...target,
+    book('GUIDE', {
+      title: 'A guide to commentaries', type: 'Monographie', series: 'Bibelkommentar',
+      subjects: ['Kommentar'], tags: ['Commentary'], languages: ['Deutsch'],
+    }),
+    book('NOTES', { title: 'Kommentar', type: 'Other' }),
+    book('BIBLE', { title: 'Bibel mit Kommentaren', type: 'Studienbibel' }),
+  ])
+  assert.deepEqual(sorted(lib.roomBooks.commentaries), sorted(target))
+  for (const { id, type } of target) assert.equal(lib.byId.get(id).type, type)
+  assert.deepEqual(sorted(matchBooks(lib.books, '', { type: 'Kommentar' })), ['LLS:C3'])
+  const rule = ruleFromView({ ...all, place: 'commentaries' })
+  assert.deepEqual(sorted(smartBooks(lib, rule)), sorted(target))
+})
+
+test('the map and Discover use the same commentary types as the library section', () => {
+  const { books } = catalogue([
+    book('John', { type: 'Bibelkommentar', community: ['Commentary-Pastoral'] }),
+    book('Other', { type: 'Kommentar' }),
+    book('Guide', { type: 'Monographie' }),
+  ])
+  const { counts, mapped, unassigned } = coverage(books)
+  assert.equal(counts.get('John'), 1)
+  assert.equal(mapped, 1)
+  assert.equal(unassigned, 1)
+  assert.deepEqual(sorted(matchBooks(books, '', { discovery: 'Pastoral commentaries' })), ['LLS:John'])
+  assert.deepEqual(sorted(matchBooks(books, '', { discovery: 'Beyond the commentary' })), ['LLS:Guide'])
+})
+
+test('the Library map recognises German commentary titles and gives explicit Bible subjects priority', () => {
+  const cases = [
+    ['Der Römerbrief', ['Romans']],
+    ['Kommentar zum Matthäusevangelium', ['Matthew']],
+    ['1. Mose 1–11', ['Genesis']],
+    ['1. Korintherbrief', ['1 Corinthians']],
+    ['1. und 2. Petrusbrief', ['1 Peter', '2 Peter']],
+    ['Die Offenbarung des Johannes', ['Revelation']],
+    ['Matthäus–Lukas', ['Matthew', 'Mark', 'Luke']],
+    ['Ein Kommentar', ['Psalms'], ['Bibel. A.T. Psalmen--Kommentare']],
+    ['Der Römerbrief', ['Galatians'], ['Bibel. N.T. Galaterbrief']],
+    ['Der Römerbrief', ['Acts'], ['Bible. N.T. Acts']],
+    ['Die ganze Bibel', []],
+  ]
+  const records = cases.map(([title, , subjects = []], i) => book('DE' + i, { title, subjects, type: 'Kommentar' }))
+  const lib = catalogue([...records, book('BIO', { title: 'Johannes Calvin', type: 'Biographie' })])
+  cases.forEach(([title, expected], i) =>
+    assert.deepEqual(lib.byId.get('LLS:DE' + i).scriptures, expected, title)
+  )
+  assert.deepEqual(lib.byId.get('LLS:BIO').scriptures, [])
+  assert.equal(coverage(lib.books).counts.get('Romans'), 1)
+})
+
 test('Library map counts distinct commentary resources for each named book and includes all zeroes', () => {
   const { books } = catalogue([
     book('Romans'),

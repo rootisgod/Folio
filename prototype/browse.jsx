@@ -583,9 +583,17 @@ export function Browse() {
               ? project.rule
                 ? 'Matching books will appear automatically the next time you import your library.'
                 : 'Choose books from your library, or drag a spine onto this shelf in the sidebar.'
-              : !filtered.length
-                ? 'Try fewer filters or a shorter search.'
-                : 'Choose another view to see books with different metadata.'}
+              : place === 'commentaries' && !base.length
+                ? (
+                    <>
+                      In All books, open a commentary and check the book type above its title.
+                      <br />
+                      If it says “Other”, try importing your full Logos XML again.
+                    </>
+                  )
+                : !filtered.length
+                  ? 'Try fewer filters or a shorter search.'
+                  : 'Choose another view to see books with different metadata.'}
         </Empty>
       ) : (
         <div className={'shelves ' + (grouped ? 'grouped' : '')}>
