@@ -7,6 +7,12 @@ Readers browse their own Logos libraries and gather books for study.
 **Library**\
 The set of **Resources** in a reader's most recent full Logos export.
 
+**Folio Server**\
+An optional host for one reader’s **Library**, shelves, settings and saved artwork. Several browsers can open the same setup.
+
+**Full backup**\
+A portable `.folio` file containing a **Library** and its saved setup. Restoring a full backup replaces the receiving setup. A shelves-only JSON backup merges study projects and Working Shelf selections.
+
 **Resource**\
 One item with its own identity in Logos. A **Resource** can be a book, a volume in a **Series**, a magazine or another item such as an interactive atlas.
 

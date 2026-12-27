@@ -28,6 +28,7 @@ test('Pages serves an empty library at a project path and keeps imports in this 
   const web = (await read('index.html')).toString()
   const { version } = JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
   for (const html of [web, offline]) {
+    assert.doesNotMatch(html, /X-Folio-Version|\/api\/state|data-server[ >]/)
     assert.ok(html.includes('data-version="' + version + '"'), 'The website and ZIP identify the same release')
     assert.match(html, /data-name="" data-opening="" id="library"><\/script>/)
     assert.doesNotMatch(html, /LogosLibrary-\d{4}-\d\d-\d\d\.xml/)

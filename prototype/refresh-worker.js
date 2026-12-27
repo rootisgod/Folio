@@ -11,7 +11,7 @@ async function fingerprint(bytes) {
 }
 
 // Send one bounded batch at a time. The next request comes only after the
-// viewer has decoded this batch and committed its strips to browser storage.
+// viewer has decoded this batch and committed its strips to the library.
 self.onmessage = async ({ data }) => {
   try {
     if (data) {

@@ -92,6 +92,7 @@ export function Mark() {
 
 export function Modal({ children, close, label, panel = '', onBack }) {
   const ref = useRef()
+  const library = useLibrary()
   useEffect(() => {
     const dialog = ref.current
     dialog.showModal()
@@ -112,10 +113,10 @@ export function Modal({ children, close, label, panel = '', onBack }) {
       aria-label={label}
       onCancel={(e) => {
         e.preventDefault()
-        close()
+        if (!library?.replacing) close()
       }}
       onClick={(e) => {
-        if (e.target === ref.current) close()
+        if (e.target === ref.current && !library?.replacing) close()
       }}
     >
       <div className="modal-content">
@@ -127,10 +128,11 @@ export function Modal({ children, close, label, panel = '', onBack }) {
           ) : (
             <span />
           )}
-          <button className="icon-btn" onClick={close} aria-label={t('Close')}>
+          <button className="icon-btn" disabled={library?.replacing} onClick={close} aria-label={t('Close')}>
             <X />
           </button>
         </div>
+        {library?.serverNotice}
         {children}
       </div>
     </dialog>

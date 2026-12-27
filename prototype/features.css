@@ -477,3 +477,60 @@
     gap: 8px;
   }
 }
+
+.server-access {
+  border: 1px solid var(--rule, #c7b294);
+  border-radius: 6px;
+  padding: 9px 12px;
+}
+.server-access:hover { background: var(--control, #fffaf1); }
+.server-badge, .server-settings, .server-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.server-badge {
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--pine);
+}
+.server-settings {
+  flex-wrap: wrap;
+  padding: 5px 0 12px;
+  color: var(--secondary, #74685b);
+}
+.server-settings small { font-size: 13px; }
+.server-notice {
+  background: var(--notice, #f7e9cb);
+  border: 1px solid var(--rule, #cdb99a);
+  color: var(--ink);
+  gap: 12px;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.server-notice > :is(svg, button) { flex: none; }
+#root > .server-notice {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24px;
+  width: min(640px, 90vw);
+  box-shadow: 0 6px 28px #1d130c40;
+}
+.modal .server-notice {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-bottom: 16px;
+}
+@media (max-width: 1240px) {
+  .topbar .server-badge span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

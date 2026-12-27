@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react'
 import { Modal, useLibrary } from './ui.jsx'
+import { serverMode } from './storage.js'
 import { authorName, related, rooms, topicLabel } from './catalogue.js'
 import { centuryShelf, authorShelf, courseShelf, stars } from './discovery.js'
 import { Cover, SpineArt, binding, availableStyles, useSpineSource } from './bindings.jsx'
@@ -89,7 +90,9 @@ function SpineEditor({ book }) {
       </summary>
       <p className="muted">
         {custom
-          ? t('Your image is saved in this browser for this book.')
+          ? serverMode
+            ? t('Your image is saved on your Folio server.')
+            : t('Your image is saved in this browser for this book.')
           : t(
               'This binding is an approximation. Use a tall photo cropped to the spine to match your own copy.'
             )}

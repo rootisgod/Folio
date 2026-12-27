@@ -2,8 +2,9 @@ import { locale, t, count, qty } from './i18n.js'
 import { useRef, useState } from 'react'
 import { AlertTriangle, Download, FileArchive, Upload } from 'lucide-react'
 import { useLibrary } from './ui.jsx'
-import { BackupError, createBackup, createRoomsBackup, previewRooms, readBackup } from './backup.js'
-import { checkSpine, getArtwork, getSavedStrips } from './imports.js'
+import { BackupError, createRoomsBackup, previewRooms, readBackup } from './backup.js'
+import { checkSpine } from './imports.js'
+import { serverMode, storage } from './storage.js'
 
 function download(file, name) {
   const link = document.createElement('a')
@@ -17,7 +18,7 @@ export async function previewBackup(file) {
   try {
     const backup = await readBackup(file)
     for (const { file } of backup.artwork) await checkSpine(file)
-    return { ...backup, filename: file.name }
+    return { ...backup, filename: file.name, source: file }
   } catch (error) {
     if (error instanceof BackupError) throw error
     throw Error(t('Choose a complete .folio backup. This file could not be read. Nothing has changed.'))
@@ -36,9 +37,13 @@ export function ReviewBackup({ backup, cancel }) {
     setError('')
     try {
       await restore(backup)
-    } catch {
+    } catch (error) {
       setError(
-        t('Folio couldn’t save the backup. Check browser storage permissions and free space, then try again.')
+        serverMode
+          ? error.message
+          : t(
+              'Folio couldn’t save the backup. Check browser storage permissions and free space, then try again.'
+            )
       )
       setBusy(false)
     }
@@ -78,6 +83,11 @@ export function ReviewBackup({ backup, cancel }) {
           : t('Includes your settings and series designs.')}{' '}
         {workspace.covers && t('Online cover lookup will send book IDs to Logos when you inspect a book.')}
       </p>
+      {serverMode && (
+        <p>
+          <b>{t('Changes apply to every device using this server.')}</b>
+        </p>
+      )}
       {replacing && (
         <p className="notice">
           <AlertTriangle />
@@ -117,7 +127,7 @@ export function Transfer({ review }) {
     try {
       const date = new Date().toISOString().slice(0, 10)
       if (full) {
-        const backup = await createBackup(data, workspace, await getArtwork(), await getSavedStrips())
+        const backup = await storage.backup(data, workspace)
         download(backup, 'Folio-' + date + '.folio')
       } else {
         download(createRoomsBackup(workspace), 'Folio-shelves-' + date + '.json')
@@ -126,7 +136,7 @@ export function Transfer({ review }) {
     } catch (e) {
       setStatus('')
       setError(
-        e instanceof BackupError
+        serverMode || e instanceof BackupError
           ? e.message
           : t('Couldn’t create a backup. Check browser storage and try again.')
       )

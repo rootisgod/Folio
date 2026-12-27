@@ -1,5 +1,5 @@
 import { t, qty, count } from './i18n.js'
-import { useState, useMemo, useRef } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import {
   BookPlus,
   Library,
@@ -18,7 +18,9 @@ import {
 } from 'lucide-react'
 import { groupBooks, matchBooks, fold, colors } from './catalogue.js'
 import { rich, Modal, Empty, useLibrary, oneLine } from './ui.jsx'
-import { parseLibrary, decode, commitLibrary, hosted } from './imports.js'
+import { parseLibrary, decode, hosted } from './imports.js'
+import { serverMode } from './storage.js'
+import { ServerBadge } from './server.jsx'
 import { compare } from './library.js'
 import { binding } from './bindings.jsx'
 import { BindingPreview, fit } from './shelves.jsx'
@@ -531,7 +533,7 @@ function CoverSetting({ checked, change, disabled }) {
 }
 
 export function Importer({ close, initial }) {
-  const { data, replace, notify, workspace, modify } = useLibrary()
+  const { data, replace, notify, workspace, modify, importLibrary, setReviewing } = useLibrary()
   const [covers, setCovers] = useState(workspace.covers)
   const [preview, setPreview] = useState()
   const [busy, setBusy] = useState(false)
@@ -539,6 +541,11 @@ export function Importer({ close, initial }) {
   const [hover, setHover] = useState(false)
   const input = useRef()
   const backupInput = useRef()
+  useEffect(() => {
+    if (!serverMode || !initial || !(busy || preview)) return
+    setReviewing(true)
+    return () => setReviewing(false)
+  }, [initial, busy, preview, setReviewing])
   async function read(file) {
     if (!file) return
     setError('')
@@ -560,13 +567,13 @@ export function Importer({ close, initial }) {
   async function save() {
     setBusy(true)
     try {
-      await commitLibrary(preview)
-      replace({ records: preview.records, name: preview.name, arrivals: preview.arrivals })
-      if (covers !== workspace.covers) modify({ covers })
+      await importLibrary(preview, covers)
       notify(t('Library updated · {total}', { total: count(preview.records.length, 'resource') }))
-    } catch {
+    } catch (error) {
       setError(
-        t('Browser storage is unavailable. Check your browser’s storage permissions or available space.')
+        serverMode
+          ? error.message
+          : t('Browser storage is unavailable. Check your browser’s storage permissions or available space.')
       )
     } finally {
       setBusy(false)
@@ -614,7 +621,9 @@ export function Importer({ close, initial }) {
             <span>{t('or select a file from your computer')}</span>
           </button>
           <p className="muted">
-            {t('Your library stays in this browser.')}
+            {serverMode
+              ? t('Your library is saved on your Folio server. The XML file stays on this device.')
+              : t('Your library stays in this browser.')}
             {data.name ? ' ' + t('Current file: {file}', { file: data.name }) : ''}
           </p>
           {initial && (
@@ -652,6 +661,7 @@ export function Importer({ close, initial }) {
               : ''}
             .
           </p>
+          {serverMode && <p className="muted">{t('Changes apply to every device using this server.')}</p>}
           <SkippedRows rows={preview.skipped} />
           <div className="delta">
             {['added', 'updated', 'removed'].map((key) => (
@@ -700,7 +710,7 @@ export function Importer({ close, initial }) {
           {error}
         </p>
       )}
-      {error && preview && (
+      {!serverMode && error && preview && (
         <button
           className="text-btn"
           onClick={() => {
@@ -721,7 +731,7 @@ export function Importer({ close, initial }) {
 }
 
 function Preferences({ close }) {
-  const { workspace, modify, data, variant, setDesign } = useLibrary()
+  const { workspace, modify, data, variant, setDesign, serverStatus } = useLibrary()
   const [backup, setBackup] = useState(null)
   if (backup) return <ReviewBackup backup={backup} cancel={() => setBackup(null)} />
   return (
@@ -730,7 +740,14 @@ function Preferences({ close }) {
         <h2>{t('Library settings')}</h2>
         <Version />
       </div>
+      {serverMode && (
+        <div className="server-settings">
+          <ServerBadge status={serverStatus} />
+          <small>{t('Changes apply to every device using this server.')}</small>
+        </div>
+      )}
       <LanguagePicker />
+      {serverMode && <Transfer review={setBackup} />}
       <div className="setting">
         <label htmlFor="appearance">{t('Appearance')}</label>
         <select
@@ -745,7 +762,7 @@ function Preferences({ close }) {
       </div>
       <div className="setting">
         <label htmlFor="launch">
-          {t('Quick open')}
+          {serverMode ? t('Quick open on this device') : t('Quick open')}
           <small>{t('Shift-click opens a book unless you’re selecting a range.')}</small>
         </label>
         <select id="launch" value={workspace.target} onChange={(e) => modify({ target: e.target.value })}>
@@ -791,7 +808,7 @@ function Preferences({ close }) {
           {t('Explore sample library')} <ArrowRight />
         </a>
       </div>
-      <Transfer review={setBackup} />
+      {!serverMode && <Transfer review={setBackup} />}
       {hosted && (
         <div className="setting">
           <div>

@@ -775,5 +775,20 @@
   "Refine the book design for {name}.": "请改进图书 {name} 的设计。",
   "Add the book design for {name}.": "请添加图书 {name} 的设计。",
   "Studying Romans": "研读罗马书",
-  "Readings for the week": "本周阅读"
+  "Readings for the week": "本周阅读",
+  "Your image is saved on your Folio server.": "图片已保存在你的 Folio 服务器上。",
+  "Your library is saved on your Folio server. The XML file stays on this device.": "图书馆保存在你的 Folio 服务器上。XML 文件保留在此设备上。",
+  "Changes apply to every device using this server.": "更改会应用到使用此服务器的所有设备。",
+  "Quick open on this device": "在此设备上快速打开",
+  "Folio saves spine colours and cover fingerprints on your server. The database and covers stay on this device.": "Folio 会将书脊颜色和封面的数字指纹保存在你的服务器上。数据库和封面图片仍留在此设备上。",
+  "{spines} saved on your Folio server. Run this again after importing more books.": "已将 {spines}保存到你的 Folio 服务器。导入更多书籍后，请再次运行。",
+  "Your library changed on another device. Reload before editing. Unsaved changes in this tab will be lost.": "你的图书馆已在另一台设备上更改。请先刷新页面再编辑。此标签页中未保存的更改将会丢失。",
+  "Folio Server has changed. Reload to use the current version.": "Folio Server 已更改。请刷新页面以使用当前版本。",
+  "Can’t reach Folio Server. Check your connection and try again.": "无法连接到 Folio Server。请检查网络连接后重试。",
+  "Folio Server couldn’t save your changes. Check the connection and available space.": "Folio Server 无法保存更改。请检查网络连接和可用空间。",
+  "Folio Server": "Folio Server",
+  "Changes haven’t been saved to Folio Server. Keep this tab open and try again.": "更改尚未保存到 Folio Server。请保持此标签页打开，然后重试。",
+  "Reload": "刷新",
+  "Try again": "重试",
+  "Start Folio Server and open the address shown in the terminal.": "请启动 Folio Server，然后打开终端中显示的地址。"
 }

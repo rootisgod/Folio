@@ -8,17 +8,11 @@ import { sampleLibrary, sampleShelves } from './sample.js'
 import { LibraryMap } from './library-map.jsx'
 import { useBrowsing } from './navigation.js'
 import { AppearanceButton, LanguagePicker, Version } from './appearance.jsx'
-import { languageCode } from './languages.js'
-import { profile, readPreferences } from './preferences.js'
-import {
-  hosted,
-  startup,
-  getArtwork,
-  getSavedStrips,
-  spineURLs,
-  storeSpine,
-  restoreSetup,
-} from './imports.js'
+import { workspaceFrom } from './setup.js'
+import { readPreferences } from './preferences.js'
+import { checkSpine, hosted, spineURLs } from './imports.js'
+import { storage, serverMode } from './storage.js'
+import { ServerBadge, ServerNotice, ServerUnavailable, useServerChanges } from './server.jsx'
 import { Mark, Context, useLibrary } from './ui.jsx'
 import { SpinePhotos, BindingChoices } from './bindings.jsx'
 import { CoverStrips, useCoverSession } from './covers.jsx'
@@ -36,7 +30,18 @@ import './features.css'
 import './selection.css'
 
 function Topbar({ searchRef, search, collapse, setCollapse }) {
-  const { lib, nav, workspace, clearQuery, navigate, dropProps, sample, exitSample } = useLibrary()
+  const {
+    lib,
+    nav,
+    workspace,
+    clearQuery,
+    navigate,
+    dropProps,
+    sample,
+    exitSample,
+    serverStatus,
+    setDialog,
+  } = useLibrary()
   return (
     <header className="topbar">
       <button
@@ -86,6 +91,16 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
           </button>
         </div>
       )}
+      {serverMode && !sample && (
+        <button
+          className="server-access"
+          title={t('Backup and restore')}
+          aria-label={t('Backup and restore')}
+          onClick={() => setDialog({ type: 'settings' })}
+        >
+          <ServerBadge status={serverStatus} />
+        </button>
+      )}
       <AppearanceButton />
       <SelectBooks />
       <button
@@ -101,27 +116,18 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
     </header>
   )
 }
-// Keep existing data and backups readable. desk stores the Working Shelf, projects the Study Shelves.
-const defaults = {
-  styles: {},
-  desk: [],
-  projects: [],
-  zoom: 0.9,
-  covers: true,
-  coverSpines: true,
-  target: 'web',
-  layout: 'A',
-  appearance: 'system',
-}
 const stripMap = (rows) => new Map(rows.map((row) => [row.id, { ...row, position: null }]))
 
 function Library({ initial, sample, startSample, exitSample }) {
-  const [data, setData] = useState(initial)
+  const [{ name, records, arrivals }, setData] = useState(initial)
+  const data = useMemo(() => ({ name, records, arrivals }), [name, records, arrivals])
   const [saved, setWorkspace] = useState(() => {
-    const preferences = readPreferences()
-    const appearance = ['light', 'dark'].includes(preferences.appearance) ? preferences.appearance : 'system'
-    const language = languageCode(preferences.language)
-    return { ...defaults, ...(sample ? initial.workspace : preferences), appearance, language }
+    const preferences = initial.workspace && !sample ? initial.workspace : readPreferences()
+    return workspaceFrom(
+      sample
+        ? { ...initial.workspace, appearance: preferences.appearance, language: preferences.language }
+        : preferences
+    )
   })
   const lib = useMemo(() => catalogue(data.records, data.arrivals), [data, saved.language])
   const projects = useMemo(
@@ -129,8 +135,8 @@ function Library({ initial, sample, startSample, exitSample }) {
     [saved.projects, lib, saved.desk]
   )
   const workspace = { ...saved, projects }
-  const [savedStrips, setSavedStrips] = useState(() => new Map())
-  const [artworkReady, setArtworkReady] = useState(null)
+  const [savedStrips, setSavedStrips] = useState(() => stripMap(initial.artwork?.strips || []))
+  const [artworkReady, setArtworkReady] = useState(initial.artwork ? true : null)
   const coverSession = useCoverSession(workspace.coverSpines, savedStrips)
   function addStrips(rows) {
     if (rows.length) setSavedStrips((previous) => new Map([...previous, ...stripMap(rows)]))
@@ -139,14 +145,18 @@ function Library({ initial, sample, startSample, exitSample }) {
   const browsing = useBrowsing(lib, projects, sample)
   const { nav, dialog, navigate, search, clearQuery, setDialog } = browsing
   const picks = useBookSelection(nav, setDialog, notify)
-  const [photos, setPhotos] = useState(() => new Map())
+  const [photos, setPhotos] = useState(() => initial.artwork?.photos || new Map())
   useEffect(() => {
-    if (sample) return
+    if (sample || serverMode) return
     let active = true
-    Promise.all([getArtwork(), getSavedStrips()])
-      .then(([rows, strips]) => {
-        if (!active) return
-        setPhotos(spineURLs(rows))
+    storage
+      .readArtwork()
+      .then(({ photos, strips }) => {
+        if (!active) {
+          for (const url of photos.values()) URL.revokeObjectURL(url)
+          return
+        }
+        setPhotos(photos)
         setSavedStrips(stripMap(strips))
         setArtworkReady(true)
       })
@@ -161,7 +171,8 @@ function Library({ initial, sample, startSample, exitSample }) {
   }, [sample])
   async function changeSpine(id, file) {
     if (sample) return
-    await storeSpine(id, file)
+    if (file) await checkSpine(file)
+    await storage.storeSpine(id, file)
     const next = new Map(photos)
     if (next.has(id)) URL.revokeObjectURL(next.get(id))
     if (file) next.set(id, URL.createObjectURL(file))
@@ -187,7 +198,7 @@ function Library({ initial, sample, startSample, exitSample }) {
     setWorkspace(next)
     if (sample) return
     try {
-      localStorage.setItem(profile, JSON.stringify(next))
+      storage.saveWorkspace(next, change)
     } catch {
       setWarning(t('Workspace changes are available only in this tab. Check browser storage.'))
     }
@@ -286,24 +297,44 @@ function Library({ initial, sample, startSample, exitSample }) {
     setSeed(0)
     navigate('home')
   }
+  const [replacing, setReplacing] = useState(false)
+  async function saveReplacement(write) {
+    setReplacing(true)
+    try {
+      await write
+    } finally {
+      setReplacing(false)
+    }
+  }
+  async function importLibrary({ name, records, arrivals }, covers) {
+    const library = { name, records, arrivals }
+    const next = { ...saved, covers }
+    await saveReplacement(storage.commitLibrary(library, next))
+    replace(library)
+    if (serverMode) setWorkspace(next)
+    else if (covers !== saved.covers) modify({ covers })
+  }
+  function replaceArtwork({ photos: next, strips }) {
+    for (const url of photos.values()) URL.revokeObjectURL(url)
+    setPhotos(next)
+    setSavedStrips(stripMap(strips))
+    setArtworkReady(true)
+  }
   async function restore(backup) {
     if (sample) return
     // Old backups predate language selection. Keep the reader's current choice.
     backup = { ...backup, workspace: { language: saved.language, ...backup.workspace } }
-    await restoreSetup(backup)
+    await saveReplacement(storage.restoreSetup(backup))
     setLanguage(backup.workspace.language)
-    for (const url of photos.values()) URL.revokeObjectURL(url)
-    setPhotos(spineURLs(backup.artwork))
-    setSavedStrips(stripMap(backup.strips))
-    setArtworkReady(true)
-    setWorkspace({ ...defaults, ...backup.workspace, projects: shelfDefinitions(backup.workspace.projects) })
+    replaceArtwork({ photos: spineURLs(backup.artwork), strips: backup.strips })
+    setWorkspace(workspaceFrom(backup.workspace))
     if (comparison) compareLayout(null)
     replace(backup.library)
     notify(t('Backup restored'))
   }
   useEffect(() => {
     function handle(e) {
-      if (dialog) return
+      if (dialog || replacing) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         searchRef.current?.focus()
@@ -322,7 +353,29 @@ function Library({ initial, sample, startSample, exitSample }) {
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
   })
+  const [reviewing, setReviewing] = useState(false)
+  const serverStatus = useServerChanges(
+    sample,
+    (!!records.length && !!dialog) || picks.active || reviewing,
+    (next) => {
+      setLanguage(next.workspace.language)
+      setWorkspace(next.workspace)
+      if (next.artwork) replaceArtwork(next.artwork)
+      if (next.records) {
+        coverSession.reset()
+        setData({ name: next.name, records: next.records, arrivals: next.arrivals })
+      }
+      if (nav.place.startsWith('project-') && !next.workspace.projects.some((p) => p.id === nav.place)) {
+        navigate('home')
+      }
+    }
+  )
   const ctx = {
+    serverStatus,
+    serverNotice: serverMode && !sample && <ServerNotice status={serverStatus} />,
+    setReviewing,
+    importLibrary,
+    replacing,
     data,
     sample,
     startSample,
@@ -357,7 +410,10 @@ function Library({ initial, sample, startSample, exitSample }) {
       <SpinePhotos.Provider value={photos}>
         <BindingChoices.Provider value={workspace.styles}>
           {lib.books.length ? (
-            <div className={'app ' + (collapse ? 'collapsed ' : '') + (picks.active ? 'selecting' : '')}>
+            <div
+              inert={replacing}
+              className={'app ' + (collapse ? 'collapsed ' : '') + (picks.active ? 'selecting' : '')}
+            >
               {!collapse && <SideNav />}
               <CoverStrips.Provider value={coverSession.strips}>
                 <main>
@@ -387,7 +443,7 @@ function Library({ initial, sample, startSample, exitSample }) {
             </main>
           ) : (
             <div className="landing">
-              <div className="welcome-preferences">
+              <div className="welcome-preferences" inert={replacing}>
                 <LanguagePicker compact />
                 <AppearanceButton />
               </div>
@@ -403,14 +459,24 @@ function Library({ initial, sample, startSample, exitSample }) {
                   <Importer initial />
                   {warning && <p className="error">{warning}</p>}
                 </div>
-                <button className="text-btn preview-spines" onClick={() => navigate('spines')}>
+                <button
+                  className="text-btn preview-spines"
+                  disabled={replacing}
+                  onClick={() => navigate('spines')}
+                >
                   <Palette /> {t('Explore the spine guide before importing')}
                 </button>
                 <Version />
               </div>
             </div>
           )}
-          <div className={'toast ' + (toast && !dialog ? 'visible' : '')} role="status">
+          {(!dialog || !records.length) && ctx.serverNotice}
+          <div
+            className={
+              'toast ' + (toast && !dialog && (!serverMode || serverStatus === 'saved') ? 'visible' : '')
+            }
+            role="status"
+          >
             <Check />
             {toast}
           </div>
@@ -423,6 +489,11 @@ function Library({ initial, sample, startSample, exitSample }) {
 function App({ initial }) {
   const [demo, setDemo] = useState(() => (location.hash === '#sample' ? sampleLibrary() : null))
   function switchLibrary(next) {
+    if (serverMode && !next) {
+      history.replaceState(null, '', '#home')
+      location.reload()
+      return
+    }
     setLanguage(readPreferences().language)
     window.scrollTo(0, 0)
     setDemo(next)
@@ -439,10 +510,18 @@ function App({ initial }) {
 }
 setLanguage(readPreferences().language)
 const root = createRoot(document.getElementById('root'))
-startup()
-  .then((initial) => root.render(<App initial={initial} />))
+storage
+  .startup()
+  .then((initial) => {
+    if (initial.workspace) setLanguage(initial.workspace.language)
+    root.render(<App initial={initial} />)
+  })
   .catch((e) =>
     root.render(
-      <App initial={{ records: [], warning: t('Could not open the saved library.') + ' ' + e.message }} />
+      serverMode ? (
+        <ServerUnavailable />
+      ) : (
+        <App initial={{ records: [], warning: t('Could not open the saved library.') + ' ' + e.message }} />
+      )
     )
   )

@@ -10,8 +10,9 @@ const format = 'folio-backup-v1'
 const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 const photoPath = (index, type) => 'spines/' + index + '.' + extensions[type]
 const MiB = 1024 * 1024
-const maxBackup = 256 * MiB
-const maxMetadata = 96 * MiB
+export const maxBackup = 256 * MiB
+export const maxMetadata = 96 * MiB
+export const maxPhoto = 8 * MiB
 const stripLength = Math.ceil((stripHeight * 4) / 3) * 4 // RGBA bytes encoded as base64
 const isString = (value) => typeof value === 'string'
 const isList = (items, valid) => Array.isArray(items) && items.every(valid)
@@ -44,6 +45,23 @@ function checkSize(ok) {
 function checkSetup({ format: version, library, workspace, photos, savedAt, dates = {}, strips = [] }) {
   if (version !== format) throw new BackupError(t('This version of Folio cannot open that backup.'))
   check(isString(savedAt) && Number.isFinite(Date.parse(savedAt)))
+  checkLibrary(library, false)
+  const ids = new Set(library.records.map((book) => book.id))
+  check(dates && typeof dates === 'object' && !Array.isArray(dates))
+  for (const [id, values] of Object.entries(dates)) {
+    check(ids.has(id) && values && typeof values === 'object' && !Array.isArray(values))
+    check(Object.entries(values).every(([key, value]) => optionalDates.includes(key) && isString(value)))
+  }
+  checkWorkspace(workspace)
+  // Keep references to titles absent from the current export for future imports.
+  check(isList(photos, (p) => isId(p?.id) && isString(p.type) && Object.hasOwn(extensions, p.type)))
+  check(distinct(photos.map((p) => p.id)))
+  checkStrips(strips)
+}
+
+// Browser backups and incoming server writes share the same data contract.
+// In memory, optional dates live on the books. Older backups store them separately.
+export function checkLibrary(library, inlineDates = true) {
   check(isString(library?.name) && Array.isArray(library.records) && library.records.length)
   const ids = new Set()
   for (const book of library.records) {
@@ -51,15 +69,15 @@ function checkSetup({ format: version, library, workspace, photos, savedAt, date
     ids.add(book.id)
     check(textFields.every((key) => isString(book[key])) && book.title.trim())
     check(listFields.every((key) => isList(book[key], isString)))
-    check(Object.keys(book).length === textFields.length + listFields.length + 1)
+    const dates = inlineDates ? optionalDates.filter((key) => Object.hasOwn(book, key)) : []
+    check(dates.every((key) => isString(book[key])))
+    check(Object.keys(book).length === textFields.length + listFields.length + 1 + dates.length)
   }
   if (library.arrivals !== undefined)
     check(isList(library.arrivals, (id) => ids.has(id)) && distinct(library.arrivals))
-  check(dates && typeof dates === 'object' && !Array.isArray(dates))
-  for (const [id, values] of Object.entries(dates)) {
-    check(ids.has(id) && values && typeof values === 'object' && !Array.isArray(values))
-    check(Object.entries(values).every(([key, value]) => optionalDates.includes(key) && isString(value)))
-  }
+}
+
+export function checkWorkspace(workspace) {
   check(['A', 'B', 'C'].includes(workspace?.layout) && ['web', 'desktop'].includes(workspace.target))
   check(typeof workspace.covers === 'boolean' && Number.isFinite(workspace.zoom))
   check(workspace.coverSpines === undefined || typeof workspace.coverSpines === 'boolean')
@@ -92,9 +110,9 @@ function checkSetup({ format: version, library, workspace, photos, savedAt, date
   check(
     distinct(workspace.projects.map((p) => p.id)) && distinct(workspace.projects.map((p) => fold(p.name)))
   )
-  // References to titles absent from the current export are still valuable on reimport.
-  check(isList(photos, (p) => isId(p?.id) && isString(p.type) && Object.hasOwn(extensions, p.type)))
-  check(distinct(photos.map((p) => p.id)))
+}
+
+export function checkStrips(strips) {
   // A local estimate is exactly one RGBA column and the source image's
   // fingerprint. Never include database files, cover images or online samples.
   check(
@@ -113,10 +131,7 @@ function checkSetup({ format: version, library, workspace, photos, savedAt, date
   check(distinct(strips.map((row) => row.id)))
 }
 
-// Only export the imported metadata. The searchable index and drawings are rebuilt on open.
-export async function createBackup({ name, records, arrivals }, workspace, artwork, strips = []) {
-  const entries = {}
-  const photos = artwork.map(({ id, file }) => ({ id, type: file.type }))
+export function portableLibrary({ name, records, arrivals }) {
   // Older readers check the exact keys of each record. They can safely ignore
   // a separate table of optional dates, keyed by the same Logos IDs.
   const dates = Object.create(null)
@@ -131,13 +146,19 @@ export async function createBackup({ name, records, arrivals }, workspace, artwo
     }
     return book
   })
+  return { library: { name, records: books, arrivals }, dates }
+}
+
+// Only export the imported metadata. The searchable index and drawings are rebuilt on open.
+export async function createBackup(library, workspace, artwork, strips = []) {
+  const entries = {}
+  const photos = artwork.map(({ id, file }) => ({ id, type: file.type }))
   const setup = {
     format,
     savedAt: new Date().toISOString(),
-    library: { name, records: books, arrivals },
+    ...portableLibrary(library),
     workspace,
     photos,
-    dates,
     strips,
   }
   checkSetup(setup)
@@ -145,7 +166,7 @@ export async function createBackup({ name, records, arrivals }, workspace, artwo
   const size = entries['setup.json'].length
   checkSize(size <= maxMetadata && size + artwork.reduce((n, row) => n + row.file.size, 0) <= maxBackup)
   for (const [i, { file }] of artwork.entries()) {
-    check(file.size > 0 && file.size <= 8 * MiB)
+    check(file.size > 0 && file.size <= maxPhoto)
     entries[photoPath(i, file.type)] = [new Uint8Array(await file.arrayBuffer()), { level: 0 }]
   }
   const zip = zipSync(entries, { level: 3 })
@@ -163,7 +184,7 @@ export async function readBackup(file) {
       check(!seen.has(name) && originalSize > 0)
       seen.add(name)
       if (name === 'setup.json') checkSize(originalSize <= maxMetadata)
-      else check(/^spines\/\d+\.(jpg|png|webp)$/.test(name) && originalSize <= 8 * MiB)
+      else check(/^spines\/\d+\.(jpg|png|webp)$/.test(name) && originalSize <= maxPhoto)
       check(compression === 8 || (compression === 0 && size === originalSize))
       total += originalSize
       checkSize(total <= maxBackup)

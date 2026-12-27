@@ -775,5 +775,20 @@
   "Refine the book design for {name}.": "Aprimore o design do livro {name}.",
   "Add the book design for {name}.": "Adicione o design do livro {name}.",
   "Studying Romans": "Estudo de Romanos",
-  "Readings for the week": "Leituras da semana"
+  "Readings for the week": "Leituras da semana",
+  "Your image is saved on your Folio server.": "Sua imagem está salva no seu servidor do Folio.",
+  "Your library is saved on your Folio server. The XML file stays on this device.": "Sua biblioteca é salva no seu servidor do Folio. O arquivo XML fica neste dispositivo.",
+  "Changes apply to every device using this server.": "As alterações valem para todos os dispositivos que usam este servidor.",
+  "Quick open on this device": "Abertura rápida neste dispositivo",
+  "Folio saves spine colours and cover fingerprints on your server. The database and covers stay on this device.": "O Folio salva as cores das lombadas e as impressões digitais das capas no seu servidor. O banco de dados e as capas ficam neste dispositivo.",
+  "{spines} saved on your Folio server. Run this again after importing more books.": "Salvos no seu servidor do Folio: {spines}. Repita o processo depois de importar mais livros.",
+  "Your library changed on another device. Reload before editing. Unsaved changes in this tab will be lost.": "Sua biblioteca foi alterada em outro dispositivo. Recarregue a página antes de editar. As alterações não salvas nesta aba serão perdidas.",
+  "Folio Server has changed. Reload to use the current version.": "O Folio Server mudou. Recarregue a página para usar a versão atual.",
+  "Can’t reach Folio Server. Check your connection and try again.": "Não foi possível acessar o Folio Server. Verifique sua conexão e tente novamente.",
+  "Folio Server couldn’t save your changes. Check the connection and available space.": "O Folio Server não conseguiu salvar suas alterações. Verifique a conexão e o espaço disponível.",
+  "Folio Server": "Folio Server",
+  "Changes haven’t been saved to Folio Server. Keep this tab open and try again.": "As alterações não foram salvas no Folio Server. Mantenha esta aba aberta e tente novamente.",
+  "Reload": "Recarregar",
+  "Try again": "Tentar novamente",
+  "Start Folio Server and open the address shown in the terminal.": "Inicie o Folio Server e abra o endereço exibido no terminal."
 }

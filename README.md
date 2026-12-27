@@ -4,7 +4,7 @@ Browse your Logos library on virtual bookshelves. Find a commentary by its spine
 
 **[Open Folio in your browser](https://rootisgod.github.io/Folio/)** · [Download the offline ZIP](https://rootisgod.github.io/Folio/Folio.zip) · [Printable quick start (PDF)](output/pdf/Folio-Quick-Start.pdf)
 
-Folio runs in a desktop browser. Both versions start with empty shelves. Your browser reads your Logos export on your computer and saves your setup there.
+Most readers only need a desktop browser. The website and offline HTML file both start with empty shelves and save your setup in that browser. No installation or account is required.
 
 **[Try the sample library](https://rootisgod.github.io/Folio/#sample)** or choose **Explore sample library** on the welcome screen. Open **Library map**, pick *Romans* and try **Save Smart Shelf**. The example catalogue has illustrative entries and a few sample shelves. Changes disappear when you leave. Choose **Exit sample** to return to your own library or import your XML.
 
@@ -87,7 +87,7 @@ Try **Shuffle shelf** for a fresh selection or **Browse by → Series** to see m
 
 ## Keep your library safe
 
-Folio saves your setup in the browser on this computer. Reopen the same file or website in the same browser. Clearing browser data, moving the file or changing browsers can leave you with empty shelves.
+On the website and in the offline HTML file, Folio saves your setup in the browser on this computer. Reopen the same file or website in the same browser. Clearing browser data, moving the file or changing browsers can leave you with empty shelves.
 
 **Switching between the website and the offline copy?** They keep separate libraries. On the website, choose **Download offline ZIP** on the welcome screen or in **Settings**. The ZIP always starts empty. To bring your books and shelves across, save a full backup in the version you use now, then restore it in the other one.
 
@@ -157,11 +157,19 @@ If you only see **Cover from Logos** under a cover, you’re running an older ve
 
 </details>
 
+## Advanced option for one library on several computers
+
+**[Folio Server setup guide](docs/server.md)** · [Download Folio-Server.zip](https://github.com/rootisgod/Folio/releases/latest/download/Folio-Server.zip)
+
+If you want the same shelves on several devices, you can run **Folio Server** on a private computer you keep switched on. Run it with Node.js 24 or 26 LTS on Windows, macOS or Linux, or use Docker Compose. Only the host needs a runtime. Other devices open your private address in a browser.
+
+Already using Folio? Choose **Settings → Save full backup**, then **Restore a backup** on the server. You can move back to the website or offline HTML the same way. The server keeps one personal setup in SQLite. You can download and restore a `.folio` backup in the browser even when the database is inside Docker.
+
 ## Build from source
 
 The download above is ready to use. These instructions are for people changing the app.
 
-With Node.js 22 or newer, run the following commands in the repository folder. In Windows PowerShell you can use `npm.cmd` in place of `npm`.
+With [Node.js 24 or 26 LTS](https://nodejs.org/en/about/previous-releases), run the following commands in the repository folder. In Windows PowerShell you can use `npm.cmd` in place of `npm`.
 
 ```sh
 npm ci
@@ -176,11 +184,12 @@ Open [the local preview](http://127.0.0.1:4317/). Stop it with Ctrl C. Compare [
 | `npm run check:translations` | Checks every language against the interface text, including placeholders. This also runs on every build. |
 | `npm run build` | Checks the [spine designs](prototype/spines/), renders their previews and builds `Folio-blank.html` and `Spine-Guide.html`. |
 | `npm run package` | Builds and verifies `output/Folio.zip` containing only the blank app named `Folio.html`. |
+| `npm run package:server` | Builds the separate blank `output/Folio-Server.zip` and runnable `output/server/` folder. Run `node output/server/server.js` to test it. |
 | `npm run pages` | Builds a blank website and offline ZIP in `output/pages/` without reading a personal XML file. This command stays local. |
-| `npm run test:browser` | Tests the offline app and the website with sample books in Edge, Chrome or Chromium. Set `FOLIO_BROWSER` to choose a browser executable. |
+| `npm run test:browser` | Tests the offline app, the website and the packaged server with sample books in Edge, Chrome or Chromium. Set `FOLIO_BROWSER` to choose a browser executable. |
 | `npm run guide:pdf` | Rebuilds the HTML and prints `output/pdf/Folio-Spine-Guide.pdf` using Edge, Chrome or Chromium. Set `FOLIO_BROWSER` to the executable path if needed. |
 
-**Distribution.** When `libraries/LogosLibrary-2026-12-19.xml` exists, the desktop build also writes a personal `Folio.html` in the project root. This contains the private XML. Keep it and the local preview server private. Share `output/Folio.zip` for offline use.
+**Distribution.** When `libraries/LogosLibrary-2026-12-19.xml` exists, the desktop build also writes a personal `Folio.html` in the project root. This contains the private XML. Keep it and the local preview server private. Share `output/Folio.zip` for offline use. The separate `npm run package:server` build skips the personal export and packages only the blank runtime, launchers and instructions. Publish `Folio-Server.zip` as an additional release asset. Keep `data/`, `.env`, certificates and all personal backups private.
 
 ### Keep translations and releases in step
 
@@ -188,9 +197,9 @@ Use `t('Save changes')` for interface text, `t('Saved “{name}”', { name })` 
 
 Update every [language file](prototype/locales/) in the same change. The English text is the key. Keep all named placeholders, reordering them as needed. For a new language, register its native name in [languages.js](prototype/languages.js), import its dictionary in [i18n.js](prototype/i18n.js), and test its numbers, plural forms and layout. Run `npm run check:translations`, `npm test` and `npm run test:browser`. Inspect changed screens in a longer language and a non-Latin script.
 
-Set the release number with `npm version <major.minor.patch> --no-git-tag-version` before packaging. The build reads `package.json` once and stamps the website, offline HTML and standalone guide with the same version. Check the welcome screen and Settings in both the hosted build and the extracted ZIP before publishing.
+Set the release number with `npm version <major.minor.patch> --no-git-tag-version` before packaging. The build reads `package.json` once and stamps the website, offline HTML, standalone guide and server with the same version. Check the welcome screen and Settings on the website and in both extracted ZIPs before publishing.
 
-### Host a blank copy
+### Host a blank browser copy
 
 Run `npm run pages` and serve just the contents of `output/pages/` over HTTPS. The website needs `index.html`, `rooms.png`, `shelf.png` and `Folio.zip` together. Their relative links also work under a project path. The build checks that both copies have empty libraries and stops if it finds an unexpected file in the publishing folder.
 
@@ -200,7 +209,11 @@ The hosting provider handles page and asset requests. Folio reads XML and backup
 
 The catalogue, spine photos and saved local colours use IndexedDB. Study Shelves, the Working Shelf and settings use browser local storage. A full backup is a ZIP archive with a `.folio` extension. The current limits are 256 MB of uncompressed data, including up to 96 MB of metadata.
 
-The build embeds a worker with [SQLite WebAssembly](https://sqlite.org/wasm/doc/trunk/api-oo1.md). It opens the selected file read-only and joins `Records` and `Images` on `RecordId`. The cache holds a Logos resource ID, a SHA-256 fingerprint of the cover bytes and a 1 × 81 colour strip. The worker ignores `ImageUri`. Both editions use the same local reader and require no database server.
+The build embeds a worker with [SQLite WebAssembly](https://sqlite.org/wasm/doc/trunk/api-oo1.md). It opens the selected file read-only and joins `Records` and `Images` on `RecordId`. The cache holds a Logos resource ID, a SHA-256 fingerprint of the cover bytes and a 1 × 81 colour strip. The worker ignores `ImageUri`. All editions use the same local reader. In server mode, only the resource IDs, colour strips and fingerprints from this operation go to your private server.
+
+### Maintaining the storage options
+
+The same React app handles imports, shelves, artwork, backups and translations everywhere. [Storage selection](prototype/storage.js) happens at build time. The website and offline HTML have no Folio server connection. The server build always uses its SQLite library. See the [storage decision](docs/adr/0001-library-storage.md) for the save and restore rules and how to add a setting.
 
 ### Design references and project notes
 

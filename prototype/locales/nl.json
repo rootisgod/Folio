@@ -775,5 +775,20 @@
   "Refine the book design for {name}.": "Verfijn het boekontwerp voor {name}.",
   "Add the book design for {name}.": "Voeg het boekontwerp voor {name} toe.",
   "Studying Romans": "Studie van Romeinen",
-  "Readings for the week": "Lezingen voor deze week"
+  "Readings for the week": "Lezingen voor deze week",
+  "Your image is saved on your Folio server.": "Je afbeelding is opgeslagen op je Folio-server.",
+  "Your library is saved on your Folio server. The XML file stays on this device.": "Je bibliotheek wordt opgeslagen op je Folio-server. Het XML-bestand blijft op dit apparaat.",
+  "Changes apply to every device using this server.": "Wijzigingen gelden voor alle apparaten die deze server gebruiken.",
+  "Quick open on this device": "Snel openen op dit apparaat",
+  "Folio saves spine colours and cover fingerprints on your server. The database and covers stay on this device.": "Folio bewaart rugkleuren en digitale vingerafdrukken van omslagen op je server. De database en de omslagen blijven op dit apparaat.",
+  "{spines} saved on your Folio server. Run this again after importing more books.": "Opgeslagen op je Folio-server: {spines}. Herhaal dit nadat je meer boeken hebt geïmporteerd.",
+  "Your library changed on another device. Reload before editing. Unsaved changes in this tab will be lost.": "Je bibliotheek is op een ander apparaat gewijzigd. Laad de pagina opnieuw voordat je verdergaat. Niet-opgeslagen wijzigingen in dit tabblad gaan verloren.",
+  "Folio Server has changed. Reload to use the current version.": "Folio Server is gewijzigd. Laad de pagina opnieuw om de huidige versie te gebruiken.",
+  "Can’t reach Folio Server. Check your connection and try again.": "Folio Server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
+  "Folio Server couldn’t save your changes. Check the connection and available space.": "Folio Server kon je wijzigingen niet opslaan. Controleer de verbinding en de beschikbare ruimte.",
+  "Folio Server": "Folio Server",
+  "Changes haven’t been saved to Folio Server. Keep this tab open and try again.": "De wijzigingen zijn niet opgeslagen op Folio Server. Houd dit tabblad open en probeer het opnieuw.",
+  "Reload": "Opnieuw laden",
+  "Try again": "Opnieuw proberen",
+  "Start Folio Server and open the address shown in the terminal.": "Start Folio Server en open het adres dat in de terminal staat."
 }

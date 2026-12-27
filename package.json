@@ -1,15 +1,16 @@
 {
   "name": "folio-logos-prototype",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "check:translations": "node scripts/check-translations.mjs",
     "package": "node build.mjs --zip",
+    "package:server": "node build.mjs --server",
     "pages": "node build.mjs --pages",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "node build.mjs && node --test tests/*.browser.mjs",
+    "test:browser": "node build.mjs && node --test --test-concurrency=2 tests/*.browser.mjs",
     "guide:pdf": "node scripts/print-guide.mjs",
     "start": "node build.mjs --serve"
   },

@@ -1,0 +1,18 @@
+name: folio
+services:
+  folio:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FOLIO_PORT:-4317}:4317"
+    environment:
+      FOLIO_PASSWORD: "${FOLIO_PASSWORD:?Set a private password of at least 12 characters in .env}"
+      FOLIO_ORIGIN: "${FOLIO_ORIGIN:-}"
+    volumes:
+      - folio-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  folio-data:

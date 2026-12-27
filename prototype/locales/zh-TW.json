@@ -775,5 +775,20 @@
   "Refine the book design for {name}.": "請改進圖書 {name} 的設計。",
   "Add the book design for {name}.": "請新增圖書 {name} 的設計。",
   "Studying Romans": "研讀羅馬書",
-  "Readings for the week": "本週閱讀"
+  "Readings for the week": "本週閱讀",
+  "Your image is saved on your Folio server.": "圖片已儲存在你的 Folio 伺服器上。",
+  "Your library is saved on your Folio server. The XML file stays on this device.": "圖書館儲存在你的 Folio 伺服器上。XML 檔案保留在此裝置上。",
+  "Changes apply to every device using this server.": "更改會應用到使用此伺服器的所有裝置。",
+  "Quick open on this device": "在此裝置上快速開啟",
+  "Folio saves spine colours and cover fingerprints on your server. The database and covers stay on this device.": "Folio 會將書脊顏色和封面的數字指紋儲存在你的伺服器上。資料庫和封面圖片仍留在此裝置上。",
+  "{spines} saved on your Folio server. Run this again after importing more books.": "已將 {spines}儲存到你的 Folio 伺服器。匯入更多書籍後，請再次執行。",
+  "Your library changed on another device. Reload before editing. Unsaved changes in this tab will be lost.": "你的圖書館已在另一臺裝置上更改。請先重新整理頁面再編輯。此分頁中未儲存的更改將會丟失。",
+  "Folio Server has changed. Reload to use the current version.": "Folio Server 已更改。請重新整理頁面以使用當前版本。",
+  "Can’t reach Folio Server. Check your connection and try again.": "無法連線到 Folio Server。請檢查網路連線後重試。",
+  "Folio Server couldn’t save your changes. Check the connection and available space.": "Folio Server 無法儲存更改。請檢查網路連線和可用空間。",
+  "Folio Server": "Folio Server",
+  "Changes haven’t been saved to Folio Server. Keep this tab open and try again.": "更改尚未儲存到 Folio Server。請保持此分頁開啟，然後重試。",
+  "Reload": "重新整理",
+  "Try again": "重試",
+  "Start Folio Server and open the address shown in the terminal.": "請啟動 Folio Server，然後開啟終端中顯示的地址。"
 }

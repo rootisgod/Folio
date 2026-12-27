@@ -10,6 +10,14 @@ Folio-shelves-*.json
 /Spine-Guide.html
 /output/pdf/Folio-Spine-Guide.pdf
 /output/Folio.zip
+/output/Folio-Server.zip
+/output/server/
+/data/
+folio.db
+folio.db-*
+.env
+*.pem
+*.key
 /output/pages/
 /tmp/pdfs/
 /local/

@@ -1,6 +1,6 @@
 import { t } from './i18n.js'
 import { gunzipSync } from 'fflate'
-import { saveStrips } from './imports.js'
+import { serverMode, storage } from './storage.js'
 import { sampleCover, stripHeight } from './cover-sampler.js'
 
 function imageType(bytes) {
@@ -98,8 +98,9 @@ export async function refreshSpines(file, jobs, signal, progress) {
       const rows = results.filter((r) => r.row).map((r) => r.row)
       if (rows.length) {
         try {
-          await saveStrips(rows)
-        } catch {
+          await storage.saveStrips(rows)
+        } catch (error) {
+          if (serverMode) throw error
           throw Error(
             t('Couldn’t save more spines. Check browser storage permissions and free space, then try again.')
           )

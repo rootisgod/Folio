@@ -775,5 +775,20 @@
   "Refine the book design for {name}.": "Migliora il design del libro {name}.",
   "Add the book design for {name}.": "Aggiungi il design del libro {name}.",
   "Studying Romans": "Studio di Romani",
-  "Readings for the week": "Letture della settimana"
+  "Readings for the week": "Letture della settimana",
+  "Your image is saved on your Folio server.": "La tua immagine è salvata sul tuo server Folio.",
+  "Your library is saved on your Folio server. The XML file stays on this device.": "La tua biblioteca viene salvata sul tuo server Folio. Il file XML rimane su questo dispositivo.",
+  "Changes apply to every device using this server.": "Le modifiche si applicano a tutti i dispositivi che usano questo server.",
+  "Quick open on this device": "Apertura rapida su questo dispositivo",
+  "Folio saves spine colours and cover fingerprints on your server. The database and covers stay on this device.": "Folio salva i colori dei dorsi e le impronte digitali delle copertine sul tuo server. Il database e le copertine rimangono su questo dispositivo.",
+  "{spines} saved on your Folio server. Run this again after importing more books.": "Salvataggio sul tuo server Folio: {spines}. Ripeti l’operazione dopo aver importato altri libri.",
+  "Your library changed on another device. Reload before editing. Unsaved changes in this tab will be lost.": "La biblioteca è stata modificata su un altro dispositivo. Ricarica la pagina prima di modificarla. Le modifiche non salvate in questa scheda andranno perse.",
+  "Folio Server has changed. Reload to use the current version.": "Folio Server è cambiato. Ricarica la pagina per usare la versione attuale.",
+  "Can’t reach Folio Server. Check your connection and try again.": "Impossibile raggiungere Folio Server. Controlla la connessione e riprova.",
+  "Folio Server couldn’t save your changes. Check the connection and available space.": "Folio Server non ha potuto salvare le modifiche. Controlla la connessione e lo spazio disponibile.",
+  "Folio Server": "Folio Server",
+  "Changes haven’t been saved to Folio Server. Keep this tab open and try again.": "Le modifiche non sono state salvate su Folio Server. Tieni aperta questa scheda e riprova.",
+  "Reload": "Ricarica",
+  "Try again": "Riprova",
+  "Start Folio Server and open the address shown in the terminal.": "Avvia Folio Server e apri l’indirizzo mostrato nel terminale."
 }

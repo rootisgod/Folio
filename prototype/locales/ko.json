@@ -775,5 +775,20 @@
   "Refine the book design for {name}.": "{name} 책 디자인을 개선해 주세요.",
   "Add the book design for {name}.": "{name} 책 디자인을 추가해 주세요.",
   "Studying Romans": "로마서 연구",
-  "Readings for the week": "이번 주 읽을 책"
+  "Readings for the week": "이번 주 읽을 책",
+  "Your image is saved on your Folio server.": "이미지를 Folio 서버에 저장했습니다.",
+  "Your library is saved on your Folio server. The XML file stays on this device.": "서재는 Folio 서버에 저장됩니다. XML 파일은 이 기기에 남습니다.",
+  "Changes apply to every device using this server.": "이 서버를 사용하는 모든 기기에 변경 사항이 적용됩니다.",
+  "Quick open on this device": "이 기기에서 빠르게 열기",
+  "Folio saves spine colours and cover fingerprints on your server. The database and covers stay on this device.": "Folio는 책등 색상과 표지 이미지의 식별값을 서버에 저장합니다. 데이터베이스와 표지 이미지는 이 기기에 남습니다.",
+  "{spines} saved on your Folio server. Run this again after importing more books.": "Folio 서버에 {spines} 저장했습니다. 책을 더 가져오면 다시 실행하세요.",
+  "Your library changed on another device. Reload before editing. Unsaved changes in this tab will be lost.": "다른 기기에서 서재가 변경되었습니다. 편집하기 전에 새로고침하세요. 이 탭에서 저장하지 않은 변경 사항은 사라집니다.",
+  "Folio Server has changed. Reload to use the current version.": "Folio Server가 변경되었습니다. 현재 버전을 사용하려면 새로고침하세요.",
+  "Can’t reach Folio Server. Check your connection and try again.": "Folio Server에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+  "Folio Server couldn’t save your changes. Check the connection and available space.": "Folio Server에 변경 사항을 저장하지 못했습니다. 연결과 여유 공간을 확인하세요.",
+  "Folio Server": "Folio Server",
+  "Changes haven’t been saved to Folio Server. Keep this tab open and try again.": "Folio Server에 변경 사항이 저장되지 않았습니다. 이 탭을 열어 둔 채 다시 시도하세요.",
+  "Reload": "새로고침",
+  "Try again": "다시 시도",
+  "Start Folio Server and open the address shown in the terminal.": "Folio Server를 시작한 다음 터미널에 표시된 주소를 여세요."
 }

@@ -6,6 +6,7 @@ import { protectedSpine } from './bindings.jsx'
 import { BindingPreview } from './shelves.jsx'
 import { rich, Modal, useLibrary } from './ui.jsx'
 import { refreshSpines } from './refresh.js'
+import { serverMode } from './storage.js'
 import './refresh.css'
 
 function ChooseCatalog({ start, plan, total }) {
@@ -85,7 +86,13 @@ function ChooseCatalog({ start, plan, total }) {
           </details>
           <p className="muted refresh-private">
             <ShieldCheck />{' '}
-            {t('Folio reads the file locally. It never edits the file or contacts Logos during a refresh.')}
+            {serverMode
+              ? t(
+                  'Folio saves spine colours and cover fingerprints on your server. The database and covers stay on this device.'
+                )
+              : t(
+                  'Folio reads the file locally. It never edits the file or contacts Logos during a refresh.'
+                )}
           </p>
         </>
       ) : (
@@ -135,9 +142,14 @@ function Progress({ run, total }) {
       {done && (
         <p role="status">
           {saved
-            ? t('{spines} saved in this browser. Run this again after importing more books.', {
-                spines: count(saved, 'spine'),
-              })
+            ? t(
+                serverMode
+                  ? '{spines} saved on your Folio server. Run this again after importing more books.'
+                  : '{spines} saved in this browser. Run this again after importing more books.',
+                {
+                  spines: count(saved, 'spine'),
+                }
+              )
             : stats.unchanged
               ? t('Your saved spines are up to date.')
               : t(
