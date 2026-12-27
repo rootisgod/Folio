@@ -1,4 +1,6 @@
 import { byStyle, evidence } from './spines/registry.js'
+import { msg } from './languages.js'
+import { messageFor, t } from './i18n.js'
 
 // The guide's public volume names provide real examples of Folio's bindings.
 // Everything else is illustrative. No personal export or Logos ID is bundled.
@@ -80,6 +82,23 @@ function subjectsFor(title) {
   return ['Biblical studies']
 }
 
+// Only localize the two original examples. Preserve new shelves and edits
+// made while exploring the sample, just as we do for a real library.
+const examples = {
+  'project-prayer': { name: msg('Prayer & worship'), desc: msg('Readings for the week') },
+  'project-romans': { name: msg('Studying Romans'), desc: '' },
+}
+export function sampleShelves(projects, previousLanguage) {
+  return projects.map((project) => {
+    const example = examples[project.id]
+    if (!example) return project
+    const next = { ...project }
+    for (const [field, key] of Object.entries(example))
+      if (key && project[field] === messageFor(previousLanguage, key)) next[field] = t(key)
+    return next
+  })
+}
+
 export function sampleLibrary() {
   const records = []
   for (const [key, publisher, tag] of sets) {
@@ -105,33 +124,34 @@ export function sampleLibrary() {
     (b) => ['Devotional', 'Hymnal', 'Prayers'].includes(b.type) || b.subjects.includes('Bible. Psalms')
   )
   return {
-    name: 'Sample library',
+    name: t('Sample library'),
     records,
     arrivals: records.filter((b) => b.id.startsWith('SAMPLE:nivac-')).map((b) => b.id),
     workspace: {
-      projects: [
-        {
-          id: 'project-prayer',
-          name: 'Prayer & worship',
-          color: '#9b613f',
-          desc: 'Readings for the week',
-          ids: readings.map((b) => b.id),
-        },
-        {
-          id: 'project-romans',
-          name: 'Studying Romans',
-          color: '#426857',
-          desc: '',
-          ids: [],
-          rule: {
-            q: '',
-            filters: [
-              { field: 'rooms', value: 'commentaries' },
-              { field: 'scriptures', value: 'Romans' },
-            ],
+      projects: sampleShelves(
+        [
+          {
+            id: 'project-prayer',
+            ...examples['project-prayer'],
+            color: '#9b613f',
+            ids: readings.map((b) => b.id),
           },
-        },
-      ],
+          {
+            id: 'project-romans',
+            ...examples['project-romans'],
+            color: '#426857',
+            ids: [],
+            rule: {
+              q: '',
+              filters: [
+                { field: 'rooms', value: 'commentaries' },
+                { field: 'scriptures', value: 'Romans' },
+              ],
+            },
+          },
+        ],
+        'en'
+      ),
     },
   }
 }

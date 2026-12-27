@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowRight, BookOpen, Pencil, Play, List, Headphones, Film } from 'lucide-react'
@@ -192,7 +193,7 @@ function Spine({ book, zoom, highlight, onDesk, open, discovery }) {
           </span>
         )}
         <SpineArt book={book} />
-        {onDesk && <i className="ribbon" aria-label="On Working Shelf" />}
+        {onDesk && <i className="ribbon" aria-label={t('On Working Shelf')} />}
         <SelectionCheck id={book.id} />
       </span>
     </button>
@@ -220,7 +221,7 @@ function labelledSets(items, zoom, discovery, space = Infinity) {
     const first = set[0]
     const caption =
       discovery === centuryShelf
-        ? first.scriptures[0] + ' · ' + set.map((b) => publicationYear(b.year)).join(' / ')
+        ? t(first.scriptures[0]) + ' · ' + set.map((b) => publicationYear(b.year)).join(' / ')
         : first.course.code || first.course.name
     const minWidth = Math.min(space, 185, caption.length * 6.5 + 26)
     return splitRows(set, space - 30, zoom).map((books) => {
@@ -330,7 +331,7 @@ export function discoveries(lib, seed) {
   }
   return picks.concat(fresh, others)
 }
-export function Featured({ books, tag = 'From the shelves' }) {
+export function Featured({ books, tag = t('From the shelves') }) {
   const ref = useRef(null)
   const width = useWidth(ref)
   const zoom = Math.min(1.16, Math.max(0.82, width / 1100))

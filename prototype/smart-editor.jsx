@@ -1,3 +1,4 @@
+import { t, inlineLabel } from './i18n.js'
 import { useMemo } from 'react'
 import { Plus, X } from 'lucide-react'
 import { alphabetical, groupValues, rooms, scripture } from './catalogue.js'
@@ -6,7 +7,7 @@ import { ruleFields } from './smart.js'
 import { display, Picker, useLibrary } from './ui.jsx'
 
 function label(field, value) {
-  return field === 'rooms' ? rooms.find((r) => r.id === value)?.name : display(field, value)
+  return field === 'rooms' ? t(rooms.find((r) => r.id === value)?.name) : display(field, value)
 }
 
 export function describeRule(rule) {
@@ -35,11 +36,11 @@ function Condition({ field, value, change, remove }) {
   return (
     <div className="condition">
       <div className="condition-value">
-        {ruleFields[field]}
+        {t(ruleFields[field])}
         {choices.length > 80 ? (
           <Picker
             inline
-            label={ruleFields[field]}
+            label={t(ruleFields[field])}
             options={choices}
             current={value}
             facet={field}
@@ -47,12 +48,12 @@ function Condition({ field, value, change, remove }) {
           />
         ) : (
           <select
-            aria-label={ruleFields[field]}
+            aria-label={t(ruleFields[field])}
             value={value}
             onChange={(e) => change(e.target.value)}
             required
           >
-            <option value="">Choose {ruleFields[field].toLowerCase()}…</option>
+            <option value="">{t('Choose {field}…', { field: inlineLabel(t(ruleFields[field])) })}</option>
             {choices.map(([id]) => (
               <option key={id} value={id}>
                 {label(field, id)}
@@ -61,7 +62,12 @@ function Condition({ field, value, change, remove }) {
           </select>
         )}
       </div>
-      <button type="button" className="icon-btn" aria-label={'Remove ' + ruleFields[field]} onClick={remove}>
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label={t('Remove {item}', { item: t(ruleFields[field]) })}
+        onClick={remove}
+      >
         <X />
       </button>
     </div>
@@ -83,11 +89,11 @@ export function SmartEditor({ rule, setRule }) {
   const addable = available.filter((key) => !filters.some((f) => f.field === key))
   return (
     <fieldset className="smart-editor">
-      <legend>Match all of these</legend>
+      <legend>{t('Match all of these')}</legend>
       <input
         type="search"
-        aria-label="Search words"
-        placeholder="Search words (optional)"
+        aria-label={t('Search words')}
+        placeholder={t('Search words (optional)')}
         value={q}
         onChange={(e) => setRule({ ...rule, q: e.target.value })}
       />
@@ -101,18 +107,18 @@ export function SmartEditor({ rule, setRule }) {
       ))}
       {!!addable.length && (
         <label className="add-condition">
-          <Plus /> Add filter
+          <Plus /> {t('Add filter')}
           <select
-            aria-label="Add filter"
+            aria-label={t('Add filter')}
             value=""
             onChange={(e) => setRule({ q, filters: [...filters, { field: e.target.value, value: '' }] })}
           >
             <option value="" disabled>
-              Choose a filter
+              {t('Choose a filter')}
             </option>
             {addable.map((field) => (
               <option key={field} value={field}>
-                {ruleFields[field]}
+                {t(ruleFields[field])}
               </option>
             ))}
           </select>

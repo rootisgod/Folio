@@ -1,3 +1,4 @@
+import { t, qty, count, inlineLabel } from './i18n.js'
 import { useState, useRef, useMemo, useLayoutEffect } from 'react'
 import {
   Shuffle,
@@ -17,8 +18,6 @@ import {
   ListFilter,
 } from 'lucide-react'
 import {
-  qty,
-  count,
   rooms,
   groupNames,
   filterNames,
@@ -67,7 +66,7 @@ function Narrow({ books, filters, change, discovery }) {
         <Picker
           key={key}
           facet={key}
-          label={filterNames[key]}
+          label={t(filterNames[key])}
           options={values}
           current={filters[key]}
           pick={(v) => change(key, v)}
@@ -75,7 +74,7 @@ function Narrow({ books, filters, change, discovery }) {
       ))}
       {Object.values(filters).some(Boolean) && (
         <button className="text-btn" onClick={() => change()}>
-          Clear filters
+          {t('Clear filters')}
         </button>
       )}
     </div>
@@ -89,21 +88,21 @@ function WiderShelf({ name, books, selected, zoom, space }) {
   return (
     <section className="wider">
       <div className="section-title">
-        <h2>Wider reading</h2>
+        <h2>{t('Wider reading')}</h2>
         <div className="hairline" />
         {theme && (
           <button className="text-btn" onClick={() => navigate('all', 'themes', { focus: theme })}>
-            Explore theme <ArrowRight />
+            {t('Explore theme')} <ArrowRight />
           </button>
         )}
       </div>
       <p>
         {theme
-          ? 'Other books in the theme “' + theme + '”.'
-          : 'More by authors on your ' + name + ' shelves.'}{' '}
-        These are suggestions beyond the results for {name}.
+          ? t('Other books in the theme “{theme}”.', { theme: t(theme) })
+          : t('More by authors on your {book} shelves.', { book: t(name) })}{' '}
+        {t('These are suggestions beyond the results for {book}.', { book: t(name) })}
       </p>
-      <Rack items={fit(picks, space, zoom)} zoom={zoom} tag={theme || 'Related authors'} />
+      <Rack items={fit(picks, space, zoom)} zoom={zoom} tag={t(theme) || t('Related authors')} />
     </section>
   )
 }
@@ -121,10 +120,10 @@ function GroupRow({ group, books, label, show, space, zoom, mark }) {
         </button>
         <div className="hairline" />
         <button className="text-btn" onClick={show}>
-          {hasMore ? 'View all ' + qty(books.length) : 'View shelf'} <ArrowRight />
+          {hasMore ? t('View all {n}', { n: qty(books.length) }) : t('View shelf')} <ArrowRight />
         </button>
       </div>
-      {discovery && <p className="explainer">{discoveryInfo[label]}</p>}
+      {discovery && <p className="explainer">{t(discoveryInfo[label])}</p>}
       <Rack items={first} zoom={zoom} mark={mark} discovery={discovery} />
     </section>
   )
@@ -134,11 +133,11 @@ function BiblePicker({ groups, current, choose }) {
   return (
     <details className="biblical" open={!current} key={current}>
       <summary>
-        {current ? 'Choose another Bible book' : 'Choose a biblical book'}
+        {current ? t('Choose another Bible book') : t('Choose a biblical book')}
         <ChevronRight />
       </summary>
       <div className="canon">
-        {['Old Testament', 'New Testament'].map((section, i) => (
+        {[t('Old Testament'), t('New Testament')].map((section, i) => (
           <div key={section}>
             <h3>{section}</h3>
             <div>
@@ -149,7 +148,7 @@ function BiblePicker({ groups, current, choose }) {
                   aria-pressed={current === name}
                   onClick={() => choose(current === name ? '' : name)}
                 >
-                  {name}
+                  {t(name)}
                 </button>
               ))}
             </div>
@@ -236,7 +235,7 @@ export function Browse() {
   function saveRule() {
     const title = focus
       ? display(group, focus)
-      : q.trim() || (filtersUsed.length ? display(...filtersUsed[0]) : room?.name)
+      : q.trim() || (filtersUsed.length ? display(...filtersUsed[0]) : t(room?.name))
     setDialog({ type: 'room', rule, name: (title || '').slice(0, 64) })
   }
   const grouped = group !== 'all' && !selected
@@ -264,7 +263,9 @@ export function Browse() {
     locateIndex >= 0 ? Math.floor(locateIndex / PER_PAGE) : Math.min(Math.max(0, pages - 1), page)
   const shown = visible.slice(current * PER_PAGE, (current + 1) * PER_PAGE)
   const name =
-    room?.name || project?.name || (searching ? 'Search results' : desk ? 'Working Shelf' : groupNames[group])
+    t(room?.name) ||
+    project?.name ||
+    (searching ? t('Search results') : desk ? t('Working Shelf') : t(groupNames[group]))
   const reset = (props) => amend({ page: 0, locate: '', context: false, ...props })
   function changeFilter(key, value) {
     reset({ filters: key ? { ...filters, [key]: value } : {} })
@@ -290,10 +291,10 @@ export function Browse() {
       <div className="crumbs">
         {canGoBack && !locate && (
           <button className="previous" onClick={goBack}>
-            <ArrowLeft /> Back
+            <ArrowLeft /> {t('Back')}
           </button>
         )}
-        <button onClick={() => navigate('home')}>My library</button>
+        <button onClick={() => navigate('home')}>{t('My library')}</button>
         <ChevronRight />
         {selected && (
           <>
@@ -312,28 +313,27 @@ export function Browse() {
           </h1>
           <p className={discovery && selected ? 'discovery-summary' : undefined}>
             {searching || filtersUsed.length || (grouped && represented !== base.length)
-              ? qty(!selected && group !== 'all' ? represented : selection.length) +
-                ' of ' +
-                count(available.length, 'resource')
+              ? t('{n} of {total}', {
+                  n: qty(!selected && group !== 'all' ? represented : selection.length),
+                  total: count(available.length, 'resource'),
+                })
               : count(selected ? scoped.length : base.length, 'resource')}
             {grouped && (
               <>
                 <i />
-                {discovery
-                  ? qty(groups.length) + (groups.length === 1 ? ' shelf' : ' shelves')
-                  : count(groups.length, 'group')}
+                {discovery ? count(groups.length, 'shelf') : count(groups.length, 'group')}
               </>
             )}
             {discovery && (
               <>
                 <i />
-                {selected ? discoveryInfo[focus] : 'A new mix each day'}
+                {selected ? t(discoveryInfo[focus]) : t('A new mix each day')}
               </>
             )}
             {project?.rule && (
               <>
                 <i />
-                Smart Shelf · {describeRule(project.rule)}
+                {t('Smart Shelf') + ' ·'} {describeRule(project.rule)}
               </>
             )}
             {project?.desc && (
@@ -345,19 +345,19 @@ export function Browse() {
             {selected && group === 'themes' && (
               <>
                 <i />
-                Based on titles, subjects, series and tags
+                {t('Based on titles, subjects, series and tags')}
               </>
             )}
             {selected && group === 'scriptures' && (
               <>
                 <i />
-                From biblical subjects and titles
+                {t('From biblical subjects and titles')}
               </>
             )}
             {desk && base.length > 0 && (
               <>
                 <i />
-                Kept here until you remove them
+                {t('Kept here until you remove them')}
               </>
             )}
           </p>
@@ -366,12 +366,12 @@ export function Browse() {
           <div className="controls">
             <button className="btn light" onClick={() => editProject(project)}>
               <PenLine />
-              {project.rule ? 'Edit Smart Shelf' : 'Edit shelf'}
+              {project.rule ? t('Edit Smart Shelf') : t('Edit shelf')}
             </button>
             {!project.rule && (
               <button className="btn" onClick={() => setDialog({ type: 'add', id: place })}>
                 <Plus />
-                Add books
+                {t('Add books')}
               </button>
             )}
           </div>
@@ -379,11 +379,11 @@ export function Browse() {
         {desk && base.length > 0 && !picks.active && (
           <div className="controls">
             <button className="btn light" onClick={() => setDialog({ type: 'clear' })}>
-              Clear shelf
+              {t('Clear shelf')}
             </button>
             <button className="btn" onClick={() => create(workspace.desk)}>
               <BookPlus />
-              Save as Study Shelf
+              {t('Save as Study Shelf')}
             </button>
           </div>
         )}
@@ -392,11 +392,11 @@ export function Browse() {
             {rule && (
               <button
                 className="btn light"
-                title="Save the current search and filters as a shelf that updates automatically"
+                title={t('Save the current search and filters as a shelf that updates automatically')}
                 onClick={saveRule}
               >
                 <ListFilter />
-                Save Smart Shelf
+                {t('Save Smart Shelf')}
               </button>
             )}
             {canGather && (
@@ -411,7 +411,7 @@ export function Browse() {
                 }
               >
                 <BookPlus />
-                Add {qty(selection.length)} to Study Shelf
+                {t('Add {n} to Study Shelf', { n: qty(selection.length) })}
               </button>
             )}
           </div>
@@ -419,13 +419,13 @@ export function Browse() {
         {searching && (
           <button className="btn light" onClick={clearQuery}>
             <X />
-            Close search
+            {t('Close search')}
           </button>
         )}
         {locate && (
           <button className="btn light" onClick={goBack}>
             <ArrowLeft />
-            Back to browsing
+            {t('Back to browsing')}
           </button>
         )}
       </div>
@@ -435,13 +435,13 @@ export function Browse() {
             <label className="select-label">
               <HeadingIcon />
               <select
-                aria-label="View by"
+                aria-label={t('View by')}
                 value={group}
                 onChange={(e) => reset({ group: e.target.value, focus: '' })}
               >
                 {Object.entries(groupNames).map(([key, title]) => (
                   <option key={key} value={key}>
-                    {title}
+                    {t(title)}
                   </option>
                 ))}
               </select>
@@ -452,7 +452,11 @@ export function Browse() {
                 facet={group}
                 current={selected?.label}
                 options={groups.map((g) => [g.label, g.books.length])}
-                label={discovery ? 'All discoveries' : 'All ' + groupNames[group].toLowerCase()}
+                label={
+                  discovery
+                    ? t('All discoveries')
+                    : t('All {group}', { group: inlineLabel(t(groupNames[group])) })
+                }
                 pick={(label) => (discovery && label && !selected ? show(label) : reset({ focus: label }))}
               />
             )}
@@ -462,16 +466,17 @@ export function Browse() {
               onClick={() => setExpanded(!expanded)}
             >
               <SlidersHorizontal />
-              Filters{filtersUsed.length ? ' (' + filtersUsed.length + ')' : ''}
+              {t('Filters')}
+              {filtersUsed.length ? ' (' + filtersUsed.length + ')' : ''}
             </button>
             {discovery && (
               <button
                 className="btn light"
-                title={selected ? 'Shuffle books on this shelf' : 'Shuffle the shelves and their books'}
+                title={selected ? t('Shuffle books on this shelf') : t('Shuffle the shelves and their books')}
                 onClick={() => reset({ shuffle: reorder + 1 })}
               >
                 <Shuffle />
-                Shuffle
+                {t('Shuffle')}
               </button>
             )}
             {(searching || !!filtersUsed.length) && group === 'all' && !!filtered.length && (
@@ -481,25 +486,25 @@ export function Browse() {
                 onClick={() => reset({ context: !highlight })}
               >
                 <LocateFixed />
-                {highlight ? 'Gather matches' : 'On original shelves'}
+                {highlight ? t('Gather matches') : t('On original shelves')}
               </button>
             )}
             <span className="spacer" />
-            <div className="sizes" aria-label="Spine size">
+            <div className="sizes" aria-label={t('Spine size')}>
               <button
                 className="icon-btn"
-                aria-label="Smaller spines"
+                aria-label={t('Smaller spines')}
                 disabled={zoom <= 0.7}
                 onClick={() => modify({ zoom: Math.max(0.7, +(zoom - 0.1).toFixed(1)) })}
               >
                 <Minus />
               </button>
-              <button className="percent" onClick={() => modify({ zoom: 1 })} title="Reset spine size">
+              <button className="percent" onClick={() => modify({ zoom: 1 })} title={t('Reset spine size')}>
                 {Math.round(zoom * 100)}%
               </button>
               <button
                 className="icon-btn"
-                aria-label="Larger spines"
+                aria-label={t('Larger spines')}
                 disabled={zoom >= 1.4}
                 onClick={() => modify({ zoom: Math.min(1.4, +(zoom + 0.1).toFixed(1)) })}
               >
@@ -518,7 +523,7 @@ export function Browse() {
                   {display(key, value)} <X />
                 </button>
               ))}
-              <button onClick={() => reset({ filters: {} })}>Clear all</button>
+              <button onClick={() => reset({ filters: {} })}>{t('Clear all')}</button>
             </div>
           )}
           {group === 'scriptures' && (!!groups.length || !!selected) && (
@@ -532,8 +537,9 @@ export function Browse() {
       )}
       {ids && base.length < ids.length && (
         <p className="note">
-          {count(ids.length - base.length, 'saved resource')} unavailable in this export. They’ll reappear
-          here if restored.
+          {t('{total} unavailable in this export. They’ll reappear here if restored.', {
+            total: count(ids.length - base.length, 'saved resource'),
+          })}
         </p>
       )}
       {!visible.length ? (
@@ -542,58 +548,62 @@ export function Browse() {
           title={
             project && !base.length
               ? project.rule
-                ? 'No matches yet'
-                : 'Your Study Shelf is ready'
+                ? t('No matches yet')
+                : t('Your Study Shelf is ready')
               : desk && !base.length
-                ? 'Your Working Shelf is empty'
+                ? t('Your Working Shelf is empty')
                 : !base.length
-                  ? 'No books in this section'
+                  ? t('No books in this section')
                   : !filtered.length || selected
-                    ? 'No matching books'
-                    : 'No books grouped here'
+                    ? t('No matching books')
+                    : t('No books grouped here')
           }
           action={
             project?.rule && !base.length ? (
               <button className="btn light" onClick={() => editProject(project)}>
-                <ListFilter /> Change filters
+                <ListFilter /> {t('Change filters')}
               </button>
             ) : project && !base.length ? (
               <button className="btn" onClick={() => setDialog({ type: 'add', id: place })}>
                 <Plus />
-                Choose books
+                {t('Choose books')}
               </button>
             ) : filtersUsed.length ? (
               <button className="btn light" onClick={() => changeFilter()}>
-                Clear filters
+                {t('Clear filters')}
               </button>
             ) : selected ? (
               <button className="btn light" onClick={() => reset({ focus: '' })}>
-                Back to {name}
+                {t('Back to {name}', { name })}
               </button>
             ) : (
               <button className="btn light" onClick={() => navigate('all')}>
-                Browse all books <ArrowRight />
+                {t('Browse all books')} <ArrowRight />
               </button>
             )
           }
         >
-          {desk && !base.length
-            ? 'Drag a spine onto Working Shelf to set it aside. Save the books as a Study Shelf whenever you like.'
-            : project && !base.length
-              ? project.rule
-                ? 'Matching books will appear automatically the next time you import your library.'
-                : 'Choose books from your library, or drag a spine onto this shelf in the sidebar.'
-              : place === 'commentaries' && !base.length
-                ? (
-                    <>
-                      In All books, open a commentary and check the book type above its title.
-                      <br />
-                      If it says “Other”, try importing your full Logos XML again.
-                    </>
-                  )
-                : !filtered.length
-                  ? 'Try fewer filters or a shorter search.'
-                  : 'Choose another view to see books with different metadata.'}
+          {desk && !base.length ? (
+            t(
+              'Drag a spine onto Working Shelf to set it aside. Save the books as a Study Shelf whenever you like.'
+            )
+          ) : project && !base.length ? (
+            project.rule ? (
+              t('Matching books will appear automatically the next time you import your library.')
+            ) : (
+              t('Choose books from your library, or drag a spine onto this shelf in the sidebar.')
+            )
+          ) : place === 'commentaries' && !base.length ? (
+            <>
+              {t('In All books, open a commentary and check the book type above its title.')}
+              <br />
+              {t('If it says “Other”, try importing your full Logos XML again.')}
+            </>
+          ) : !filtered.length ? (
+            t('Try fewer filters or a shorter search.')
+          ) : (
+            t('Choose another view to see books with different metadata.')
+          )}
         </Empty>
       ) : (
         <div className={'shelves ' + (grouped ? 'grouped' : '')}>
@@ -615,7 +625,7 @@ export function Browse() {
                 discovery={discoveryName}
                 zoom={zoom}
                 mark={matches}
-                tag={(desk || project ? 'Row ' : 'Shelf ') + String(i + 1).padStart(2, '0')}
+                tag={t(desk || project ? 'Row {n}' : 'Shelf {n}', { n: String(i + 1).padStart(2, '0') })}
               />
             )
           )}
@@ -628,7 +638,7 @@ export function Browse() {
       {(desk || project) && !grouped && !!scoped.length && (
         <section className="reading-list">
           <div className="section-title">
-            <h2>On this shelf</h2>
+            <h2>{t('On this shelf')}</h2>
             <div className="hairline" />
           </div>
           {shown
@@ -648,8 +658,8 @@ export function Browse() {
                 {!project?.rule && !picks.active && (
                   <button
                     className="icon-btn"
-                    aria-label={'Remove ' + b.title}
-                    title="Remove"
+                    aria-label={t('Remove {item}', { item: b.title })}
+                    title={t('Remove')}
                     onClick={() => put(place, b.id, false)}
                   >
                     <X />

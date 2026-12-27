@@ -1,3 +1,4 @@
+import { t, qty, count } from './i18n.js'
 import { useState, useMemo, useRef } from 'react'
 import {
   BookPlus,
@@ -15,8 +16,8 @@ import {
   Trash2,
   ChevronRight,
 } from 'lucide-react'
-import { groupBooks, qty, count, matchBooks, fold, colors } from './catalogue.js'
-import { Modal, Empty, useLibrary, oneLine } from './ui.jsx'
+import { groupBooks, matchBooks, fold, colors } from './catalogue.js'
+import { rich, Modal, Empty, useLibrary, oneLine } from './ui.jsx'
 import { parseLibrary, decode, commitLibrary, hosted } from './imports.js'
 import { compare } from './library.js'
 import { binding } from './bindings.jsx'
@@ -24,6 +25,7 @@ import { BindingPreview, fit } from './shelves.jsx'
 import { previewBackup, ReviewBackup, Transfer } from './workspace.jsx'
 import { BookDetails } from './details.jsx'
 import { RefreshSpines } from './refresh.jsx'
+import { LanguagePicker, Version } from './appearance.jsx'
 import { smartBooks, validRule } from './smart.js'
 import { SmartEditor } from './smart-editor.jsx'
 import { byStyle, evidence, previewBook } from './spines/registry.js'
@@ -31,7 +33,7 @@ import { byStyle, evidence, previewBook } from './spines/registry.js'
 function Collect({ dialog, close }) {
   const { workspace, setDialog, addBooks, navigate, lib } = useLibrary()
   const { ids, name, picked } = dialog
-  const destination = picked ? 'a shelf' : 'a Study Shelf'
+  const destination = picked ? t('Add to a shelf') : t('Add to a Study Shelf')
   function shelfButton(id, name, contents, icon) {
     const stored = new Set(contents)
     const added = ids.filter((book) => !stored.has(book)).length
@@ -47,31 +49,34 @@ function Collect({ dialog, close }) {
       >
         {icon}
         <b>{name}</b>
-        <small>{added ? 'Add ' + qty(added) : 'Already added'}</small>
+        <small>{added ? t('Add {n}', { n: qty(added) }) : t('Already added')}</small>
         {!!added && <ChevronRight />}
       </button>
     )
   }
   return (
-    <Modal label={'Add to ' + destination} close={close}>
+    <Modal label={destination} close={close}>
       <h2>
-        Add {count(ids.length)} to {destination}
+        {picked
+          ? t('Add {books} to a shelf', { books: count(ids.length) })
+          : t('Add {books} to a Study Shelf', { books: count(ids.length) })}
       </h2>
       <p>
         {ids.length === 1
           ? lib.byId.get(ids[0])?.title
-          : (picked ? 'Only the books you selected. ' : 'Includes matches from every page. ') +
-            'Books already on the shelf are skipped.'}
+          : (picked ? t('Only the books you selected.') : t('Includes matches from every page.')) +
+            ' ' +
+            t('Books already on the shelf are skipped.')}
       </p>
       <div className="room-destinations">
         <button
           onClick={() => setDialog({ type: 'room', ids, name: name.slice(0, 64), previous: dialog, picked })}
         >
           <BookPlus />
-          <b>New Study Shelf</b>
+          <b>{t('New Study Shelf')}</b>
           <ChevronRight />
         </button>
-        {picked && shelfButton('desk', 'Working Shelf', workspace.desk, <Library />)}
+        {picked && shelfButton('desk', t('Working Shelf'), workspace.desk, <Library />)}
         {workspace.projects
           .filter((p) => !p.rule)
           .map((p) => shelfButton(p.id, p.name, p.ids, <i style={{ background: p.color }} />))}
@@ -101,14 +106,14 @@ function ProjectForm({ dialog, close }) {
     () =>
       canChoose
         ? [
-            { label: 'Themes', groups: groupBooks(lib.books, 'themes') },
-            { label: 'Bible books', groups: groupBooks(lib.books, 'scriptures') },
+            { label: t('Themes'), groups: groupBooks(lib.books, 'themes') },
+            { label: t('Bible books'), groups: groupBooks(lib.books, 'scriptures') },
           ]
         : [],
     [lib, canChoose]
   )
   function chooseSource(next) {
-    if (!name.trim() || name === source) setName(next === 'desk' ? '' : next)
+    if (!name.trim() || name === t(source)) setName(next === 'desk' ? '' : t(next))
     setSource(next)
   }
   const selected = options.flatMap((option) => option.groups).find((group) => group.label === source)
@@ -121,7 +126,13 @@ function ProjectForm({ dialog, close }) {
       ? fit(ids.map((id) => lib.byId.get(id)).filter(Boolean), 408, 0.54)
       : []
   const prior = dialog.from || dialog.previous
-  const heading = (editing ? 'Edit ' : 'New ') + (smart ? 'Smart Shelf' : 'Study Shelf')
+  const heading = smart
+    ? editing
+      ? t('Edit Smart Shelf')
+      : t('New Smart Shelf')
+    : editing
+      ? t('Edit Study Shelf')
+      : t('New Study Shelf')
   function save(e) {
     e.preventDefault()
     if (!name.trim() || invalid || incomplete) return
@@ -141,12 +152,18 @@ function ProjectForm({ dialog, close }) {
     if (dialog.from) setDialog(dialog.from)
     else if (editing) close()
     else navigate(next.id)
-    notify(editing ? 'Shelf updated' : n ? 'Shelf created with ' + count(n) : 'Shelf created')
+    notify(
+      editing
+        ? t('Shelf updated')
+        : n
+          ? t('Shelf created with {books}', { books: count(n) })
+          : t('Shelf created')
+    )
   }
   function remove() {
     modify({ projects: workspace.projects.filter((p) => p.id !== editing.id) })
     navigate('home')
-    notify('Shelf removed. All its books are still in your library.')
+    notify(t('Shelf removed. All its books are still in your library.'))
   }
   return (
     <Modal
@@ -157,14 +174,14 @@ function ProjectForm({ dialog, close }) {
     >
       {deleting ? (
         <>
-          <h2>Remove “{editing.name}”?</h2>
-          <p>All books will stay in your library and on your other shelves.</p>
+          <h2>{t('Remove “{name}”?', { name: editing.name })}</h2>
+          <p>{t('All books will stay in your library and on your other shelves.')}</p>
           <div className="dialog-actions">
             <button className="btn light" onClick={() => setDeleting(false)}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button className="btn danger" onClick={remove}>
-              Remove shelf
+              {t('Remove shelf')}
             </button>
           </div>
         </>
@@ -172,9 +189,9 @@ function ProjectForm({ dialog, close }) {
         <form onSubmit={save}>
           <h2>{heading}</h2>
           {canSwitch && (
-            <div className="shelf-modes" aria-label="Shelf type" role="group">
+            <div className="shelf-modes" aria-label={t('Shelf type')} role="group">
               <button type="button" aria-pressed={!smart} onClick={() => setSmart(false)}>
-                <BookPlus /> Choose books
+                <BookPlus /> {t('Choose books')}
               </button>
               <button
                 type="button"
@@ -193,43 +210,44 @@ function ProjectForm({ dialog, close }) {
                   setSmart(true)
                 }}
               >
-                <ListFilter /> Smart Shelf
+                <ListFilter /> {t('Smart Shelf')}
               </button>
             </div>
           )}
           {smart ? (
             <p>
-              Folio keeps this shelf up to date with every import. Change the filters to change its books.
+              {t(
+                'Folio keeps this shelf up to date with every import. Change the filters to change its books.'
+              )}
             </p>
           ) : (
             !editing && (
               <p>
                 {n && !canChoose
-                  ? 'Start with ' +
-                    count(n) +
-                    ' from your ' +
-                    (prior || dialog.picked ? 'selection.' : 'Working Shelf.')
-                  : 'Gather books for a theme, sermon or study. You can change the selection later.'}
+                  ? prior || dialog.picked
+                    ? t('Start with {books} from your selection.', { books: count(n) })
+                    : t('Start with {books} from your Working Shelf.', { books: count(n) })
+                  : t('Gather books for a theme, sermon or study. You can change the selection later.')}
               </p>
             )
           )}
           <div className="shelf-basics">
             <label className="field">
-              Shelf name
+              {t('Shelf name')}
               <input
                 autoFocus
-                placeholder="Romans sermon series"
+                placeholder={t('Romans sermon series')}
                 maxLength={64}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
               />
             </label>
-            {invalid && <p className="error">You already have a Study Shelf with this name.</p>}
+            {invalid && <p className="error">{t('You already have a Study Shelf with this name.')}</p>}
             <label className="field">
-              Description (optional)
+              {t('Description (optional)')}
               <input
-                placeholder="What are you working on?"
+                placeholder={t('What are you working on?')}
                 maxLength={180}
                 value={desc}
                 onChange={(e) => setDesc(e.target.value)}
@@ -242,28 +260,30 @@ function ProjectForm({ dialog, close }) {
               <p className="smart-count" role="status">
                 {incomplete
                   ? rule.filters.length
-                    ? 'Choose a value for each filter or remove it.'
-                    : 'Enter search words or add a filter to start.'
+                    ? t('Choose a value for each filter or remove it.')
+                    : t('Enter search words or add a filter to start.')
                   : n
-                    ? count(n) + ' on this shelf now'
-                    : 'No matches yet. Future imports can fill this shelf.'}
+                    ? t('{books} on this shelf now', { books: count(n) })
+                    : t('No matches yet. Future imports can fill this shelf.')}
               </p>
             </div>
           )}
           {canChoose && (
             <label className="field">
-              Start with
+              {t('Start with')}
               <select value={source} onChange={(e) => chooseSource(e.target.value)}>
-                <option value="">Empty shelf</option>
+                <option value="">{t('Empty shelf')}</option>
                 {!!workspace.desk.length && (
-                  <option value="desk">Working Shelf · {count(workspace.desk.length)}</option>
+                  <option value="desk">
+                    {t('Working Shelf')} · {count(workspace.desk.length)}
+                  </option>
                 )}
                 {options.map(({ label, groups }) =>
                   groups.length ? (
                     <optgroup key={label} label={label}>
                       {groups.map((g) => (
                         <option key={g.label} value={g.label}>
-                          {g.label} · {count(g.books.length)}
+                          {t(g.label)} · {count(g.books.length)}
                         </option>
                       ))}
                     </optgroup>
@@ -279,7 +299,7 @@ function ProjectForm({ dialog, close }) {
                 {n > sample.length && <span>+{qty(n - sample.length)}</span>}
               </div>
             )}
-            <span className="field">Shelf colour</span>
+            <span className="field">{t('Shelf colour')}</span>
             <div className="colors">
               {colors.map((c, i) => (
                 <button
@@ -287,7 +307,7 @@ function ProjectForm({ dialog, close }) {
                   type="button"
                   style={{ background: c }}
                   aria-pressed={color === c}
-                  aria-label={['Green', 'Brown', 'Blue', 'Red', 'Gold', 'Purple'][i]}
+                  aria-label={[t('Green'), t('Brown'), t('Blue'), t('Red'), t('Gold'), t('Purple')][i]}
                   onClick={() => setColor(c)}
                 >
                   {color === c && <Check />}
@@ -299,15 +319,15 @@ function ProjectForm({ dialog, close }) {
             {editing && (
               <button className="text-btn error" type="button" onClick={() => setDeleting(true)}>
                 <Trash2 />
-                Remove shelf
+                {t('Remove shelf')}
               </button>
             )}
             <span className="spacer" />
             <button className="btn light" type="button" onClick={prior ? () => setDialog(prior) : close}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button className="btn" disabled={!name.trim() || invalid || incomplete}>
-              {editing ? 'Save changes' : smart ? 'Create Smart Shelf' : 'Create shelf'}
+              {editing ? t('Save changes') : smart ? t('Create Smart Shelf') : t('Create shelf')}
             </button>
           </div>
         </form>
@@ -331,10 +351,10 @@ function BookChoices({ books, selected, choose }) {
       ))}
       {books.length > limit && (
         <button className="more" onClick={() => setLimit(limit + 60)}>
-          Show more
+          {t('Show more')}
         </button>
       )}
-      {!books.length && <p>No books match this selection.</p>}
+      {!books.length && <p>{t('No books match this selection.')}</p>}
     </div>
   )
 }
@@ -346,18 +366,18 @@ function ReviewSelection({ close }) {
   const [q, setQ] = useState('')
   const books = useMemo(() => matchBooks(original, q, {}), [original, q])
   return (
-    <Modal label="Selected books" panel="add-books" close={close}>
-      <h2>Selected books</h2>
+    <Modal label={t('Selected books')} panel="add-books" close={close}>
+      <h2>{t('Selected books')}</h2>
       <p>
-        Untick any books you want to leave out.
-        {original.length > 10 && ' Searching keeps your other books selected.'}
+        {t('Untick any books you want to leave out.')}
+        {original.length > 10 && ' ' + t('Searching keeps your other books selected.')}
       </p>
       {original.length > 10 && (
         <label className="small-search">
           <Search />
           <input
-            aria-label="Find in selection"
-            placeholder="Find in selection"
+            aria-label={t('Find in selection')}
+            placeholder={t('Find in selection')}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -365,13 +385,13 @@ function ReviewSelection({ close }) {
       )}
       <BookChoices key={q} books={books} selected={picks.ids} choose={picks.toggle} />
       <div className="dialog-actions">
-        <span aria-live="polite">{qty(picks.size)} selected</span>
+        <span aria-live="polite">{t('{n} selected', { n: qty(picks.size) })}</span>
         <span className="spacer" />
         <button className="btn light" onClick={close}>
-          Done
+          {t('Done')}
         </button>
         <button className="btn" disabled={!picks.size} onClick={picks.collect}>
-          <BookPlus /> Add to shelf
+          <BookPlus /> {t('Add to shelf')}
         </button>
       </div>
     </Modal>
@@ -400,25 +420,25 @@ function AddBooks({ dialog, close }) {
   function save() {
     modify({ projects: workspace.projects.map((p) => (p === project ? { ...p, ids: [...ids] } : p)) })
     close()
-    notify('Saved “' + project.name + '”')
+    notify(t('Saved “{name}”', { name: project.name }))
   }
   return (
-    <Modal label="Choose books" panel="add-books" close={close}>
-      <h2>Books for {project.name}</h2>
+    <Modal label={t('Choose books')} panel="add-books" close={close}>
+      <h2>{t('Books for {name}', { name: project.name })}</h2>
       <label className="small-search">
         <Search />
         <input
           autoFocus
-          placeholder="Search titles, authors and subjects"
+          placeholder={t('Search titles, authors and subjects')}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
       </label>
       <div className="pair">
-        <select aria-label="Choose from" value={source} onChange={(e) => setSource(e.target.value)}>
-          <option value="all">Entire library</option>
-          <option value="desk">Working Shelf</option>
-          <option value="current">On this shelf</option>
+        <select aria-label={t('Choose from')} value={source} onChange={(e) => setSource(e.target.value)}>
+          <option value="all">{t('Entire library')}</option>
+          <option value="desk">{t('Working Shelf')}</option>
+          <option value="current">{t('On this shelf')}</option>
         </select>
         <button
           className="text-btn"
@@ -426,18 +446,18 @@ function AddBooks({ dialog, close }) {
           onClick={() => setIds(new Set([...ids, ...choices.map((b) => b.id)]))}
         >
           <Plus />
-          Select all {qty(choices.length)}
+          {t('Select all {n}', { n: qty(choices.length) })}
         </button>
       </div>
       <BookChoices key={q + source} books={choices} selected={ids} choose={choose} />
       <div className="dialog-actions">
-        <span>{qty(ids.size)} selected</span>
+        <span>{t('{n} selected', { n: qty(ids.size) })}</span>
         <span className="spacer" />
         <button className="btn light" onClick={close}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button className="btn" onClick={save}>
-          Save shelf
+          {t('Save shelf')}
         </button>
       </div>
     </Modal>
@@ -447,7 +467,7 @@ function AddBooks({ dialog, close }) {
 function OfflineDownload() {
   return (
     <a className="text-btn" href="./Folio.zip" download="Folio.zip">
-      <Download /> Download offline ZIP
+      <Download /> {t('Download offline ZIP')}
     </a>
   )
 }
@@ -459,11 +479,11 @@ function SampleEntry() {
     return previewBook(series, evidence(series).names[0])
   })
   return (
-    <button className="sample-entry" aria-label="Explore sample library" onClick={startSample}>
+    <button className="sample-entry" aria-label={t('Explore sample library')} onClick={startSample}>
       <BindingPreview items={items} zoom={0.25} />
       <span>
-        <strong>Explore sample library</strong>
-        <small>Try Folio without an export</small>
+        <strong>{t('Explore sample library')}</strong>
+        <small>{t('Try Folio without an export')}</small>
       </span>
       <ArrowRight />
     </button>
@@ -475,10 +495,12 @@ function SkippedRows({ rows }) {
   if (!rows.length) return null
   return (
     <details className="import-skipped" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>{count(rows.length, 'row')} will be skipped</summary>
+      <summary>{t('{rows} will be skipped', { rows: count(rows.length, 'row') })}</summary>
       {open && (
-        <ul tabIndex={0} aria-label="Skipped rows">
-          {rows.map((issue, index) => <li key={index}>{issue}</li>)}
+        <ul tabIndex={0} aria-label={t('Skipped rows')}>
+          {rows.map((issue, index) => (
+            <li key={index}>{issue}</li>
+          ))}
         </ul>
       )}
     </details>
@@ -489,10 +511,11 @@ function CoverSetting({ checked, change, disabled }) {
   return (
     <div className="setting">
       <label htmlFor="cover">
-        Look up cover images
+        {t('Look up cover images')}
         <small>
-          Only when you open book details, Folio sends that book’s resource ID to Logos for a cover. Your XML
-          stays local.
+          {t(
+            'Only when you open book details, Folio sends that book’s resource ID to Logos for a cover. Your XML stays local.'
+          )}
         </small>
       </label>
       <input
@@ -540,9 +563,11 @@ export function Importer({ close, initial }) {
       await commitLibrary(preview)
       replace({ records: preview.records, name: preview.name, arrivals: preview.arrivals })
       if (covers !== workspace.covers) modify({ covers })
-      notify('Library updated · ' + count(preview.records.length, 'resource'))
+      notify(t('Library updated · {total}', { total: count(preview.records.length, 'resource') }))
     } catch {
-      setError('Browser storage is unavailable. Check your browser’s storage permissions or available space.')
+      setError(
+        t('Browser storage is unavailable. Check your browser’s storage permissions or available space.')
+      )
     } finally {
       setBusy(false)
     }
@@ -550,12 +575,14 @@ export function Importer({ close, initial }) {
   if (preview?.backup) return <ReviewBackup backup={preview.backup} cancel={() => setPreview(null)} />
   return (
     <>
-      <h2>{preview ? 'Review import' : 'Import library'}</h2>
+      <h2>{preview ? t('Review import') : t('Import library')}</h2>
       {!preview ? (
         <>
           <p>
-            In Logos, open your full Library, clear any filters and select all. Choose{' '}
-            <b>Print/Export → Spreadsheet (Excel, etc.)</b> and save the XML file.
+            {rich(
+              'In Logos, open your full Library, clear any filters and select all. Choose {export} and save the XML file.',
+              { export: <b>{t('Print/Export → Spreadsheet (Excel, etc.)')}</b> }
+            )}
           </p>
           <input
             type="file"
@@ -583,11 +610,12 @@ export function Importer({ close, initial }) {
             }}
           >
             <UploadCloud />
-            <strong>{busy ? 'Reading file…' : 'Drop your library XML here'}</strong>
-            <span>or select a file from your computer</span>
+            <strong>{busy ? t('Reading file…') : t('Drop your library XML here')}</strong>
+            <span>{t('or select a file from your computer')}</span>
           </button>
           <p className="muted">
-            Your library stays in this browser.{data.name ? ' Current file: ' + data.name : ''}
+            {t('Your library stays in this browser.')}
+            {data.name ? ' ' + t('Current file: {file}', { file: data.name }) : ''}
           </p>
           {initial && (
             <>
@@ -603,7 +631,7 @@ export function Importer({ close, initial }) {
               />
               <div className="restore-entry">
                 <button className="text-btn" disabled={busy} onClick={() => backupInput.current.click()}>
-                  <FileArchive /> Restore a backup
+                  <FileArchive /> {t('Restore a backup')}
                 </button>
                 {hosted && <OfflineDownload />}
               </div>
@@ -618,29 +646,35 @@ export function Importer({ close, initial }) {
             {preview.name}
           </div>
           <p>
-            {count(preview.records.length, 'resource')} ready to import
-            {preview.duplicates ? ' · ' + count(preview.duplicates, 'duplicate ID') + ' merged' : ''}.
+            {t('{total} ready to import', { total: count(preview.records.length, 'resource') })}
+            {preview.duplicates
+              ? ' · ' + t('{ids} merged', { ids: count(preview.duplicates, 'duplicate ID') })
+              : ''}
+            .
           </p>
           <SkippedRows rows={preview.skipped} />
           <div className="delta">
             {['added', 'updated', 'removed'].map((key) => (
               <div key={key}>
                 <strong>{qty(preview[key])}</strong>
-                {key}
+                {{ added: t('added'), updated: t('updated'), removed: t('removed') }[key]}
               </div>
             ))}
           </div>
           {!!preview.arrivals.length && (
             <p className="muted">
-              Look for {count(preview.arrivals.length, 'new resource')} in <b>Discover → New arrivals</b>{' '}
-              after import.
+              {rich('Look for {total} in {place} after import.', {
+                total: count(preview.arrivals.length, 'new resource'),
+                place: <b>{t('Discover → New arrivals')}</b>,
+              })}
             </p>
           )}
           {!!preview.removed && (
             <p className="notice">
               <AlertTriangle />
-              This replaces your catalogue. Check that the export includes all your books. Folio will remember
-              where missing titles belong on your Study Shelves and Working Shelf if you import them again.
+              {t(
+                'This replaces your catalogue. Check that the export includes all your books. Folio will remember where missing titles belong on your Study Shelves and Working Shelf if you import them again.'
+              )}
             </p>
           )}
           <CoverSetting checked={covers} change={setCovers} disabled={busy} />
@@ -653,10 +687,10 @@ export function Importer({ close, initial }) {
                 setError('')
               }}
             >
-              Choose another file
+              {t('Choose another file')}
             </button>
             <button className="btn" disabled={busy} onClick={save}>
-              {busy ? 'Saving…' : data.records.length ? 'Replace library' : 'Open library'}
+              {busy ? t('Saving…') : data.records.length ? t('Replace library') : t('Open library')}
             </button>
           </div>
         </>
@@ -675,11 +709,11 @@ export function Importer({ close, initial }) {
               records: preview.records,
               name: preview.name,
               arrivals: preview.arrivals,
-              warning: 'This import is temporary. It will close when the tab reloads.',
+              warning: t('This import is temporary. It will close when the tab reloads.'),
             })
           }}
         >
-          Open for this session only <ArrowRight />
+          {t('Open for this session only')} <ArrowRight />
         </button>
       )}
     </>
@@ -692,35 +726,41 @@ function Preferences({ close }) {
   if (backup) return <ReviewBackup backup={backup} cancel={() => setBackup(null)} />
   return (
     <>
-      <h2>Library settings</h2>
+      <div className="settings-title">
+        <h2>{t('Library settings')}</h2>
+        <Version />
+      </div>
+      <LanguagePicker />
       <div className="setting">
-        <label htmlFor="appearance">Appearance</label>
+        <label htmlFor="appearance">{t('Appearance')}</label>
         <select
           id="appearance"
           value={workspace.appearance}
           onChange={(e) => modify({ appearance: e.target.value })}
         >
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
+          <option value="system">{t('System')}</option>
+          <option value="light">{t('Light')}</option>
+          <option value="dark">{t('Dark')}</option>
         </select>
       </div>
       <div className="setting">
         <label htmlFor="launch">
-          Quick open<small>Shift-click opens a book unless you’re selecting a range.</small>
+          {t('Quick open')}
+          <small>{t('Shift-click opens a book unless you’re selecting a range.')}</small>
         </label>
         <select id="launch" value={workspace.target} onChange={(e) => modify({ target: e.target.value })}>
-          <option value="desktop">Logos desktop</option>
-          <option value="web">Logos web</option>
+          <option value="desktop">{t('Logos desktop')}</option>
+          <option value="web">{t('Logos web')}</option>
         </select>
       </div>
       <CoverSetting checked={workspace.covers} change={(covers) => modify({ covers })} />
       <div className="setting">
         <label htmlFor="cover-spines">
-          Use cover colours for unknown spines
+          {t('Use cover colours for unknown spines')}
           <small>
-            Estimate colours from online covers for this session. Saved local colours, known designs and
-            photos stay intact.
+            {t(
+              'Estimate colours from online covers for this session. Saved local colours, known designs and photos stay intact.'
+            )}
           </small>
         </label>
         <input
@@ -733,44 +773,54 @@ function Preferences({ close }) {
       </div>
       <div className="setting">
         <label>
-          Library overview<small>Try three ways of browsing your shelves.</small>
+          {t('Library overview')}
+          <small>{t('Try three ways of browsing your shelves.')}</small>
         </label>
         <button className="btn light" onClick={() => setDesign(variant, true)}>
-          Compare layouts
+          {t('Compare layouts')}
         </button>
       </div>
       <div className="setting">
         <label>
-          Library file
+          {t('Library file')}
           <small>
             {data.name} · {count(data.records.length, 'resource')}
           </small>
         </label>
         <a className="text-btn" href="#sample" target="_blank" rel="noreferrer">
-          Explore sample library <ArrowRight />
+          {t('Explore sample library')} <ArrowRight />
         </a>
       </div>
       <Transfer review={setBackup} />
       {hosted && (
         <div className="setting">
           <div>
-            <b>Use Folio offline</b>
+            <b>{t('Use Folio offline')}</b>
             <small>
-              Unzip and open Folio.html. The offline copy starts empty. To move your shelves, save a full
-              backup here and restore it there.
+              {t(
+                'Unzip and open Folio.html. The offline copy starts empty. To move your shelves, save a full backup here and restore it there.'
+              )}
             </small>
           </div>
           <OfflineDownload />
         </div>
       )}
       <p className="muted">
-        Use the arrow keys to move between spines. Press <b>Enter</b> for details or <b>Space</b> to select
-        books. Use <b>W</b> for the Working Shelf, <b>S</b> to choose a shelf and <b>Esc</b> to stop
-        selecting. Press <b>Ctrl K</b> to search.
+        {rich(
+          'Use the arrow keys to move between spines. Press {enter} for details or {space} to select books. Use {w} for the Working Shelf, {s} to choose a shelf and {esc} to stop selecting. Press {search} to search.',
+          {
+            enter: <b>Enter</b>,
+            space: <b>{t('Space')}</b>,
+            w: <b>W</b>,
+            s: <b>S</b>,
+            esc: <b>Esc</b>,
+            search: <b>Ctrl K</b>,
+          }
+        )}
       </p>
       <div className="dialog-actions">
         <button className="btn" onClick={close}>
-          Done
+          {t('Done')}
         </button>
       </div>
     </>
@@ -791,17 +841,19 @@ export function Dialogs() {
     <Modal
       close={close}
       panel={dialog.type === 'settings' ? 'library-settings' : ''}
-      label={{ settings: 'Library settings', import: 'Import library', clear: 'Clear shelf' }[dialog.type]}
+      label={
+        { settings: t('Library settings'), import: t('Import library'), clear: t('Clear shelf') }[dialog.type]
+      }
     >
       {dialog.type === 'settings' && <Preferences close={close} />}
       {dialog.type === 'import' && <Importer close={close} />}
       {dialog.type === 'clear' && (
         <>
-          <h2>Clear your Working Shelf?</h2>
-          <p>Your books stay in the library and on your saved Study Shelves.</p>
+          <h2>{t('Clear your Working Shelf?')}</h2>
+          <p>{t('Your books stay in the library and on your saved Study Shelves.')}</p>
           <div className="dialog-actions">
             <button className="btn light" onClick={close}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               className="btn"
@@ -810,7 +862,7 @@ export function Dialogs() {
                 close()
               }}
             >
-              Clear shelf
+              {t('Clear shelf')}
             </button>
           </div>
         </>

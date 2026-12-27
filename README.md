@@ -18,6 +18,16 @@ Folio runs in a desktop browser. Both versions start with empty shelves. Your br
 
 Already have a `.folio` file? Choose **Restore a backup** on the welcome screen. After importing, you can open **Settings → Explore sample library** in a separate tab.
 
+### Choose your language and check your version
+
+Use the language menu in the top right of the welcome screen, or open **Settings → Interface language** after importing. The choices are English, Deutsch, Español, Français, Português, Italiano, Nederlands, 한국어, 简体中文 and 繁體中文. Each language is listed under its own name so you can always switch back.
+
+English is the default. Your browser remembers your choice, and a full backup carries it to another computer. The sample library lets you try a language until you leave the sample. The website and the offline copy include all translations. Your book titles, Logos metadata, study notes and shelf names stay as written. The Spine Guide keeps the original design reference notes.
+
+**Which version am I running?** Look for the Folio version number below the welcome panel or beside the heading in **Settings**. Compare it with the [latest release](https://github.com/rootisgod/Folio/releases/latest). To update an offline copy, [save a full backup](#keep-your-library-safe) before replacing the HTML file with the one in the [latest ZIP](https://rootisgod.github.io/Folio/Folio.zip).
+
+### Find your way around
+
 The six books stacked on the left are your menu. The current view is gold. Open **Library sections** to see the nine sections and their book counts, or **Browse by** to explore Bible books, topics, themes, book types, series and authors. [**Refresh Spines**](#refresh-spines-for-your-whole-library), **Import library** and **Settings** are at the bottom of the sidebar.
 
 ![Folio with the Bindery menu, a bookshelf, three saved Study Shelves and nine library sections](docs/images/folio-overview.png)
@@ -163,6 +173,7 @@ Open [the local preview](http://127.0.0.1:4317/). Stop it with Ctrl C. Compare [
 
 | Command | Output |
 | --- | --- |
+| `npm run check:translations` | Checks every language against the interface text, including placeholders. This also runs on every build. |
 | `npm run build` | Checks the [spine designs](prototype/spines/), renders their previews and builds `Folio-blank.html` and `Spine-Guide.html`. |
 | `npm run package` | Builds and verifies `output/Folio.zip` containing only the blank app named `Folio.html`. |
 | `npm run pages` | Builds a blank website and offline ZIP in `output/pages/` without reading a personal XML file. This command stays local. |
@@ -170,6 +181,14 @@ Open [the local preview](http://127.0.0.1:4317/). Stop it with Ctrl C. Compare [
 | `npm run guide:pdf` | Rebuilds the HTML and prints `output/pdf/Folio-Spine-Guide.pdf` using Edge, Chrome or Chromium. Set `FOLIO_BROWSER` to the executable path if needed. |
 
 **Distribution.** When `libraries/LogosLibrary-2026-12-19.xml` exists, the desktop build also writes a personal `Folio.html` in the project root. This contains the private XML. Keep it and the local preview server private. Share `output/Folio.zip` for offline use.
+
+### Keep translations and releases in step
+
+Use `t('Save changes')` for interface text, `t('Saved “{name}”', { name })` for values and `rich(...)` for embedded buttons or emphasis. Mark shared labels with `msg(...)` and translate them when rendering. Keep catalogue values, search terms, saved rules and links independent of the interface language. Use `count` for quantities.
+
+Update every [language file](prototype/locales/) in the same change. The English text is the key. Keep all named placeholders, reordering them as needed. For a new language, register its native name in [languages.js](prototype/languages.js), import its dictionary in [i18n.js](prototype/i18n.js), and test its numbers, plural forms and layout. Run `npm run check:translations`, `npm test` and `npm run test:browser`. Inspect changed screens in a longer language and a non-Latin script.
+
+Set the release number with `npm version <major.minor.patch> --no-git-tag-version` before packaging. The build reads `package.json` once and stamps the website, offline HTML and standalone guide with the same version. Check the welcome screen and Settings in both the hosted build and the extracted ZIP before publishing.
 
 ### Host a blank copy
 

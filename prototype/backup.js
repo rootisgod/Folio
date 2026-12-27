@@ -1,6 +1,8 @@
+import { t } from './i18n.js'
 import { strToU8, strFromU8, unzipSync, zipSync } from 'fflate'
 import { colors, fold } from './catalogue.js'
 import { isResourceId as isId } from './metadata.js'
+import { validLanguage } from './languages.js'
 import { validRule } from './smart.js'
 import { stripHeight } from './cover-sampler.js'
 
@@ -33,14 +35,14 @@ const optionalDates = ['electronicYear', 'lastUpdated']
 export class BackupError extends Error {}
 
 function check(ok) {
-  if (!ok) throw new BackupError('This Folio backup is incomplete or damaged.')
+  if (!ok) throw new BackupError(t('This Folio backup is incomplete or damaged.'))
 }
 function checkSize(ok) {
   if (!ok)
-    throw new BackupError('A full backup can hold up to 256 MB, including up to 96 MB of catalogue data.')
+    throw new BackupError(t('A full backup can hold up to 256 MB, including up to 96 MB of catalogue data.'))
 }
 function checkSetup({ format: version, library, workspace, photos, savedAt, dates = {}, strips = [] }) {
-  if (version !== format) throw new BackupError('This version of Folio cannot open that backup.')
+  if (version !== format) throw new BackupError(t('This version of Folio cannot open that backup.'))
   check(isString(savedAt) && Number.isFinite(Date.parse(savedAt)))
   check(isString(library?.name) && Array.isArray(library.records) && library.records.length)
   const ids = new Set()
@@ -62,6 +64,7 @@ function checkSetup({ format: version, library, workspace, photos, savedAt, date
   check(typeof workspace.covers === 'boolean' && Number.isFinite(workspace.zoom))
   check(workspace.coverSpines === undefined || typeof workspace.coverSpines === 'boolean')
   check(workspace.appearance === undefined || ['system', 'light', 'dark'].includes(workspace.appearance))
+  check(workspace.language === undefined || validLanguage(workspace.language))
   check(workspace.zoom >= 0.7 && workspace.zoom <= 1.4)
   check(workspace.styles && typeof workspace.styles === 'object' && !Array.isArray(workspace.styles))
   const styles = [

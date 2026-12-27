@@ -1,7 +1,8 @@
+import { msg } from './languages.js'
 import { filterNames, groupValues, matchBooks, rooms } from './catalogue.js'
 import { deskShelf, workingShelf } from './discovery.js'
 
-export const ruleFields = { rooms: 'Library section', ...filterNames }
+export const ruleFields = { rooms: msg('Library section'), ...filterNames }
 
 // Rules are data, never expressions. A section and a focused group are conditions
 // too, including when a second filter targets the same multi-valued field.

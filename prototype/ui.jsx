@@ -1,3 +1,4 @@
+import { t, qty, inlineLabel, periodLabel } from './i18n.js'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, createContext, useContext } from 'react'
 import {
   Sparkles,
@@ -26,7 +27,7 @@ import {
   ScrollText,
   BookCopy,
 } from 'lucide-react'
-import { authorName, fold, qty, topicLabel } from './catalogue.js'
+import { standalone, authorName, fold, topicLabel } from './catalogue.js'
 import { discoverySections, discoveryInfo } from './discovery.js'
 export const Context = createContext(null)
 export const useLibrary = () => useContext(Context)
@@ -56,8 +57,19 @@ export const roomIcons = [
 ]
 export const oneLine = (book) =>
   [book.authors.slice(0, 2).map(authorName).join(' & '), book.year].filter(Boolean).join(' · ')
-export const display = (facet, value) =>
-  facet === 'authors' ? authorName(value) : facet === 'subjects' ? topicLabel(value) : value
+export function display(facet, value) {
+  if (facet === 'authors') return authorName(value)
+  if (facet === 'subjects') return topicLabel(value)
+  if (facet === 'period') return periodLabel(value)
+  if (['themes', 'scriptures', 'discovery'].includes(facet)) return t(value)
+  if ((facet === 'series' && value === standalone) || (facet === 'type' && value === 'Other')) return t(value)
+  return value
+}
+// Rich messages can move links or emphasis into any order without using HTML.
+export const rich = (message, slots) =>
+  t(message)
+    .split(/\{(\w+)\}/g)
+    .map((part, i) => (i % 2 ? <Fragment key={i}>{slots[part]}</Fragment> : part))
 export function Mark() {
   return (
     <svg
@@ -110,12 +122,12 @@ export function Modal({ children, close, label, panel = '', onBack }) {
         <div className="modal-bar">
           {onBack ? (
             <button className="text-btn" onClick={onBack}>
-              <ChevronLeft /> Back
+              <ChevronLeft /> {t('Back')}
             </button>
           ) : (
             <span />
           )}
-          <button className="icon-btn" onClick={close} aria-label="Close">
+          <button className="icon-btn" onClick={close} aria-label={t('Close')}>
             <X />
           </button>
         </div>
@@ -139,11 +151,16 @@ export function PageNav({ page, total, move }) {
   if (total < 2) return null
   return (
     <div className="pager">
-      <button className="icon-btn" aria-label="Previous page" disabled={!page} onClick={() => move(page - 1)}>
+      <button
+        className="icon-btn"
+        aria-label={t('Previous page')}
+        disabled={!page}
+        onClick={() => move(page - 1)}
+      >
         <ChevronLeft />
       </button>
       <label>
-        <select aria-label="Page" value={page} onChange={(e) => move(Number(e.target.value))}>
+        <select aria-label={t('Page')} value={page} onChange={(e) => move(Number(e.target.value))}>
           {Array.from({ length: total }, (_, i) => (
             <option key={i} value={i}>
               {qty(i + 1)}
@@ -154,7 +171,7 @@ export function PageNav({ page, total, move }) {
       </label>
       <button
         className="icon-btn"
-        aria-label="Next page"
+        aria-label={t('Next page')}
         disabled={page + 1 >= total}
         onClick={() => move(page + 1)}
       >
@@ -169,7 +186,7 @@ function discoveryOptions(options, query) {
   return discoverySections.flatMap(([heading, labels]) => {
     const matches = labels.filter((label) => {
       if (!counts.has(label)) return false
-      const text = fold([heading, label, discoveryInfo[label]].join(' '))
+      const text = fold([heading, label, t(heading), t(label), t(discoveryInfo[label])].join(' '))
       return words.every((word) => text.includes(word))
     })
     return matches.map((label, index) => [label, counts.get(label), index === 0 ? heading : null])
@@ -266,7 +283,11 @@ export function Picker({ label, options, current = '', pick, facet, inline = fal
         }}
       >
         <span>
-          {current ? display(facet, current) : inline ? 'Choose ' + label.toLowerCase() + '…' : label}
+          {current
+            ? display(facet, current)
+            : inline
+              ? t('Choose {field}…', { field: inlineLabel(label) })
+              : label}
         </span>
         <ChevronDown />
       </button>
@@ -280,11 +301,13 @@ export function Picker({ label, options, current = '', pick, facet, inline = fal
               <Search />
               <input
                 autoFocus
-                aria-label={discovery ? 'Find a discovery' : 'Find ' + label.toLowerCase()}
+                aria-label={
+                  discovery ? t('Find a discovery') : t('Find {field}', { field: inlineLabel(label) })
+                }
                 placeholder={
                   discovery
-                    ? 'Search ' + options.length + ' discoveries…'
-                    : 'Find ' + label.toLowerCase() + '…'
+                    ? t('Search {n} discoveries…', { n: qty(options.length) })
+                    : t('Find {field}', { field: inlineLabel(label) }) + '…'
                 }
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -300,18 +323,18 @@ export function Picker({ label, options, current = '', pick, facet, inline = fal
             )}
             {items.map(([opt, n, heading]) => (
               <Fragment key={opt}>
-                {heading && <h4>{heading}</h4>}
+                {heading && <h4>{t(heading)}</h4>}
                 <button
                   type="button"
                   onClick={() => choose(opt)}
-                  title={discovery ? discoveryInfo[opt] : undefined}
+                  title={discovery ? t(discoveryInfo[opt]) : undefined}
                 >
                   <span>{display(facet, opt)}</span>
                   {opt === current ? <Check /> : <small>{qty(n)}</small>}
                 </button>
               </Fragment>
             ))}
-            {!items.length && <p>No matches</p>}
+            {!items.length && <p>{t('No matches')}</p>}
           </div>
         </div>
       )}

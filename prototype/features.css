@@ -111,7 +111,7 @@
 }
 
 /* Smart Shelves */
-.shelf-link svg[aria-label='Smart Shelf'] {
+.shelf-link svg.smart-icon {
   color: color-mix(in srgb, var(--tag), #fff5d1 65%);
   stroke-width: 2.25;
 }

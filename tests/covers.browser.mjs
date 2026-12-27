@@ -288,6 +288,18 @@ test('automatic colours keep the bands behind the trim and centre mark, and allo
   assert.equal(requests.length, 1)
 })
 
+test('a built-in spine caption follows the language selected after opening a library', async (t) => {
+  const { page } = await prepare(t)
+  await start(page)
+  await button(page, 'Settings').click()
+  await page.locator('dialog .language-picker select').selectOption('de')
+  await button(page, 'Fertig').click()
+  await spine(page, 'LBD').click()
+  await page.locator('.preview .cover img').waitFor()
+  assert.match(await page.locator('.cover-status').innerText(), /Integrierter Buchrücken für dieses Buch/)
+  assert.equal(await page.locator('.cover-strip').count(), 0)
+})
+
 test('known books, recognised sets, chosen series designs and photos always win over the cover', async (t) => {
   const { page, requests, png } = await prepare(t)
   await start(page)

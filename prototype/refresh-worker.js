@@ -1,3 +1,4 @@
+import { msg } from './languages.js'
 import { openCatalog } from './local-catalog.js'
 
 let catalog
@@ -16,7 +17,9 @@ self.onmessage = async ({ data }) => {
     if (data) {
       const { file, jobs } = data
       if (!self.crypto?.subtle) {
-        self.postMessage({ error: 'Open Folio over HTTPS or use the offline HTML file to refresh spines.' })
+        self.postMessage({
+          error: msg('Open Folio over HTTPS or use the offline HTML file to refresh spines.'),
+        })
         return
       }
       catalog = await openCatalog(file, new Set(jobs.map(({ id }) => id.toUpperCase())))
@@ -48,8 +51,9 @@ self.onmessage = async ({ data }) => {
     self.postMessage({ batch, done }, transfer)
   } catch {
     self.postMessage({
-      error:
-        'Couldn’t read that catalogue. Quit Logos, then choose catalog.db inside LibraryCatalog. An XML export or a journal file won’t work here.',
+      error: msg(
+        'Couldn’t read that catalogue. Quit Logos, then choose catalog.db inside LibraryCatalog. An XML export or a journal file won’t work here.'
+      ),
     })
   }
 }

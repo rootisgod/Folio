@@ -73,7 +73,9 @@
   position: relative;
   height: clamp(51px, 7.57vh, 89px);
   padding: 2px clamp(26px, 1.91vw, 34px) 0 calc(38px + clamp(17px, 1.25vw, 23px));
-  white-space: nowrap;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
   font: 490 clamp(16.5px, 1.26vw, 21px) / 1.18 var(--serif);
   color: #f5deb0;
   text-shadow: 0 1px 1px #140905aa;
@@ -130,11 +132,13 @@
 }
 .binding span {
   position: absolute;
+  text-align: center;
   left: 6px;
   width: 31px;
   font: 560 12px Cinzel, Georgia, serif;
 }
 .volume svg:not(.spine-art) {
+  flex: none;
   margin-left: auto;
   width: 14px;
   opacity: 0.92;

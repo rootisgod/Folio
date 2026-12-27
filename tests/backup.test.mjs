@@ -83,6 +83,16 @@ test('full backups preserve appearance and accept older setups without a prefere
   await assert.rejects(createBackup(library, { ...workspace, appearance: 'unknown' }, []))
 })
 
+test('full backups carry the interface language independently of the book languages', async () => {
+  for (const language of ['de', 'zh-TW', 'ko', undefined]) {
+    const restored = await readBackup(await createBackup(library, { ...workspace, language }, []))
+    assert.equal(restored.workspace.language, language)
+    assert.deepEqual(restored.library, library)
+  }
+  for (const language of ['__proto__', 'toString', 'invalid', ['fr'], 12])
+    await assert.rejects(createBackup(library, { ...workspace, language }, []))
+})
+
 test('saved local spine colours are optional, bounded and strictly checked during restore', async () => {
   const row = {
     id: 'LLS:ROM',

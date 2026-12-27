@@ -1,12 +1,14 @@
+import { setLanguage, t, count } from './i18n.js'
 import { useMemo, useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Library as ShelfIcon, Palette, Search, X, PanelLeftClose, PanelLeftOpen, Check } from 'lucide-react'
-import { catalogue, count } from './catalogue.js'
+import { catalogue } from './catalogue.js'
 import { resolveProjects, shelfDefinitions } from './smart.js'
-import { sampleLibrary } from './sample.js'
+import { sampleLibrary, sampleShelves } from './sample.js'
 import { LibraryMap } from './library-map.jsx'
 import { useBrowsing } from './navigation.js'
-import { AppearanceButton } from './appearance.jsx'
+import { AppearanceButton, LanguagePicker, Version } from './appearance.jsx'
+import { languageCode } from './languages.js'
 import { profile, readPreferences } from './preferences.js'
 import {
   hosted,
@@ -39,10 +41,10 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
     <header className="topbar">
       <button
         className="icon-btn sidebar-toggle"
-        aria-label={collapse ? 'Show sidebar' : 'Hide sidebar'}
+        aria-label={collapse ? t('Show sidebar') : t('Hide sidebar')}
         aria-expanded={!collapse}
         aria-controls={collapse ? undefined : 'sidebar'}
-        title={collapse ? 'Show sidebar' : 'Hide sidebar'}
+        title={collapse ? t('Show sidebar') : t('Hide sidebar')}
         onClick={() => setCollapse(!collapse)}
       >
         {collapse ? <PanelLeftOpen /> : <PanelLeftClose />}
@@ -50,10 +52,10 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
       <label className="search">
         <Search />
         <input
-          aria-label="Search entire library"
+          aria-label={t('Search entire library')}
           ref={searchRef}
           spellCheck={false}
-          placeholder={sample ? 'Search…' : 'Search books, authors, subjects…'}
+          placeholder={sample ? t('Search…') : t('Search books, authors, subjects…')}
           value={nav.q}
           onChange={(e) => search(e.target.value)}
           onKeyDown={(e) => {
@@ -65,7 +67,7 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
           }}
         />
         {nav.q ? (
-          <button className="icon-btn" aria-label="Clear search" onClick={clearQuery}>
+          <button className="icon-btn" aria-label={t('Clear search')} onClick={clearQuery}>
             <X />
           </button>
         ) : (
@@ -76,11 +78,11 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
       {sample && (
         <div className="sample-mode">
           <div>
-            <span>Sample library</span>
-            <small>Changes aren’t saved</small>
+            <span>{t('Sample library')}</span>
+            <small>{t('Changes aren’t saved')}</small>
           </div>
           <button className="btn light" onClick={exitSample}>
-            Exit sample
+            {t('Exit sample')}
           </button>
         </div>
       )}
@@ -93,7 +95,8 @@ function Topbar({ searchRef, search, collapse, setCollapse }) {
         {...dropProps('desk')}
       >
         <ShelfIcon />
-        Working Shelf<span>{workspace.desk.filter((id) => lib.byId.has(id)).length}</span>
+        {t('Working Shelf')}
+        <span>{workspace.desk.filter((id) => lib.byId.has(id)).length}</span>
       </button>
     </header>
   )
@@ -114,12 +117,13 @@ const stripMap = (rows) => new Map(rows.map((row) => [row.id, { ...row, position
 
 function Library({ initial, sample, startSample, exitSample }) {
   const [data, setData] = useState(initial)
-  const lib = useMemo(() => catalogue(data.records, data.arrivals), [data])
   const [saved, setWorkspace] = useState(() => {
     const preferences = readPreferences()
     const appearance = ['light', 'dark'].includes(preferences.appearance) ? preferences.appearance : 'system'
-    return { ...defaults, ...(sample ? initial.workspace : preferences), appearance }
+    const language = languageCode(preferences.language)
+    return { ...defaults, ...(sample ? initial.workspace : preferences), appearance, language }
   })
+  const lib = useMemo(() => catalogue(data.records, data.arrivals), [data, saved.language])
   const projects = useMemo(
     () => resolveProjects(saved.projects, lib, saved.desk),
     [saved.projects, lib, saved.desk]
@@ -149,7 +153,7 @@ function Library({ initial, sample, startSample, exitSample }) {
       .catch(() => {
         if (!active) return
         setArtworkReady(false)
-        setWarning('Local artwork is unavailable. Check browser storage permissions.')
+        setWarning(t('Local artwork is unavailable. Check browser storage permissions.'))
       })
     return () => {
       active = false
@@ -178,13 +182,14 @@ function Library({ initial, sample, startSample, exitSample }) {
   }
   function modify(change) {
     const next = { ...saved, ...change }
+    if (sample && change.language) next.projects = sampleShelves(saved.projects, saved.language)
     if (change.projects) next.projects = shelfDefinitions(change.projects)
     setWorkspace(next)
     if (sample) return
     try {
       localStorage.setItem(profile, JSON.stringify(next))
     } catch {
-      setWarning('Workspace changes are available only in this tab. Check browser storage.')
+      setWarning(t('Workspace changes are available only in this tab. Check browser storage.'))
     }
   }
   function compareLayout(id) {
@@ -232,20 +237,20 @@ function Library({ initial, sample, startSample, exitSample }) {
       project,
       (project ? project.ids : workspace.desk).filter((v) => v !== id)
     )
-    notify('Removed from ' + (project ? '“' + project.name + '”' : 'your Working Shelf'))
+    notify(t('Removed from {shelf}', { shelf: project ? '“' + project.name + '”' : t('your Working Shelf') }))
   }
   function addBooks(place, incoming, picked = false) {
     const project = workspace.projects.find((p) => p.id === place)
     if (project?.rule || (!project && place !== 'desk')) return
     const ids = project ? project.ids : workspace.desk
-    const name = project ? '“' + project.name + '”' : 'your Working Shelf'
+    const name = project ? '“' + project.name + '”' : t('your Working Shelf')
     const next = new Set(ids)
     for (const id of incoming) if (lib.byId.has(id)) next.add(id)
     const added = next.size - ids.length
-    if (!added) return notify('Already on ' + name)
+    if (!added) return notify(t('Already on {shelf}', { shelf: name }))
     saveBooks(project, [...next])
     if (picked) picks.reset()
-    notify('Added ' + count(added) + ' to ' + name)
+    notify(t('Added {books} to {shelf}', { books: count(added), shelf: name }))
   }
   function saveBooks(project, updated) {
     modify(
@@ -283,7 +288,10 @@ function Library({ initial, sample, startSample, exitSample }) {
   }
   async function restore(backup) {
     if (sample) return
+    // Old backups predate language selection. Keep the reader's current choice.
+    backup = { ...backup, workspace: { language: saved.language, ...backup.workspace } }
     await restoreSetup(backup)
+    setLanguage(backup.workspace.language)
     for (const url of photos.values()) URL.revokeObjectURL(url)
     setPhotos(spineURLs(backup.artwork))
     setSavedStrips(stripMap(backup.strips))
@@ -291,7 +299,7 @@ function Library({ initial, sample, startSample, exitSample }) {
     setWorkspace({ ...defaults, ...backup.workspace, projects: shelfDefinitions(backup.workspace.projects) })
     if (comparison) compareLayout(null)
     replace(backup.library)
-    notify('Backup restored')
+    notify(t('Backup restored'))
   }
   useEffect(() => {
     function handle(e) {
@@ -379,20 +387,26 @@ function Library({ initial, sample, startSample, exitSample }) {
             </main>
           ) : (
             <div className="landing">
-              <AppearanceButton />
+              <div className="welcome-preferences">
+                <LanguagePicker compact />
+                <AppearanceButton />
+              </div>
               <div className="welcome">
                 <h1 className="brand">
                   <Mark />
                   <span>Folio</span>
                 </h1>
-                {hosted && <p className="welcome-intro">Browse your Logos library on virtual bookshelves.</p>}
+                {hosted && (
+                  <p className="welcome-intro">{t('Browse your Logos library on virtual bookshelves.')}</p>
+                )}
                 <div className="welcome-box">
                   <Importer initial />
                   {warning && <p className="error">{warning}</p>}
                 </div>
                 <button className="text-btn preview-spines" onClick={() => navigate('spines')}>
-                  <Palette /> Explore the spine guide before importing
+                  <Palette /> {t('Explore the spine guide before importing')}
                 </button>
+                <Version />
               </div>
             </div>
           )}
@@ -409,6 +423,7 @@ function Library({ initial, sample, startSample, exitSample }) {
 function App({ initial }) {
   const [demo, setDemo] = useState(() => (location.hash === '#sample' ? sampleLibrary() : null))
   function switchLibrary(next) {
+    setLanguage(readPreferences().language)
     window.scrollTo(0, 0)
     setDemo(next)
   }
@@ -422,9 +437,12 @@ function App({ initial }) {
     />
   )
 }
+setLanguage(readPreferences().language)
 const root = createRoot(document.getElementById('root'))
 startup()
   .then((initial) => root.render(<App initial={initial} />))
   .catch((e) =>
-    root.render(<App initial={{ records: [], warning: 'Could not open the saved library. ' + e.message }} />)
+    root.render(
+      <App initial={{ records: [], warning: t('Could not open the saved library.') + ' ' + e.message }} />
+    )
   )

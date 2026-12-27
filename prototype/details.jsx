@@ -1,3 +1,5 @@
+import { t } from './i18n.js'
+import { msg } from './languages.js'
 import { useMemo, useState, useRef, useEffect } from 'react'
 import {
   Check,
@@ -25,7 +27,7 @@ export function Links({ book, small = false }) {
   if (sample)
     return small ? null : (
       <p className="sample-note">
-        This is an illustrative entry. Import your library to open books in Logos.
+        {t('This is an illustrative entry. Import your library to open books in Logos.')}
       </p>
     )
   const urls = links(book)
@@ -34,10 +36,10 @@ export function Links({ book, small = false }) {
     <a
       href={urls.desktop}
       className={'btn ' + (webFirst ? 'light' : '')}
-      title="Open in the Logos desktop app"
+      title={t('Open in the Logos desktop app')}
     >
       <Monitor />
-      {small ? 'Logos' : 'Open in Logos'}
+      {small ? t('Logos') : t('Open in Logos')}
     </a>
   )
   const web = (
@@ -46,10 +48,10 @@ export function Links({ book, small = false }) {
       className={'btn ' + (!webFirst ? 'light' : '')}
       target="_blank"
       rel="noreferrer"
-      title="Open in the Logos web app"
+      title={t('Open in the Logos web app')}
     >
       <Globe2 />
-      {small ? 'Web' : 'Logos web'}
+      {small ? t('Web') : t('Logos web')}
       <ArrowUpRight />
     </a>
   )
@@ -73,7 +75,7 @@ function SpineEditor({ book }) {
     try {
       await changeSpine(book.id, photo)
     } catch (e) {
-      setError(e.message || 'Unable to save this image. Check browser storage.')
+      setError(e.message || t('Unable to save this image. Check browser storage.'))
     } finally {
       setBusy(false)
     }
@@ -82,13 +84,15 @@ function SpineEditor({ book }) {
     <details className="spine-editor">
       <summary>
         <ImageIcon />
-        {custom ? 'Custom spine photo' : 'Spine artwork'}
+        {custom ? t('Custom spine photo') : t('Spine artwork')}
         <ChevronRight />
       </summary>
       <p className="muted">
         {custom
-          ? 'Your image is saved in this browser for this book.'
-          : 'This binding is an approximation. Use a tall photo cropped to the spine to match your own copy.'}
+          ? t('Your image is saved in this browser for this book.')
+          : t(
+              'This binding is an approximation. Use a tall photo cropped to the spine to match your own copy.'
+            )}
       </p>
       {(reference || book.commentary) && (
         <button
@@ -103,19 +107,19 @@ function SpineEditor({ book }) {
             )
           }
         >
-          {reference ? 'View design and references' : 'Request a series design'} <ChevronRight />
+          {reference ? t('View design and references') : t('Request a series design')} <ChevronRight />
         </button>
       )}
       {book.series && (
         <label className="series-style">
-          Design for {book.series}
+          {t('Design for {series}', { series: book.series })}
           <select
             value={workspace.styles[book.series] || 'auto'}
             onChange={(e) => modify({ styles: { ...workspace.styles, [book.series]: e.target.value } })}
           >
             {Object.entries(availableStyles(book)).map(([k, label]) => (
               <option key={k} value={k}>
-                {label}
+                {t(label)}
               </option>
             ))}
           </select>
@@ -134,14 +138,14 @@ function SpineEditor({ book }) {
           }}
         />
         <button className="btn light" disabled={busy} onClick={() => input.current.click()}>
-          {custom ? 'Replace photo' : 'Use spine photo'}
+          {custom ? t('Replace photo') : t('Use spine photo')}
         </button>
         {custom ? (
           <button className="text-btn" disabled={busy} onClick={() => apply(null)}>
-            Restore design
+            {t('Restore design')}
           </button>
         ) : (
-          <small>JPG, PNG or WebP up to 8 MB</small>
+          <small>{t('JPG, PNG or WebP up to 8 MB')}</small>
         )}
       </div>
       {!!error && (
@@ -159,7 +163,7 @@ function DiscoveryLink({ book, dialog }) {
     if (!others.length) return null
     return (
       <div className="course-links">
-        <b>Also in this course</b>
+        <b>{t('Also in this course')}</b>
         {others.map((other) => (
           <button
             className="text-btn"
@@ -170,7 +174,7 @@ function DiscoveryLink({ book, dialog }) {
               else inspect(other, null, dialog.from || dialog, courseShelf)
             }}
           >
-            {other.course.part}
+            {t(other.course.part)}
           </button>
         ))}
       </div>
@@ -180,8 +184,8 @@ function DiscoveryLink({ book, dialog }) {
   const other = lib.byId.get(comparison ? book.companion : book.commentaryId)
   if (!other || (!comparison && dialog.discovery !== authorShelf)) return null
   const label = comparison
-    ? 'Also on ' + book.scriptures[0]
-    : 'Commentary by ' + authorName(book.authors.find((a) => other.authors.includes(a)))
+    ? t('Also on {book}', { book: t(book.scriptures[0]) })
+    : t('Commentary by {author}', { author: authorName(book.authors.find((a) => other.authors.includes(a))) })
   function open() {
     if (dialog.from?.id === other.id) setDialog(dialog.from)
     else inspect(other, null, dialog, comparison ? centuryShelf : undefined)
@@ -198,18 +202,18 @@ function DiscoveryLink({ book, dialog }) {
 }
 
 const spineLabels = {
-  book: 'Using the built-in spine for this book',
-  series: 'Using the built-in series spine',
-  custom: 'Your series design',
-  photo: 'Your spine photo',
+  book: msg('Using the built-in spine for this book'),
+  series: msg('Using the built-in series spine'),
+  custom: msg('Your series design'),
+  photo: msg('Your spine photo'),
 }
 
 function coverCaption(image, source, strip) {
-  if (image === undefined) return 'Looking up cover…'
+  if (image === undefined) return t('Looking up cover…')
   const spine =
-    spineLabels[source] ||
-    (strip?.colours ? 'Saved local spine' : strip ? 'Estimated spine' : 'Illustrated spine')
-  return (image ? 'Logos cover' : 'Cover unavailable') + ' · ' + spine
+    t(spineLabels[source]) ||
+    (strip?.colours ? t('Saved local spine') : strip ? t('Estimated spine') : t('Illustrated spine'))
+  return (image ? t('Logos cover') : t('Cover unavailable')) + ' · ' + spine
 }
 
 function BookPreview({ book, children }) {
@@ -255,9 +259,11 @@ function BookPreview({ book, children }) {
                 min="0"
                 max="100"
                 autoFocus
-                aria-label="Spine colour position"
+                aria-label={t('Spine colour position')}
                 aria-valuetext={
-                  draft.position === null ? 'Automatic colours' : draft.position + '% from the left'
+                  draft.position === null
+                    ? t('Automatic colours')
+                    : t('{n}% from the left', { n: draft.position })
                 }
                 value={draft.position ?? 6}
                 onChange={(e) => setDraft(sampleCover(image, e.target.valueAsNumber))}
@@ -276,34 +282,37 @@ function BookPreview({ book, children }) {
         <div className="cover-status">
           {adjusting ? (
             <>
-              <span>{draft.position === null && 'Auto · '}Drag on the cover or use ← →</span>
+              <span>
+                {draft.position === null && t('Auto') + ' · '}
+                {t('Drag on the cover or use ← →')}
+              </span>
               <button
                 className="text-btn"
-                title="Return to automatic cover colours"
+                title={t('Return to automatic cover colours')}
                 onClick={() => setDraft(automatic())}
               >
-                Reset
+                {t('Reset')}
               </button>
               <button className="text-btn" onClick={() => finishAdjustment(false)}>
-                Cancel
+                {t('Cancel')}
               </button>
               <button className="text-btn" onClick={() => finishAdjustment(true)}>
-                Apply colours
+                {t('Apply colours')}
               </button>
             </>
           ) : (
             <>
               {!requested ? (
                 <>
-                  {strip?.colours && <span role="status">Saved local spine</span>}
+                  {strip?.colours && <span role="status">{t('Saved local spine')}</span>}
                   {available && (
                     <button
                       className="text-btn cover-request"
                       onClick={request}
-                      title="Send this resource ID to the Logos cover service"
+                      title={t('Send this resource ID to the Logos cover service')}
                     >
                       <ImageIcon />
-                      Look up cover on Logos
+                      {t('Look up cover on Logos')}
                     </button>
                   )}
                 </>
@@ -315,9 +324,9 @@ function BookPreview({ book, children }) {
                   className="text-btn"
                   ref={adjustButton}
                   onClick={() => setDraft(strip)}
-                  title="Choose a different part of this cover for this session"
+                  title={t('Choose a different part of this cover for this session')}
                 >
-                  Adjust colours
+                  {t('Adjust colours')}
                 </button>
               )}
               {!source && (strip || image || saved) && (
@@ -325,14 +334,18 @@ function BookPreview({ book, children }) {
                   className="text-btn"
                   title={
                     strip
-                      ? 'Hide cover colours for this session'
+                      ? t('Hide cover colours for this session')
                       : saved
-                        ? 'Show the local spine again'
-                        : 'Use colours from this cover for this session'
+                        ? t('Show the local spine again')
+                        : t('Use colours from this cover for this session')
                   }
                   onClick={() => update(book.id, strip ? null : automatic())}
                 >
-                  {strip ? 'Restore illustrated spine' : saved ? 'Use saved spine' : 'Use cover colours'}
+                  {strip
+                    ? t('Restore illustrated spine')
+                    : saved
+                      ? t('Use saved spine')
+                      : t('Use cover colours')}
                 </button>
               )}
             </>
@@ -364,7 +377,7 @@ export function BookDetails({ dialog, close }) {
     >
       <BookPreview book={book}>
         <div>
-          <span className="eyebrow">{book.type}</span>
+          <span className="eyebrow">{book.type === 'Other' ? t('Other') : book.type}</span>
           <h2>{book.title}</h2>
           <p className="authors">
             {book.authors.map((a, i) => (
@@ -384,20 +397,20 @@ export function BookDetails({ dialog, close }) {
           onClick={() => put('desk', book.id, !onDesk)}
         >
           {onDesk ? <Check /> : <Library />}
-          {onDesk ? 'Remove from Working Shelf' : 'Add to Working Shelf'}
+          {onDesk ? t('Remove from Working Shelf') : t('Add to Working Shelf')}
         </button>
         <button className="btn light" onClick={() => navigate('all', 'all', { locate: book.id })}>
           <MapPin />
-          Show in library
+          {t('Show in library')}
         </button>
       </div>
       {dialog.discovery && <DiscoveryLink book={book} dialog={dialog} />}
       <section>
         <div className="pair">
-          <h3>Study Shelves</h3>
+          <h3>{t('Study Shelves')}</h3>
           <button className="text-btn" onClick={() => create([book.id], dialog)}>
             <Plus />
-            New Study Shelf
+            {t('New Study Shelf')}
           </button>
         </div>
         {memberships.length > 0 ? (
@@ -409,7 +422,7 @@ export function BookDetails({ dialog, close }) {
                     className="room-check"
                     key={p.id}
                     onClick={() => navigate(p.id)}
-                    title="Open Smart Shelf"
+                    title={t('Open Smart Shelf')}
                   >
                     <ListFilter style={{ color: p.color }} /> {p.name} <ChevronRight />
                   </button>
@@ -430,7 +443,7 @@ export function BookDetails({ dialog, close }) {
             })}
           </div>
         ) : (
-          <p className="muted">Start a Study Shelf with this book and add others as you go.</p>
+          <p className="muted">{t('Start a Study Shelf with this book and add others as you go.')}</p>
         )}
       </section>
       {!sample && <SpineEditor book={book} />}
@@ -442,35 +455,35 @@ export function BookDetails({ dialog, close }) {
       <section className="metadata">
         {book.series && (
           <div>
-            <b>Series</b>
+            <b>{t('Series')}</b>
             <span>{jumps([book.series], 'series')}</span>
           </div>
         )}
         {book.scriptures.length > 0 && (
           <div>
-            <b>Bible books</b>
-            <span>{jumps(book.scriptures, 'scriptures')}</span>
+            <b>{t('Bible books')}</b>
+            <span>{jumps(book.scriptures, 'scriptures', t)}</span>
           </div>
         )}
         {book.subjects.length > 0 && (
           <div>
-            <b>Topics</b>
+            <b>{t('Topics')}</b>
             <span>{jumps(book.subjects, 'subjects', topicLabel)}</span>
           </div>
         )}
         {book.themes.length > 0 && (
           <div>
-            <b>Themes</b>
-            <span>{jumps(book.themes, 'themes')}</span>
+            <b>{t('Themes')}</b>
+            <span>{jumps(book.themes, 'themes', t)}</span>
           </div>
         )}
         {book.rooms.length > 0 && (
           <div>
-            <b>Sections</b>
+            <b>{t('Sections')}</b>
             <span>
               {book.rooms.map((id) => (
                 <button key={id} onClick={() => navigate(id)}>
-                  {rooms.find((r) => r.id === id).name}
+                  {t(rooms.find((r) => r.id === id).name)}
                 </button>
               ))}
             </span>
@@ -478,60 +491,60 @@ export function BookDetails({ dialog, close }) {
         )}
         {book.tags.length > 0 && (
           <div>
-            <b>My tags</b>
+            <b>{t('My tags')}</b>
             <span>{jumps(book.tags, 'tags')}</span>
           </div>
         )}
         {book.languages.length > 0 && (
           <div>
-            <b>Language</b>
+            <b>{t('Language')}</b>
             <span>{book.languages.join(', ')}</span>
           </div>
         )}
         {book.license && (
           <div>
-            <b>Licence</b>
+            <b>{t('Licence')}</b>
             <span>{book.license}</span>
           </div>
         )}
         {stars(book.rating) > 0 && (
           <div>
-            <b>My rating</b>
+            <b>{t('My rating')}</b>
             <span>{book.rating} / 5</span>
           </div>
         )}
         {stars(book.communityRating) > 0 && (
           <div>
-            <b>Community</b>
+            <b>{t('Community')}</b>
             <span>{book.communityRating} / 5</span>
           </div>
         )}
         {book.edition && (
           <div>
-            <b>Edition</b>
+            <b>{t('Edition')}</b>
             <span>{book.edition}</span>
           </div>
         )}
         {book.electronicYear && (
           <div>
-            <b>Digital edition</b>
+            <b>{t('Digital edition')}</b>
             <span>{book.electronicYear}</span>
           </div>
         )}
         {book.lastUpdated && (
           <div>
-            <b>Last updated</b>
+            <b>{t('Last updated')}</b>
             <span>{book.lastUpdated.split('T')[0]}</span>
           </div>
         )}
         <div>
-          <b>Resource ID</b>
+          <b>{t('Resource ID')}</b>
           <span>{book.id}</span>
         </div>
       </section>
       {!!similar.length && (
         <section>
-          <h3>Related books</h3>
+          <h3>{t('Related books')}</h3>
           <div className="suggestions">
             {similar.map(({ b, why }) => (
               <button key={b.id} onClick={() => inspect(b, null, dialog)}>

@@ -1,7 +1,7 @@
+import { locale, t, count, qty } from './i18n.js'
 import { useRef, useState } from 'react'
 import { AlertTriangle, Download, FileArchive, Upload } from 'lucide-react'
 import { useLibrary } from './ui.jsx'
-import { count, qty } from './catalogue.js'
 import { BackupError, createBackup, createRoomsBackup, previewRooms, readBackup } from './backup.js'
 import { checkSpine, getArtwork, getSavedStrips } from './imports.js'
 
@@ -20,7 +20,7 @@ export async function previewBackup(file) {
     return { ...backup, filename: file.name }
   } catch (error) {
     if (error instanceof BackupError) throw error
-    throw Error('Choose a complete .folio backup. This file could not be read. Nothing has changed.')
+    throw Error(t('Choose a complete .folio backup. This file could not be read. Nothing has changed.'))
   }
 }
 
@@ -30,7 +30,7 @@ export function ReviewBackup({ backup, cancel }) {
   const [error, setError] = useState('')
   const { workspace, library, artwork, savedAt, strips } = backup
   const replacing = !!(data.records.length || current.projects.length || current.desk.length || photos.size)
-  const date = new Date(savedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  const date = new Date(savedAt).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
   async function confirm() {
     setBusy(true)
     setError('')
@@ -38,47 +38,52 @@ export function ReviewBackup({ backup, cancel }) {
       await restore(backup)
     } catch {
       setError(
-        'Folio couldn’t save the backup. Check browser storage permissions and free space, then try again.'
+        t('Folio couldn’t save the backup. Check browser storage permissions and free space, then try again.')
       )
       setBusy(false)
     }
   }
   return (
     <section className="restore-review" aria-busy={busy}>
-      <h2>Restore backup?</h2>
+      <h2>{t('Restore backup?')}</h2>
       <div className="file-name">
         <FileArchive /> {backup.filename}
       </div>
       <p className="muted">
-        Saved {date} · {library.name}
+        {t('Saved {date}', { date })} · {library.name}
       </p>
       <div className="delta">
         <div>
           <strong>{qty(library.records.length)}</strong>
-          {library.records.length === 1 ? 'Resource' : 'Resources'}
+          {library.records.length === 1 ? t('Resource') : t('Resources')}
         </div>
         <div>
           <strong>{qty(workspace.projects.length)}</strong>
-          {workspace.projects.length === 1 ? 'Study Shelf' : 'Study Shelves'}
+          {workspace.projects.length === 1 ? t('Study Shelf') : t('Study Shelves')}
         </div>
         <div>
-          <strong>{qty(workspace.desk.length)}</strong>On Working Shelf
+          <strong>{qty(workspace.desk.length)}</strong>
+          {t('On Working Shelf')}
         </div>
         <div>
           <strong>{qty(artwork.length)}</strong>
-          {artwork.length === 1 ? 'Photo' : 'Photos'}
+          {artwork.length === 1 ? t('Photo') : t('Photos')}
         </div>
       </div>
       <p>
-        Includes your settings and series designs
-        {strips.length ? ' plus ' + count(strips.length, 'saved local spine') : ''}.
-        {workspace.covers && ' Online cover lookup will send book IDs to Logos when you inspect a book.'}
+        {strips.length
+          ? t('Includes your settings and series designs plus {spines}.', {
+              spines: count(strips.length, 'saved local spine'),
+            })
+          : t('Includes your settings and series designs.')}{' '}
+        {workspace.covers && t('Online cover lookup will send book IDs to Logos when you inspect a book.')}
       </p>
       {replacing && (
         <p className="notice">
           <AlertTriangle />
-          This replaces your library, Study Shelves, Working Shelf, saved spines, photos and settings. Cancel
-          and save a full backup first if you want to keep your current setup.
+          {t(
+            'This replaces your library, Study Shelves, Working Shelf, saved spines, photos and settings. Cancel and save a full backup first if you want to keep your current setup.'
+          )}
         </p>
       )}
       {error && (
@@ -88,10 +93,10 @@ export function ReviewBackup({ backup, cancel }) {
       )}
       <div className="dialog-actions">
         <button autoFocus className="btn light" disabled={busy} onClick={cancel}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button className={replacing ? 'btn danger' : 'btn'} disabled={busy} onClick={confirm}>
-          {busy ? 'Restoring…' : replacing ? 'Replace setup' : 'Restore setup'}
+          {busy ? t('Restoring…') : replacing ? t('Replace setup') : t('Restore setup')}
         </button>
       </div>
     </section>
@@ -107,7 +112,7 @@ export function Transfer({ review }) {
   const [busy, setBusy] = useState(false)
   async function save(full) {
     setError('')
-    setStatus(full ? 'Preparing your backup…' : '')
+    setStatus(full ? t('Preparing your backup…') : '')
     setBusy(true)
     try {
       const date = new Date().toISOString().slice(0, 10)
@@ -117,13 +122,13 @@ export function Transfer({ review }) {
       } else {
         download(createRoomsBackup(workspace), 'Folio-shelves-' + date + '.json')
       }
-      setStatus(full ? 'Full backup download started.' : 'Shelf backup download started.')
+      setStatus(full ? t('Full backup download started.') : t('Shelf backup download started.'))
     } catch (e) {
       setStatus('')
       setError(
         e instanceof BackupError
           ? e.message
-          : 'Couldn’t create a backup. Check browser storage and try again.'
+          : t('Couldn’t create a backup. Check browser storage and try again.')
       )
     } finally {
       setBusy(false)
@@ -139,23 +144,24 @@ export function Transfer({ review }) {
       if (json) setRooms(await previewRooms(file, workspace))
       else review(await previewBackup(file))
     } catch (e) {
-      setError(json ? 'Choose a valid Folio shelf backup (.json). Nothing has changed.' : e.message)
+      setError(json ? t('Choose a valid Folio shelf backup (.json). Nothing has changed.') : e.message)
     } finally {
       setBusy(false)
     }
   }
   return (
     <div className="transfer" aria-busy={busy}>
-      <b>Backup and restore</b>
+      <b>{t('Backup and restore')}</b>
       {!rooms ? (
         <>
           <p className="muted">
-            Save your catalogue, shelves, Smart Shelf rules, settings, local spine colours and photos in one
-            .folio file. Keep it private as it isn’t encrypted.
+            {t(
+              'Save your catalogue, shelves, Smart Shelf rules, settings, local spine colours and photos in one .folio file. Keep it private as it isn’t encrypted.'
+            )}
           </p>
           <div className="controls">
             <button className="btn" disabled={busy} onClick={() => save(true)}>
-              <Download /> Save full backup
+              <Download /> {t('Save full backup')}
             </button>
             <input
               ref={input}
@@ -168,19 +174,20 @@ export function Transfer({ review }) {
               }}
             />
             <button className="btn light" disabled={busy} onClick={() => input.current.click()}>
-              <Upload /> Restore
+              <Upload /> {t('Restore')}
             </button>
           </div>
           <button className="text-btn rooms-backup" disabled={busy} onClick={() => save(false)}>
-            Save shelves only
+            {t('Save shelves only')}
           </button>
         </>
       ) : (
         <>
           <p>
-            Merge books on Study Shelves with the same name? Different Smart Shelf rules stay separate. You’ll
-            have {qty(rooms.projects.length)} {rooms.projects.length === 1 ? 'Study Shelf' : 'Study Shelves'}{' '}
-            and {count(rooms.desk.length)} on your Working Shelf.
+            {t(
+              'Merge books on Study Shelves with the same name? Different Smart Shelf rules stay separate. You’ll have {shelves} and {books} on your Working Shelf.',
+              { shelves: count(rooms.projects.length, 'Study Shelf'), books: count(rooms.desk.length) }
+            )}
           </p>
           <div className="controls">
             <button
@@ -188,13 +195,13 @@ export function Transfer({ review }) {
               onClick={() => {
                 modify(rooms)
                 setRooms(null)
-                setStatus('Study Shelves and Working Shelf merged.')
+                setStatus(t('Study Shelves and Working Shelf merged.'))
               }}
             >
-              Merge backup
+              {t('Merge backup')}
             </button>
             <button className="btn light" onClick={() => setRooms(null)}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </>

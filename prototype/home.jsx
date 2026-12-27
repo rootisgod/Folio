@@ -1,8 +1,10 @@
+import { msg } from './languages.js'
+import { t, count, qty } from './i18n.js'
 // Three ways to start browsing the same library. Open ?variant=A, B or C for comparison.
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ChevronRight, Plus, Shuffle, BookMarked, ChevronLeft, X, Map } from 'lucide-react'
 import { useLibrary, roomIcons, oneLine } from './ui.jsx'
-import { rooms, count, qty } from './catalogue.js'
+import { rooms } from './catalogue.js'
 import { Featured, discoveries, BindingPreview } from './shelves.jsx'
 import { Cover } from './bindings.jsx'
 import { arrivalsShelf } from './discovery.js'
@@ -31,7 +33,7 @@ function StudyShelves() {
   return (
     <section>
       <div className="section-title">
-        <h2>Study Shelves</h2>
+        <h2>{t('Study Shelves')}</h2>
         <div className="hairline" />
       </div>
       <div className="gallery compact study-shelves">
@@ -46,7 +48,7 @@ function StudyShelves() {
             <ProjectPreview project={p} />
             <span className="room-title">{p.name}</span>
             <span className="room-count">
-              {p.rule && 'Smart Shelf · '}
+              {p.rule && t('Smart Shelf') + ' · '}
               {count(p.ids.filter((id) => lib.byId.has(id)).length)}
             </span>
             <ArrowRight />
@@ -61,17 +63,17 @@ function LibrarySections({ compact = false }) {
   return (
     <section>
       <div className="section-title">
-        <h2>Library sections</h2>
+        <h2>{t('Library sections')}</h2>
         <div className="hairline" />
         <button className="text-btn" onClick={() => navigate('map')}>
-          <Map /> Library map
+          <Map /> {t('Library map')}
         </button>
       </div>
       <div className={'gallery ' + (compact ? 'compact' : '')}>
         {rooms.map((r) => (
           <button className="room" key={r.id} onClick={() => navigate(r.id)}>
             <Artwork art={r.art} />
-            <span className="room-title">{r.name}</span>
+            <span className="room-title">{t(r.name)}</span>
             <span className="room-count">{count(lib.roomBooks[r.id].length)}</span>
             <ArrowRight />
           </button>
@@ -86,10 +88,10 @@ function HomeTitle({ shuffle }) {
   return (
     <div className="home-title heading">
       <div>
-        <h1>{sample ? 'Sample library' : 'My library'}</h1>
+        <h1>{sample ? t('Sample library') : t('My library')}</h1>
         <p>
           {count(lib.books.length, 'resource')} <i /> {count(lib.authors.length, 'author')} <i />{' '}
-          {qty(lib.series.length)} series
+          {count(lib.series.length, 'series')}
           {!!data.arrivals?.length && (
             <button
               className="arrivals-link"
@@ -103,11 +105,11 @@ function HomeTitle({ shuffle }) {
       <div className="controls">
         <button className="text-btn" onClick={() => create()}>
           <Plus />
-          New Study Shelf
+          {t('New Study Shelf')}
         </button>
         <button className="btn light" onClick={shuffle}>
           <Shuffle />
-          Shuffle shelf
+          {t('Shuffle shelf')}
         </button>
       </div>
     </div>
@@ -132,13 +134,13 @@ export function DirectoryHome({ books, shuffle }) {
       <HomeTitle shuffle={shuffle} />
       <div className="directory">
         <div className="directory-list">
-          <h2>Library sections</h2>
+          <h2>{t('Library sections')}</h2>
           {rooms.map((r, i) => {
             const Icon = roomIcons[i]
             return (
               <button className={r === room ? 'chosen' : ''} key={r.id} onClick={() => setRoom(r)}>
                 <Icon />
-                {r.name}
+                {t(r.name)}
                 <span>{lib.roomBooks[r.id].length}</span>
               </button>
             )
@@ -147,15 +149,15 @@ export function DirectoryHome({ books, shuffle }) {
         <div>
           <div className="directory-hero">
             <Artwork art={room.art} />
-            <h1>{room.name}</h1>
+            <h1>{t(room.name)}</h1>
             <button className="btn" onClick={() => navigate(room.id)}>
-              Browse section <ArrowRight />
+              {t('Browse section')} <ArrowRight />
             </button>
           </div>
           {selected.length > 0 ? (
-            <Featured books={selected} tag="In this section" />
+            <Featured books={selected} tag={t('In this section')} />
           ) : (
-            <p>No matching resources</p>
+            <p>{t('No matching resources')}</p>
           )}
         </div>
       </div>
@@ -176,11 +178,15 @@ export function ReadingTableHome({ books, shuffle }) {
             <SelectionCheck id={top.id} />
           </button>
           <div>
-            <span className="eyebrow">In focus</span>
+            <span className="eyebrow">{t('In focus')}</span>
             <h2>{top.title}</h2>
             <p>{oneLine(top)}</p>
             <button className="btn light" {...picks.props(top.id)} onClick={(e) => inspect(top, e)}>
-              {picks.active ? (picks.ids.has(top.id) ? 'Deselect book' : 'Select book') : 'Inspect book'}{' '}
+              {picks.active
+                ? picks.ids.has(top.id)
+                  ? t('Deselect book')
+                  : t('Select book')
+                : t('Inspect book')}{' '}
               <ArrowRight />
             </button>
           </div>
@@ -204,9 +210,9 @@ export function ReadingTableHome({ books, shuffle }) {
   )
 }
 export const variants = {
-  A: ['Bookshelf', BookshelfHome],
-  B: ['Section directory', DirectoryHome],
-  C: ['Reading table', ReadingTableHome],
+  A: [msg('Bookshelf'), BookshelfHome],
+  B: [msg('Section directory'), DirectoryHome],
+  C: [msg('Reading table'), ReadingTableHome],
 }
 export function Home() {
   const { lib, seed, setSeed, variant, compareMode, setDesign, picks } = useLibrary()
@@ -237,16 +243,16 @@ export function Home() {
       <Variant books={books} shuffle={() => setSeed((s) => s + 1)} />
       {comparing && (
         <div className="compare-bar">
-          <button onClick={() => cycle(-1)} aria-label="Previous layout">
+          <button onClick={() => cycle(-1)} aria-label={t('Previous layout')}>
             <ChevronLeft />
           </button>
           <span>
-            {variant} · {label}
+            {variant} · {t(label)}
           </span>
-          <button onClick={() => cycle(1)} aria-label="Next layout">
+          <button onClick={() => cycle(1)} aria-label={t('Next layout')}>
             <ChevronRight />
           </button>
-          <button aria-label="Keep this layout" onClick={() => setDesign(variant, false)}>
+          <button aria-label={t('Keep this layout')} onClick={() => setDesign(variant, false)}>
             <X />
           </button>
         </div>

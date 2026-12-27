@@ -1,8 +1,10 @@
+import { t, qty } from './i18n.js'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, ListFilter, Map, Plus, RefreshCw, Settings2, Upload } from 'lucide-react'
-import { groupNames, qty, rooms } from './catalogue.js'
+import { groupNames, rooms } from './catalogue.js'
 import { Artwork } from './home.jsx'
 import { Mark, useLibrary, views } from './ui.jsx'
+import { LanguagePicker } from './appearance.jsx'
 import './sidebar.css'
 
 const browseGroups = ['scriptures', 'subjects', 'themes', 'type', 'series', 'authors']
@@ -114,31 +116,31 @@ export function SideNav() {
   const activeGroup = nav.place === 'all' && nav.group
   return (
     <aside className="sidebar" id="sidebar">
-      <button className="brand" onClick={() => navigate('home')} aria-label="Folio home">
+      <button className="brand" onClick={() => navigate('home')} aria-label={t('Folio home')}>
         <Mark />
         Folio
       </button>
-      <nav aria-label="Library">
+      <nav aria-label={t('Library')}>
         <ol className="volumes">
           <Volume
             number="I"
-            label="Overview"
+            label={t('Overview')}
             current={nav.place === 'home'}
             onClick={() => navigate('home')}
           />
           <Volume
             number="II"
-            label="All books"
+            label={t('All books')}
             current={activeGroup === 'all'}
             onClick={() => navigate('all')}
           />
           <Volume
             number="III"
-            label="Discover"
+            label={t('Discover')}
             current={activeGroup === 'discovery'}
             onClick={() => navigate('all', 'discovery')}
           />
-          <Volume number="IV" label="Library sections" current={rooms.some((r) => r.id === nav.place)}>
+          <Volume number="IV" label={t('Library sections')} current={rooms.some((r) => r.id === nav.place)}>
             {rooms.map((room) => (
               <button
                 key={room.id}
@@ -148,14 +150,14 @@ export function SideNav() {
                 <span className="section-thumb" aria-hidden="true">
                   <Artwork art={room.art} />
                 </span>
-                {room.name}
+                {t(room.name)}
                 <small>{qty(lib.roomBooks[room.id].length)}</small>
               </button>
             ))}
           </Volume>
           <Volume
             number="V"
-            label="Browse by"
+            label={t('Browse by')}
             current={browseGroups.includes(activeGroup) || nav.place === 'map'}
           >
             {browseGroups.map((group) => {
@@ -167,18 +169,18 @@ export function SideNav() {
                   onClick={() => navigate('all', group)}
                 >
                   <Icon />
-                  {groupNames[group]}
+                  {t(groupNames[group])}
                 </button>
               )
             })}
             <button aria-current={nav.place === 'map' ? 'page' : undefined} onClick={() => navigate('map')}>
               <Map />
-              Library map
+              {t('Library map')}
             </button>
           </Volume>
           <Volume
             number="VI"
-            label="Spine guide"
+            label={t('Spine guide')}
             current={nav.place === 'spines'}
             onClick={() => navigate('spines')}
           />
@@ -190,9 +192,13 @@ export function SideNav() {
           </svg>
         </div>
         <div className="shelf-heading">
-          <h2>Study Shelves</h2>
+          <h2>{t('Study Shelves')}</h2>
           {!!workspace.projects.length && (
-            <button title="Create a Study Shelf" aria-label="Create a Study Shelf" onClick={() => create()}>
+            <button
+              title={t('Create a Study Shelf')}
+              aria-label={t('Create a Study Shelf')}
+              onClick={() => create()}
+            >
               <Plus />
             </button>
           )}
@@ -201,13 +207,13 @@ export function SideNav() {
           <button
             key={p.id}
             className="shelf-link"
-            title={p.rule ? p.name + ' · Smart Shelf' : p.name}
+            title={p.rule ? p.name + ' · ' + t('Smart Shelf') : p.name}
             aria-current={nav.place === p.id ? 'page' : undefined}
             onClick={() => navigate(p.id)}
             {...(!p.rule && dropProps(p.id))}
           >
             {p.rule ? (
-              <ListFilter aria-label="Smart Shelf" style={{ '--tag': p.color }} />
+              <ListFilter className="smart-icon" aria-label={t('Smart Shelf')} style={{ '--tag': p.color }} />
             ) : (
               <i style={{ '--tag': p.color }} />
             )}
@@ -218,25 +224,26 @@ export function SideNav() {
         {!workspace.projects.length && (
           <button className="shelf-link" onClick={() => create()}>
             <Plus />
-            New Study Shelf
+            {t('New Study Shelf')}
           </button>
         )}
       </nav>
       <footer>
+        {sample && <LanguagePicker compact />}
         {!sample && (
           <button className="refresh-spines" onClick={() => setDialog({ type: 'refresh' })}>
             <RefreshCw />
-            Refresh Spines
+            {t('Refresh Spines')}
           </button>
         )}
         <button onClick={sample ? exitSample : () => setDialog({ type: 'import' })}>
           <Upload />
-          {sample ? 'Use my library' : 'Import library'}
+          {sample ? t('Use my library') : t('Import library')}
         </button>
         {!sample && (
           <button onClick={() => setDialog({ type: 'settings' })}>
             <Settings2 />
-            Settings
+            {t('Settings')}
           </button>
         )}
       </footer>

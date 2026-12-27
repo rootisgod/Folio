@@ -1,3 +1,5 @@
+import { t } from './i18n.js'
+import { msg } from './languages.js'
 import { authorName, digest, fold, isCommentaryType, publicationYear, topicLabel } from './metadata.js'
 import { assignDiscoveries } from './discovery.js'
 import { germanBibleNames } from './german-bible.js'
@@ -9,8 +11,6 @@ export const scripture =
     '|'
   )
 export const unique = (a) => [...new Set(a.filter(Boolean))]
-export const qty = (n) => n.toLocaleString('en-GB')
-export const count = (n, noun = 'book') => qty(n) + ' ' + noun + (n === 1 ? '' : 's')
 export const alphabetical = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare
 export const byTitle = (a, b) => alphabetical(a.sortTitle, b.sortTitle) || alphabetical(a.id, b.id)
 const standardNames = new Map(scripture.map((s) => [fold(s), s]))
@@ -75,58 +75,70 @@ function relatedScriptures(b) {
 }
 export const colors = ['#426857', '#9b613f', '#5a6586', '#944c43', '#827443', '#76536a']
 export const rooms = [
-  { id: 'biblical', name: 'Biblical Studies', art: 0 },
-  { id: 'commentaries', name: 'Commentaries', art: 1 },
-  { id: 'theology', name: 'Theology', art: 2 },
-  { id: 'languages', name: 'Biblical Languages', art: 3 },
-  { id: 'history', name: 'Church History', art: 4 },
-  { id: 'ministry', name: 'Pastoral Ministry', art: 5 },
-  { id: 'living', name: 'Christian Living', art: 6 },
-  { id: 'reference', name: 'Reference', art: 7 },
-  { id: 'media', name: 'Courses & Media', art: 8 },
+  { id: 'biblical', name: msg('Biblical Studies'), art: 0 },
+  { id: 'commentaries', name: msg('Commentaries'), art: 1 },
+  { id: 'theology', name: msg('Theology'), art: 2 },
+  { id: 'languages', name: msg('Biblical Languages'), art: 3 },
+  { id: 'history', name: msg('Church History'), art: 4 },
+  { id: 'ministry', name: msg('Pastoral Ministry'), art: 5 },
+  { id: 'living', name: msg('Christian Living'), art: 6 },
+  { id: 'reference', name: msg('Reference'), art: 7 },
+  { id: 'media', name: msg('Courses & Media'), art: 8 },
 ]
 export const themeRules = [
-  ['Prayer & worship', /\b(pray\w*|worship|hymn\w*|liturgy|liturgical|psalms?|sacraments?|eucharist)\b/],
+  [msg('Prayer & worship'), /\b(pray\w*|worship|hymn\w*|liturgy|liturgical|psalms?|sacraments?|eucharist)\b/],
   [
-    'Christian formation',
+    msg('Christian formation'),
     /\b(disciples\w*|discipline\w*|spiritual\w*|christian li\w+|devotion\w*|holiness|sanctification)\b/,
   ],
   [
-    'Jesus & the Gospels',
+    msg('Jesus & the Gospels'),
     /\b(jesus|christology|incarnation|gospels?|synoptic|messiah|parables)\b|bible n t (matthew|mark|john|luke)\b/,
   ],
   [
-    'Paul & his letters',
+    msg('Paul & his letters'),
     /\b(paul|pauline|romans|corinthians|galatians|philippians|ephesians|thessalonians|colossians|philemon|titus|timothy)\b/,
   ],
   [
-    'Grace & salvation',
+    msg('Grace & salvation'),
     /\b(grace|gospel|salvation|atonement|redemption|justification|soteriology|forgiveness|sin|sanctification|cross|reconciliation)\b/,
   ],
-  ['The Holy Spirit', /\b(holy spirit|holy ghost|pneumatology|pentecost\w*|charismatic|spiritual gifts)\b/],
-  ['Church & mission', /\b(church|mission\w*|evangelis\w*|ecclesiolog\w*|outreach|baptism|missiology)\b/],
-  ['Creation & covenant', /\b(genesis|creation|creator|covenant\w*|origins|adam|abraham|pentateuch|torah)\b/],
   [
-    'Suffering & hope',
+    msg('The Holy Spirit'),
+    /\b(holy spirit|holy ghost|pneumatology|pentecost\w*|charismatic|spiritual gifts)\b/,
+  ],
+  [
+    msg('Church & mission'),
+    /\b(church|mission\w*|evangelis\w*|ecclesiolog\w*|outreach|baptism|missiology)\b/,
+  ],
+  [
+    msg('Creation & covenant'),
+    /\b(genesis|creation|creator|covenant\w*|origins|adam|abraham|pentateuch|torah)\b/,
+  ],
+  [
+    msg('Suffering & hope'),
     /\b(hope|lament\w*|suffer\w*|grief|death|bereave\w*|mourning|pain|evil|job|comfort|loss)\b/,
   ],
-  ['Wisdom & poetry', /\b(psalms?|song of (songs|solomon)|wisdom|proverbs|ecclesiastes|poetry|job)\b/],
+  [msg('Wisdom & poetry'), /\b(psalms?|song of (songs|solomon)|wisdom|proverbs|ecclesiastes|poetry|job)\b/],
   [
-    'Prophets & prophecy',
+    msg('Prophets & prophecy'),
     /\b(prophet\w*|prophecy|isaiah|jeremiah|ezekiel|daniel|amos|jonah|micah|hosea|malachi)\b/,
   ],
   [
-    'Resurrection & the last things',
+    msg('Resurrection & the last things'),
     /\b(resurrection|end times|revelation|eschatolog\w*|apocalyp\w*|second coming|afterlife|heaven|eternal life)\b/,
   ],
-  ['Preaching & teaching', /\b(preach\w*|sermons?|teaching|homiletic\w*|pedagogy|religious education)\b/],
-  ['Ethics & society', /\b(ethics?|justice|politic\w*|poverty|culture|war|social|society|moral\w*)\b/],
   [
-    'Reformation & renewal',
+    msg('Preaching & teaching'),
+    /\b(preach\w*|sermons?|teaching|homiletic\w*|pedagogy|religious education)\b/,
+  ],
+  [msg('Ethics & society'), /\b(ethics?|justice|politic\w*|poverty|culture|war|social|society|moral\w*)\b/],
+  [
+    msg('Reformation & renewal'),
     /\b(reform\w*|revival\w*|wesley\w*|methodis\w*|calvin\w*|luther\w*|puritan\w*)\b/,
   ],
   [
-    'Reading Scripture',
+    msg('Reading Scripture'),
     /\b(exegesis|hermeneutic\w*|interpretation|translation\w*|canon|inspiration|how to read|textual criticism)\b/,
   ],
 ]
@@ -195,33 +207,33 @@ function destinations(b, words) {
 }
 
 export const groupNames = {
-  all: 'All books',
-  discovery: 'Discover',
-  scriptures: 'Bible books',
-  subjects: 'Topics',
-  themes: 'Themes',
-  type: 'Book types',
-  series: 'Series',
-  authors: 'Authors',
-  publishers: 'Publishers',
-  tags: 'My tags',
-  period: 'Publication era',
+  all: msg('All books'),
+  discovery: msg('Discover'),
+  scriptures: msg('Bible books'),
+  subjects: msg('Topics'),
+  themes: msg('Themes'),
+  type: msg('Book types'),
+  series: msg('Series'),
+  authors: msg('Authors'),
+  publishers: msg('Publishers'),
+  tags: msg('My tags'),
+  period: msg('Publication era'),
 }
 export const filterNames = {
-  type: 'Book type',
-  scriptures: 'Bible book',
-  themes: 'Theme',
-  subjects: 'Topic',
-  authors: 'Author',
-  series: 'Series',
-  publishers: 'Publisher',
-  period: 'Publication era',
-  languages: 'Language',
-  tags: 'My tags',
-  community: 'Community tag',
-  edition: 'Edition',
-  license: 'Licence',
-  discovery: 'Discover',
+  type: msg('Book type'),
+  scriptures: msg('Bible book'),
+  themes: msg('Theme'),
+  subjects: msg('Topic'),
+  authors: msg('Author'),
+  series: msg('Series'),
+  publishers: msg('Publisher'),
+  period: msg('Publication era'),
+  languages: msg('Language'),
+  tags: msg('My tags'),
+  community: msg('Community tag'),
+  edition: msg('Edition'),
+  license: msg('Licence'),
+  discovery: msg('Discover'),
 }
 export const listValues = (b, key) => (Array.isArray(b[key]) ? b[key] : b[key] ? [b[key]] : [])
 export function catalogue(records, arrivals) {
@@ -238,7 +250,7 @@ export function catalogue(records, arrivals) {
       b.period = !year
         ? ''
         : year < 1700
-          ? 'Before 1700'
+          ? msg('Before 1700')
           : year < 1900
             ? Math.floor(year / 100) * 100 + 's'
             : Math.floor(year / 10) * 10 + 's'
@@ -297,11 +309,11 @@ export function natural(a, b) {
     byTitle(a, b)
   )
 }
-export const standalone = 'Individual books'
+export const standalone = msg('Individual books')
 export const groupValues = (book, group) =>
   group === 'series' && !book.series ? [standalone] : listValues(book, group)
 export function groupBooks(books, group) {
-  if (group === 'all') return books.length ? [{ label: 'All books', books }] : []
+  if (group === 'all') return books.length ? [{ label: msg('All books'), books }] : []
   const buckets = new Map()
   for (const book of books) {
     for (const val of groupValues(book, group)) {
@@ -343,11 +355,11 @@ export function related(book, books) {
       const series = book.series && book.series === b.series
       const theme = intersect(book.themes, b.themes)
       const why =
-        (passage && 'Also on ' + passage) ||
-        (writer && 'By ' + authorName(writer)) ||
-        (subject && 'Topic · ' + topicLabel(subject)) ||
-        (series && 'In ' + b.series) ||
-        (theme && 'Theme · ' + theme)
+        (passage && t('Also on {book}', { book: t(passage) })) ||
+        (writer && t('By {author}', { author: authorName(writer) })) ||
+        (subject && t('Topic · {topic}', { topic: topicLabel(subject) })) ||
+        (series && t('In {series}', { series: b.series })) ||
+        (theme && t('Theme · {theme}', { theme: t(theme) }))
       return { b, why, score: 12 * !!passage + 7 * !!writer + 4 * !!subject + 3 * !!series + !!theme }
     })
     .filter((o) => o.why)
@@ -364,14 +376,14 @@ export function related(book, books) {
 }
 // Suggest broader study material without passing it off as a direct match.
 const readingThemes = [
-  [0, 4, 'Creation & covenant'],
-  [17, 21, 'Wisdom & poetry'],
-  [22, 38, 'Prophets & prophecy'],
-  [39, 42, 'Jesus & the Gospels'],
-  [43, 43, 'Church & mission'],
-  [44, 56, 'Paul & his letters'],
-  [57, 64, 'Christian formation'],
-  [65, 65, 'Resurrection & the last things'],
+  [0, 4, msg('Creation & covenant')],
+  [17, 21, msg('Wisdom & poetry')],
+  [22, 38, msg('Prophets & prophecy')],
+  [39, 42, msg('Jesus & the Gospels')],
+  [43, 43, msg('Church & mission')],
+  [44, 56, msg('Paul & his letters')],
+  [57, 64, msg('Christian formation')],
+  [65, 65, msg('Resurrection & the last things')],
 ]
 export function furtherReading(name, books, selected) {
   const rank = scripture.indexOf(name)

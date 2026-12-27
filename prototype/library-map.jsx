@@ -1,6 +1,7 @@
+import { count, t, qty } from './i18n.js'
 import { useMemo } from 'react'
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react'
-import { qty, scripture } from './catalogue.js'
+import { scripture } from './catalogue.js'
 import { coverage } from './library.js'
 import { useLibrary } from './ui.jsx'
 
@@ -24,7 +25,7 @@ function scale(counts) {
   }
   return bands
 }
-const volumes = (n) => qty(n) + (n === 1 ? ' commentary' : ' commentaries')
+const volumes = (n) => count(n, 'commentary')
 
 export function LibraryMap() {
   const { lib, navigate, canGoBack, goBack } = useLibrary()
@@ -36,21 +37,25 @@ export function LibraryMap() {
       <div className="crumbs">
         {canGoBack && (
           <button className="previous" onClick={goBack}>
-            <ArrowLeft /> Back
+            <ArrowLeft /> {t('Back')}
           </button>
         )}
-        <button onClick={() => navigate('home')}>My library</button>
+        <button onClick={() => navigate('home')}>{t('My library')}</button>
         <ChevronRight />
-        <span>Library map</span>
+        <span>{t('Library map')}</span>
       </div>
       <div className="heading">
         <div className="title-block">
-          <h1>Library map</h1>
+          <h1>{t('Library map')}</h1>
           <p>
-            {volumes(mapped)} covering {covered(scripture)} of {scripture.length} Bible books
+            {t('{volumes} covering {n} of {total} Bible books', {
+              volumes: volumes(mapped),
+              n: covered(scripture),
+              total: scripture.length,
+            })}
           </p>
         </div>
-        <div className="map-legend" aria-label="Number of commentaries per Bible book">
+        <div className="map-legend" aria-label={t('Number of commentaries per Bible book')}>
           {bands.map(({ low, high, tone }) => (
             <span key={tone}>
               <i data-tone={tone} />
@@ -61,23 +66,21 @@ export function LibraryMap() {
       </div>
       <p className="map-hint">
         {mapped
-          ? 'Choose a Bible book to browse its commentaries.' +
-            (bands.filter((b) => b.tone).length > 1 ? ' Darker tiles show fuller shelves.' : '')
-          : 'No commentaries in this library could be matched to individual Bible books.'}
+          ? t('Choose a Bible book to browse its commentaries.') +
+            (bands.filter((b) => b.tone).length > 1 ? ' ' + t('Darker tiles show fuller shelves.') : '')
+          : t('No commentaries in this library could be matched to individual Bible books.')}
       </p>
       {[scripture.slice(0, 39), scripture.slice(39)].map((books, i) => (
         <section key={i} aria-labelledby={'testament-' + i}>
           <div className="section-title">
-            <h2 id={'testament-' + i}>{i ? 'New Testament' : 'Old Testament'}</h2>
+            <h2 id={'testament-' + i}>{i ? t('New Testament') : t('Old Testament')}</h2>
             <div className="hairline" />
-            <span>
-              {covered(books)} of {books.length} covered
-            </span>
+            <span>{t('{n} of {total} covered', { n: covered(books), total: books.length })}</span>
           </div>
           <div className="map-grid">
             {books.map((name) => {
               const n = counts.get(name)
-              const label = name + ' · ' + volumes(n)
+              const label = t(name) + ' · ' + volumes(n)
               return (
                 <button
                   key={name}
@@ -87,7 +90,7 @@ export function LibraryMap() {
                   disabled={!n}
                   onClick={() => navigate('commentaries', 'scriptures', { focus: name })}
                 >
-                  <span className={name.length >= 13 ? 'long-label' : undefined}>{name}</span>
+                  <span className={t(name).length >= 13 ? 'long-label' : undefined}>{t(name)}</span>
                   <strong>{qty(n)}</strong>
                   {!!n && <ArrowRight />}
                 </button>
@@ -97,11 +100,14 @@ export function LibraryMap() {
         </section>
       ))}
       <p className="map-foot">
-        Folio matches titles and Logos subjects. A commentary covering several books counts once on each tile.
-        {!!unassigned && ' ' + volumes(unassigned) + ' could not be matched to a specific book.'}
+        {t(
+          'Folio matches titles and Logos subjects. A commentary covering several books counts once on each tile.'
+        )}
+        {!!unassigned &&
+          ' ' + t('{volumes} could not be matched to a specific book.', { volumes: volumes(unassigned) })}
         {!!lib.roomBooks.commentaries.length && (
           <button className="text-btn" onClick={() => navigate('commentaries')}>
-            All commentaries <ArrowRight />
+            {t('All commentaries')} <ArrowRight />
           </button>
         )}
       </p>

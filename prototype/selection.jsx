@@ -1,6 +1,6 @@
+import { t, qty } from './i18n.js'
 import { useRef, useState } from 'react'
 import { BookPlus, Check, ChevronUp, ListChecks, X } from 'lucide-react'
-import { qty } from './catalogue.js'
 import { useLibrary } from './ui.jsx'
 
 // null means normal browsing. An empty Set means the reader has entered
@@ -48,7 +48,7 @@ export function useBookSelection(nav, setDialog, notify) {
     const targets = nav.context
       ? page.current.querySelectorAll('.shelves .spine.found')
       : page.current.querySelectorAll('.shelves .spine, .home button[data-book]')
-    if (!targets.length) return notify('No books to select on this page.')
+    if (!targets.length) return notify(t('No books to select on this page.'))
     const next = new Set(ids)
     for (const book of targets) next.add(book.dataset.book)
     anchor.current = null
@@ -72,13 +72,13 @@ export function SelectBooks() {
   return (
     <button
       className="btn light select-books"
-      aria-label="Select books"
+      aria-label={t('Select books')}
       aria-pressed={picks.active}
-      title={picks.active ? 'Cancel selection (Esc)' : 'Select books or Ctrl-click a spine (⌘ on Mac)'}
+      title={picks.active ? t('Cancel selection (Esc)') : t('Select books or Ctrl-click a spine (⌘ on Mac)')}
       onClick={() => picks.reset(!picks.active)}
     >
       <ListChecks />
-      <span>Select books</span>
+      <span>{t('Select books')}</span>
     </button>
   )
 }
@@ -87,39 +87,39 @@ export function SelectionBar() {
   const { picks, nav, setDialog } = useLibrary()
   if (!picks.active) return null
   return (
-    <section className="selection-bar" aria-label="Book selection">
+    <section className="selection-bar" aria-label={t('Book selection')}>
       <div className="selection-summary">
         <button
           className="review-picks"
-          aria-label="Review selection"
-          title="Review selected books"
+          aria-label={t('Review selection')}
+          title={t('Review selected books')}
           onClick={() => setDialog({ type: 'selection' })}
           disabled={!picks.size}
         >
           <span aria-live="polite" aria-atomic="true">
-            {picks.size ? qty(picks.size) + ' selected' : 'Click books to select'}
+            {picks.size ? t('{n} selected', { n: qty(picks.size) }) : t('Click books to select')}
           </span>
           {!!picks.size && <ChevronUp />}
         </button>
-        <small>Shift-click to select a range</small>
+        <small>{t('Shift-click to select a range')}</small>
       </div>
       {!['map', 'spines'].includes(nav.place) && (
         <button className="selection-link" onClick={picks.selectPage}>
-          {nav.context ? 'Select page matches' : 'Select page'}
+          {nav.context ? t('Select page matches') : t('Select page')}
         </button>
       )}
       {!!picks.size && (
         <button className="selection-link" onClick={() => picks.reset(true)}>
-          Clear
+          {t('Clear')}
         </button>
       )}
       <button className="btn pick-destination" onClick={picks.collect} disabled={!picks.size}>
-        <BookPlus /> Add to shelf
+        <BookPlus /> {t('Add to shelf')}
       </button>
       <button
         className="icon-btn"
-        aria-label="Cancel selection"
-        title="Cancel selection (Esc)"
+        aria-label={t('Cancel selection')}
+        title={t('Cancel selection (Esc)')}
         onClick={() => picks.reset()}
       >
         <X />

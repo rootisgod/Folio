@@ -1,9 +1,10 @@
+import { msg } from './languages.js'
+import { t, count, qty } from './i18n.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Database, ShieldCheck, RotateCw } from 'lucide-react'
-import { count, qty } from './catalogue.js'
 import { protectedSpine } from './bindings.jsx'
 import { BindingPreview } from './shelves.jsx'
-import { Modal, useLibrary } from './ui.jsx'
+import { rich, Modal, useLibrary } from './ui.jsx'
 import { refreshSpines } from './refresh.js'
 import './refresh.css'
 
@@ -14,22 +15,26 @@ function ChooseCatalog({ start, plan, total }) {
   return (
     <>
       <p>
-        Use covers saved by Logos to colour the spines in your library. Folio only redraws spines for new or
-        changed covers.
+        {t(
+          'Use covers saved by Logos to colour the spines in your library. Folio only redraws spines for new or changed covers.'
+        )}
       </p>
       <div className="delta">
         <div>
-          <strong>{qty(plan.length - saved)}</strong>To match
+          <strong>{qty(plan.length - saved)}</strong>
+          {t('To match')}
         </div>
         <div>
-          <strong>{qty(saved)}</strong>Saved spines
+          <strong>{qty(saved)}</strong>
+          {t('Saved spines')}
         </div>
         <div>
-          <strong>{qty(total - plan.length)}</strong>Protected
+          <strong>{qty(total - plan.length)}</strong>
+          {t('Protected')}
         </div>
       </div>
       <p className="muted">
-        Built-in designs, your series choices, photos and manual adjustments stay intact.
+        {t('Built-in designs, your series choices, photos and manual adjustments stay intact.')}
       </p>
       {plan.length ? (
         <>
@@ -58,43 +63,45 @@ function ChooseCatalog({ start, plan, total }) {
             }}
           >
             <Database />
-            <strong>Choose catalog.db</strong>
-            <span>Quit Logos first, then click here or drop the file</span>
+            <strong>{t('Choose catalog.db')}</strong>
+            <span>{t('Quit Logos first, then click here or drop the file')}</span>
           </button>
           <details>
-            <summary>Where can I find catalog.db?</summary>
+            <summary>{t('Where can I find catalog.db?')}</summary>
             <p>
-              <b>Mac</b> · In Finder, press ⇧⌘G and paste
+              <b>Mac</b> {t('· In Finder, press ⇧⌘G and paste')}
             </p>
             <code>~/Library/Application Support/Logos4/Data/</code>
             <p>
-              <b>Windows</b> · In File Explorer, enter
+              <b>Windows</b> {t('· In File Explorer, enter')}
             </p>
             <code>%LOCALAPPDATA%\Logos\Data\</code>
             <p>
-              Open your profile folder, then <b>LibraryCatalog</b>. Choose <b>catalog.db</b>. If you have
-              several profiles, use the one you exported from.
+              {rich(
+                'Open your profile folder, then {folder}. Choose {file}. If you have several profiles, use the one you exported from.',
+                { folder: <b>LibraryCatalog</b>, file: <b>catalog.db</b> }
+              )}
             </p>
           </details>
           <p className="muted refresh-private">
-            <ShieldCheck /> Folio reads the file locally. It never edits the file or contacts Logos during a
-            refresh.
+            <ShieldCheck />{' '}
+            {t('Folio reads the file locally. It never edits the file or contacts Logos during a refresh.')}
           </p>
         </>
       ) : (
-        <p>Every book already has a protected design.</p>
+        <p>{t('Every book already has a protected design.')}</p>
       )}
     </>
   )
 }
 
 const labels = {
-  new: 'New',
-  updated: 'Updated',
-  unchanged: 'Unchanged',
-  protected: 'Protected',
-  missing: 'Missing',
-  unreadable: 'Unreadable',
+  new: msg('New'),
+  updated: msg('Updated'),
+  unchanged: msg('Unchanged'),
+  protected: msg('Protected'),
+  missing: msg('Missing'),
+  unreadable: msg('Unreadable'),
 }
 function Progress({ run, total }) {
   const { lib } = useLibrary()
@@ -110,48 +117,53 @@ function Progress({ run, total }) {
         </div>
       )}
       <div className="pair refresh-count">
-        <b>
-          {qty(checked)} of {count(total)}
-        </b>
+        <b>{t('{n} of {total}', { n: qty(checked), total: count(total) })}</b>
         <span>{Math.floor((100 * checked) / total)}%</span>
       </div>
-      <progress aria-label="Books checked" max={total} value={checked} />
+      <progress aria-label={t('Books checked')} max={total} value={checked} />
       <dl className="refresh-stats">
         {Object.entries(labels).map(([key, label]) => (
           <div key={key}>
-            <dt>{label}</dt>
+            <dt>{t(label)}</dt>
             <dd>{qty(stats[key])}</dd>
           </div>
         ))}
       </dl>
       {phase === 'running' && (
-        <p role="status">Checking local covers. Completed spines are saved as you go.</p>
+        <p role="status">{t('Checking local covers. Completed spines are saved as you go.')}</p>
       )}
       {done && (
         <p role="status">
           {saved
-            ? count(saved, 'spine') + ' saved in this browser. Run this again after importing more books.'
+            ? t('{spines} saved in this browser. Run this again after importing more books.', {
+                spines: count(saved, 'spine'),
+              })
             : stats.unchanged
-              ? 'Your saved spines are up to date.'
-              : 'No usable covers matched. Check that you chose the profile you exported from and quit Logos before trying again.'}
+              ? t('Your saved spines are up to date.')
+              : t(
+                  'No usable covers matched. Check that you chose the profile you exported from and quit Logos before trying again.'
+                )}
         </p>
       )}
       {phase === 'paused' && (
-        <p role="status">Completed spines are saved. Resume now or choose the catalogue again later.</p>
+        <p role="status">
+          {t('Completed spines are saved. Resume now or choose the catalogue again later.')}
+        </p>
       )}
       {phase !== 'running' && problems.length > 0 && (
         <details>
-          <summary>Review {count(problems.length)} without usable artwork</summary>
+          <summary>{t('Review {books} without usable artwork', { books: count(problems.length) })}</summary>
           <p>
-            These books keep their previous spines. A missing cover has no local image. Folio can read JPEG,
-            PNG and WebP covers up to 8 MB.
+            {t(
+              'These books keep their previous spines. A missing cover has no local image. Folio can read JPEG, PNG and WebP covers up to 8 MB.'
+            )}
           </p>
           <ul>
             {problems.map(({ id, status }) => (
               <li key={id}>
                 {lib.byId.get(id).title}{' '}
                 <small>
-                  {labels[status]} · {id}
+                  {t(labels[status])} · {id}
                 </small>
               </li>
             ))}
@@ -207,7 +219,7 @@ export function RefreshSpines({ close }) {
         show('running')
       })
     } catch (e) {
-      if (!controller.signal.aborted) error = e.message || 'Couldn’t finish reading the file. Try again.'
+      if (!controller.signal.aborted) error = e.message || t('Couldn’t finish reading the file. Try again.')
     } finally {
       addStrips(saved)
       current.current = null
@@ -220,27 +232,31 @@ export function RefreshSpines({ close }) {
   const running = phase === 'running'
   const heading =
     {
-      running: 'Refreshing spines…',
-      paused: 'Refresh paused',
-      complete: 'Refresh complete',
-      error: 'Refresh stopped',
-    }[phase] || 'Refresh Spines'
+      running: t('Refreshing spines…'),
+      paused: t('Refresh paused'),
+      complete: t('Refresh complete'),
+      error: t('Refresh stopped'),
+    }[phase] || t('Refresh Spines')
   return (
     <Modal
-      label="Refresh Spines"
+      label={t('Refresh Spines')}
       panel="refresh-dialog"
       close={() => {
         current.current?.abort()
         close()
       }}
     >
-      <div className="refresh-library">Full library · {count(total)}</div>
+      <div className="refresh-library">
+        {t('Full library') + ' ·'} {count(total)}
+      </div>
       <h2>{heading}</h2>
       {artworkReady === null ? (
-        <p>Checking your saved artwork…</p>
+        <p>{t('Checking your saved artwork…')}</p>
       ) : !artworkReady ? (
         <p role="alert" className="error">
-          Folio couldn’t open your saved artwork. Allow browser storage and reopen Folio before refreshing.
+          {t(
+            'Folio couldn’t open your saved artwork. Allow browser storage and reopen Folio before refreshing.'
+          )}
         </p>
       ) : !run ? (
         <ChooseCatalog start={start} plan={plan} total={total} />
@@ -256,21 +272,21 @@ export function RefreshSpines({ close }) {
         <div className="dialog-actions">
           {running ? (
             <button className="btn light" onClick={() => current.current?.abort()}>
-              Cancel
+              {t('Cancel')}
             </button>
           ) : (
             <>
               {phase === 'error' && (
                 <button className="btn light" onClick={() => setRun(null)}>
-                  Choose another file
+                  {t('Choose another file')}
                 </button>
               )}
               <button className={phase === 'paused' ? 'btn light' : 'btn'} onClick={close}>
-                Done
+                {t('Done')}
               </button>
               {phase === 'paused' && (
                 <button className="btn" onClick={() => start()}>
-                  <RotateCw /> Resume
+                  <RotateCw /> {t('Resume')}
                 </button>
               )}
             </>

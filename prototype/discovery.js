@@ -1,16 +1,18 @@
+import { locale, t } from './i18n.js'
+import { msg } from './languages.js'
 import { authorName, digest, fold, publicationYear, topicLabel } from './metadata.js'
 
-export const deskShelf = 'Related to your Working Shelf'
-export const arrivalsShelf = 'New arrivals'
-export const forgottenShelf = 'Forgotten corners'
-export const centuryShelf = 'A century apart'
-export const authorShelf = 'Beyond the commentary'
-export const courseShelf = 'Course materials'
+export const deskShelf = msg('Related to your Working Shelf')
+export const arrivalsShelf = msg('New arrivals')
+export const forgottenShelf = msg('Forgotten corners')
+export const centuryShelf = msg('A century apart')
+export const authorShelf = msg('Beyond the commentary')
+export const courseShelf = msg('Course materials')
 
 // The label is also the bookmark. Keep links from the earlier terminology working.
 const previousNames = new Map([
-  ['Between rooms', 'Across sections'],
-  ['Outside the rooms', 'Uncategorised books'],
+  ['Between rooms', msg('Across sections')],
+  ['Outside the rooms', msg('Uncategorised books')],
   ['Related to your study desk', deskShelf],
 ])
 export const discoveryLabel = (label) => previousNames.get(label) || label
@@ -29,7 +31,13 @@ export function stars(value) {
   const rating = Number(value.replace(',', '.'))
   return rating > 0 && rating <= 5 ? rating : 0
 }
-const ratingNote = (b) => 'Community rating · ' + stars(b.communityRating).toFixed(1) + ' / 5'
+const ratingNote = (b) =>
+  t('Community rating · {score} / 5', {
+    score: stars(b.communityRating).toLocaleString(locale(), {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }),
+  })
 
 // A Logos course can arrive as several independent resources. Strip only the
 // format suffix, keeping the full course title so unrelated resources stay apart.
@@ -40,213 +48,233 @@ function coursePart(b) {
   const name = title.slice(0, suffix?.index).trim()
   const kind = suffix?.slice(1).find(Boolean)?.toLowerCase()
   const parts = {
-    activities: 'Activities',
-    outline: 'Outline',
-    video: 'Videos',
-    videos: 'Videos',
-    audio: 'Audio',
+    activities: msg('Activities'),
+    outline: msg('Outline'),
+    video: msg('Videos'),
+    videos: msg('Videos'),
+    audio: msg('Audio'),
   }
-  const part = parts[kind] || (/Textbook/i.test(b.type) ? 'Textbook' : 'Media')
+  const part = parts[kind] || (/Textbook/i.test(b.type) ? msg('Textbook') : msg('Media'))
   return { key: fold(name), name, part, code: name.match(/^[A-Z]{2,4}\d{2,4}\b/)?.[0] }
 }
 
 function commentary(tags, ...kinds) {
-  return commentaryNotes[tags.find((tag) => kinds.includes(tag))]
+  return t(commentaryNotes[tags.find((tag) => kinds.includes(tag))])
 }
 const commentaryNotes = {
-  commentarypastoral: 'Community tag · Pastoral commentary',
-  commentarydevotional: 'Community tag · Devotional commentary',
-  commentarycritical: 'Community tag · Critical commentary',
-  commentaryscholarly: 'Community tag · Scholarly commentary',
+  commentarypastoral: msg('Community tag · Pastoral commentary'),
+  commentarydevotional: msg('Community tag · Devotional commentary'),
+  commentarycritical: msg('Community tag · Critical commentary'),
+  commentaryscholarly: msg('Community tag · Scholarly commentary'),
 }
 
 // A match can provide a short, book-specific reason for the spine preview.
 // Rules always see the whole library. A filter must never manufacture a rarity.
 const sections = {
-  'Through time': [
+  [msg('Through time')]: [
     {
-      label: 'Before 1900',
-      info: 'Published before 1900, using the first year of a date range.',
+      label: msg('Before 1900'),
+      info: msg('Published before 1900, using the first year of a date range.'),
       match: (b, c) => c.year > 0 && c.year < 1900,
     },
     {
       label: centuryShelf,
-      info: 'The earliest and latest studies of a single Bible book, published at least 100 years apart.',
-      match: (b, c) => b.companion && b.scriptures[0] + ' · ' + c.year + ' and ' + c.years.get(b.companion),
+      info: msg(
+        'The earliest and latest studies of a single Bible book, published at least 100 years apart.'
+      ),
+      match: (b, c) =>
+        b.companion &&
+        t('{book} · {earlier} and {later}', {
+          book: t(b.scriptures[0]),
+          earlier: c.year,
+          later: c.years.get(b.companion),
+        }),
     },
     {
-      label: 'A century to digital',
-      info: 'At least 100 years between the publication and electronic publication dates listed by Logos.',
+      label: msg('A century to digital'),
+      info: msg(
+        'At least 100 years between the publication and electronic publication dates listed by Logos.'
+      ),
       match: (b, c) => {
         const digital = publicationYear(b.electronicYear)
-        return c.year && digital - c.year >= 100 && c.year + ' · Digital edition ' + digital
+        return (
+          c.year &&
+          digital - c.year >= 100 &&
+          t('{year} · Digital edition {digital}', { year: c.year, digital })
+        )
       },
     },
     {
-      label: 'Ancient texts',
-      info: 'Manuscripts and translations of ancient texts, even when the edition itself is recent.',
+      label: msg('Ancient texts'),
+      info: msg('Manuscripts and translations of ancient texts, even when the edition itself is recent.'),
       match: (b) => /^Ancient Manuscript( Translation)?$/i.test(b.type) && b.type,
     },
   ],
-  'Authors & subjects': [
+  [msg('Authors & subjects')]: [
     {
       label: authorShelf,
-      info: 'Other kinds of books by authors whose commentaries are in your library.',
+      info: msg('Other kinds of books by authors whose commentaries are in your library.'),
       match: (b, c) => {
         if (b.commentary) return false
         const writer = b.authors.find((a) => c.commentators.has(a))
         if (writer) b.commentaryId = c.commentators.get(writer)
-        return writer && 'Commentator · ' + authorName(writer)
+        return writer && t('Commentator · {author}', { author: authorName(writer) })
       },
     },
     {
-      label: 'Lives & letters',
-      info: 'Biographies, autobiographies, letters and personal journals.',
+      label: msg('Lives & letters'),
+      info: msg('Biographies, autobiographies, letters and personal journals.'),
       match: (b) => /^(Biography|Autobiography|Letters|Personal Journal)$/i.test(b.type) && b.type,
     },
     {
-      label: 'One-of-a-kind topics',
-      info: 'No other book in your library shares any of these exact Logos subjects.',
+      label: msg('One-of-a-kind topics'),
+      info: msg('No other book in your library shares any of these exact Logos subjects.'),
       match: (b, c) =>
         b.subjects.length && b.subjects.every((s) => c.subjects.get(s) === 1) && topicLabel(b.subjects[0]),
     },
     {
-      label: 'Authors with one book',
-      info: 'Each has one named author whose work appears only once in this library.',
+      label: msg('Authors with one book'),
+      info: msg('Each has one named author whose work appears only once in this library.'),
       match: (b, c) => b.authors.length === 1 && c.authors.get(b.authors[0]) === 1,
     },
     {
-      label: 'Across sections',
-      info: 'Books that appear in three or more library sections.',
-      match: (b) => b.rooms.length >= 3 && b.rooms.length + ' library sections',
+      label: msg('Across sections'),
+      info: msg('Books that appear in three or more library sections.'),
+      match: (b) => b.rooms.length >= 3 && t('{n} library sections', { n: b.rooms.length }),
     },
   ],
-  'Ways to study': [
+  [msg('Ways to study')]: [
     {
-      label: 'Several books, one volume',
-      info: 'Commentaries covering more than one Bible book, based on their titles and Logos subjects.',
-      match: (b) => b.commentary && b.scriptures.length > 1 && b.scriptures.join(' · '),
+      label: msg('Several books, one volume'),
+      info: msg('Commentaries covering more than one Bible book, based on their titles and Logos subjects.'),
+      match: (b) =>
+        b.commentary && b.scriptures.length > 1 && b.scriptures.map((name) => t(name)).join(' · '),
     },
     {
       label: courseShelf,
-      info: 'Textbooks, activities and media grouped together by course title.',
-      match: (b) => b.course && b.course.part + ' · ' + (b.course.code || b.course.name),
+      info: msg('Textbooks, activities and media grouped together by course title.'),
+      match: (b) => b.course && t(b.course.part) + ' · ' + (b.course.code || b.course.name),
     },
     {
-      label: 'Maps & illustrations',
-      info: 'Atlases, maps, diagrams and illustrations, plus books the community tagged for their images.',
+      label: msg('Maps & illustrations'),
+      info: msg(
+        'Atlases, maps, diagrams and illustrations, plus books the community tagged for their images.'
+      ),
       match: (b, c) => {
         if (/Atlas|Maps|Diagrams|Illustrations/i.test(b.type)) return b.type
         const tag = c.tags.find((t) => ['maps', 'pictures', 'images'].includes(t))
-        return tag && 'Community tag · ' + tag
+        return tag && t('Community tag · {tag}', { tag })
       },
     },
     {
-      label: 'For quiet reading',
-      info: 'Devotionals, prayer books and hymnals to dip into.',
+      label: msg('For quiet reading'),
+      info: msg('Devotionals, prayer books and hymnals to dip into.'),
       match: (b) => /^(Calendar Devotional|Devotional|Prayers?|Hymnal)$/i.test(b.type) && b.type,
     },
     {
-      label: 'Sermons & lectures',
-      info: 'Books listed as sermons or lectures, ready to explore by speaker or subject.',
+      label: msg('Sermons & lectures'),
+      info: msg('Books listed as sermons or lectures, ready to explore by speaker or subject.'),
       match: (b) => /^(Sermons?|Lectures?)$/i.test(b.type) && b.type,
     },
     {
-      label: 'Other languages',
-      info: 'Resources in a language other than the most common one in your library.',
+      label: msg('Other languages'),
+      info: msg('Resources in a language other than the most common one in your library.'),
       match: (b, c) => c.language && b.languages.find((l) => l !== c.language),
     },
   ],
-  'Community picks': [
+  [msg('Community picks')]: [
     {
-      label: 'Highly rated standalones',
-      info: 'No series listed and a Logos community rating of at least 4 out of 5.',
+      label: msg('Highly rated standalones'),
+      info: msg('No series listed and a Logos community rating of at least 4 out of 5.'),
       match: (b) => !b.series && stars(b.communityRating) >= 4 && ratingNote(b),
     },
     {
-      label: 'Pastoral commentaries',
-      info: 'Commentaries tagged pastoral or devotional by the Logos community.',
+      label: msg('Pastoral commentaries'),
+      info: msg('Commentaries tagged pastoral or devotional by the Logos community.'),
       match: (b, c) => b.commentary && commentary(c.tags, 'commentarypastoral', 'commentarydevotional'),
     },
     {
-      label: 'Scholarly commentaries',
-      info: 'Commentaries tagged scholarly or critical by the Logos community.',
+      label: msg('Scholarly commentaries'),
+      info: msg('Commentaries tagged scholarly or critical by the Logos community.'),
       match: (b, c) => b.commentary && commentary(c.tags, 'commentaryscholarly', 'commentarycritical'),
     },
     {
-      label: 'Applying Scripture',
-      info: 'Commentaries the Logos community has tagged for practical application.',
+      label: msg('Applying Scripture'),
+      info: msg('Commentaries the Logos community has tagged for practical application.'),
       match: (b, c) =>
-        b.commentary && c.tags.includes('commentaryapplication') && 'Community tag · Application commentary',
+        b.commentary &&
+        c.tags.includes('commentaryapplication') &&
+        t('Community tag · Application commentary'),
     },
     {
-      label: 'Church fathers',
-      info: 'Writings by and about the church fathers, identified by community tags.',
-      match: (b, c) => c.tags.includes('churchfathers') && 'Community tag · Church fathers',
+      label: msg('Church fathers'),
+      info: msg('Writings by and about the church fathers, identified by community tags.'),
+      match: (b, c) => c.tags.includes('churchfathers') && t('Community tag · Church fathers'),
     },
     {
-      label: 'Community favourites',
-      info: 'Books rated at least 4 out of 5 by the Logos community.',
+      label: msg('Community favourites'),
+      info: msg('Books rated at least 4 out of 5 by the Logos community.'),
       match: (b) => stars(b.communityRating) >= 4 && ratingNote(b),
     },
   ],
-  'Your collection': [
+  [msg('Your collection')]: [
     {
-      label: 'More by your favourites',
-      info: 'Unrated titles by authors of books you rated at least 4 out of 5 in Logos.',
+      label: msg('More by your favourites'),
+      info: msg('Unrated titles by authors of books you rated at least 4 out of 5 in Logos.'),
       match: (b, c) => {
         const writer = b.authors.find((a) => c.favourites.has(a))
-        return !stars(b.rating) && writer && 'Also by ' + authorName(writer)
+        return !stars(b.rating) && writer && t('Also by {author}', { author: authorName(writer) })
       },
     },
     {
-      label: 'Recently updated',
-      info: 'Logos updates in the 30 days ending on the latest update in your export.',
-      match: (b, c) => c.latest - c.updated.get(b.id) < 30 && 'Updated · ' + b.lastUpdated.slice(0, 10),
+      label: msg('Recently updated'),
+      info: msg('Logos updates in the 30 days ending on the latest update in your export.'),
+      match: (b, c) =>
+        c.latest - c.updated.get(b.id) < 30 && t('Updated · {date}', { date: b.lastUpdated.slice(0, 10) }),
     },
     {
-      label: 'Only volume in a series',
-      info: 'The one volume of a named series that appears in your export.',
+      label: msg('Only volume in a series'),
+      info: msg('The one volume of a named series that appears in your export.'),
       match: (b, c) => b.series && c.series.get(b.series) === 1,
     },
     {
-      label: 'Short series',
-      info: 'Series with just two or three volumes in your library.',
+      label: msg('Short series'),
+      info: msg('Series with just two or three volumes in your library.'),
       match: (b, c) => [2, 3].includes(c.series.get(b.series)),
     },
     {
-      label: 'Unique publishers',
-      info: 'The only book in your library from each of these publishers.',
+      label: msg('Unique publishers'),
+      info: msg('The only book in your library from each of these publishers.'),
       match: (b, c) =>
         b.publishers.length === 1 && c.publishers.get(b.publishers[0]) === 1 && b.publishers[0],
     },
     {
-      label: 'Uncategorised books',
-      info: 'Books Folio could not match to a library section.',
+      label: msg('Uncategorised books'),
+      info: msg('Books Folio could not match to a library section.'),
       match: (b) => !b.rooms.length,
     },
     {
-      label: 'Single volumes',
-      info: 'Books that Logos lists without a series.',
+      label: msg('Single volumes'),
+      info: msg('Books that Logos lists without a series.'),
       match: (b) => !b.series,
     },
     {
-      label: 'Temporary licences',
-      info: 'Books listed with a temporary licence in your latest export.',
+      label: msg('Temporary licences'),
+      info: msg('Books listed with a temporary licence in your latest export.'),
       match: (b) => /^temporary$/i.test(b.license),
     },
   ],
 }
 const rules = Object.values(sections).flat()
 export const discoveryInfo = {
-  [deskShelf]: 'Books that share a Bible book, topic or author with a book on your Working Shelf.',
-  [arrivalsShelf]: 'Resources in your latest import that were missing from the previous one.',
-  [forgottenShelf]: 'Books the other discoveries in your catalogue missed.',
+  [deskShelf]: msg('Books that share a Bible book, topic or author with a book on your Working Shelf.'),
+  [arrivalsShelf]: msg('Resources in your latest import that were missing from the previous one.'),
+  [forgottenShelf]: msg('Books the other discoveries in your catalogue missed.'),
   ...Object.fromEntries(rules.map((rule) => [rule.label, rule.info])),
 }
 export const discoverySections = [
-  ['Your library', [arrivalsShelf, forgottenShelf]],
-  ['Working Shelf', [deskShelf]],
+  [msg('Your library'), [arrivalsShelf, forgottenShelf]],
+  [msg('Working Shelf'), [deskShelf]],
   ...Object.entries(sections).map(([heading, entries]) => [heading, entries.map((r) => r.label)]),
 ]
 
@@ -319,7 +347,7 @@ export function assignDiscoveries(books, arrivals = []) {
     }
     if (added.has(b.id)) {
       b.discovery.push(arrivalsShelf)
-      b.discoveryNotes[arrivalsShelf] = 'Added since your previous export'
+      b.discoveryNotes[arrivalsShelf] = t('Added since your previous export')
     }
     // Decide once against every catalogue rule. Narrowing a view or changing
     // the temporary Working Shelf must never invent a forgotten book.
@@ -339,7 +367,14 @@ export function workingShelf(books, desk) {
 }
 
 export const isGroupedShelf = (label) => label === centuryShelf || label === courseShelf
-const courseOrder = ['Textbook', 'Outline', 'Activities', 'Videos', 'Audio', 'Media']
+const courseOrder = [
+  msg('Textbook'),
+  msg('Outline'),
+  msg('Activities'),
+  msg('Videos'),
+  msg('Audio'),
+  msg('Media'),
+]
 
 // Keep a study and its companions together. This also works when filters
 // leave only one of them visible.

@@ -1,3 +1,4 @@
+import { count, t } from './i18n.js'
 import { gunzipSync } from 'fflate'
 import { fold, isResourceId } from './metadata.js'
 import { shelfDefinitions } from './smart.js'
@@ -10,17 +11,44 @@ const headerKey = (label) => fold(label).replaceAll(' ', '')
 const aliases = new Map()
 for (const [field, labels] of Object.entries({
   resourceid: [
-    'Ressourcen-ID', 'Ressource-ID', 'Werk-ID', 'Buch-ID', 'ID del recurso', 'ID de recurso',
-    'ID do recurso', 'ID de la ressource', 'ID risorsa', '자료 ID', '资源 ID', '資源 ID',
+    'Ressourcen-ID',
+    'Ressource-ID',
+    'Werk-ID',
+    'Buch-ID',
+    'ID del recurso',
+    'ID de recurso',
+    'ID do recurso',
+    'ID de la ressource',
+    'ID risorsa',
+    '자료 ID',
+    '资源 ID',
+    '資源 ID',
   ],
   title: ['Titel', 'Título', 'Titre', 'Titolo', '제목', '标题', '標題'],
   logostitle: ['Logos-Titel'],
   abbreviatedtitle: ['Kurztitel', 'Abgekürzter Titel'],
   logosabbreviatedtitle: ['Logos-Kurztitel', 'Abgekürzter Logos-Titel'],
   resourcetype: [
-    'Typ', 'Ressourcentyp', 'Ressource-Typ', 'Ressourcenart', 'Werktyp', 'Buchtyp', 'Book type',
-    'Tipo', 'Tipo de recurso', 'Tipo del recurso', 'Tipo do recurso', 'Type de ressource',
-    'Type de la ressource', 'Tipo di risorsa', '유형', '자료 유형', '类型', '资源类型', '類型', '資源類型',
+    'Typ',
+    'Ressourcentyp',
+    'Ressource-Typ',
+    'Ressourcenart',
+    'Werktyp',
+    'Buchtyp',
+    'Book type',
+    'Tipo',
+    'Tipo de recurso',
+    'Tipo del recurso',
+    'Tipo do recurso',
+    'Type de ressource',
+    'Type de la ressource',
+    'Tipo di risorsa',
+    '유형',
+    '자료 유형',
+    '类型',
+    '资源类型',
+    '類型',
+    '資源類型',
   ],
   series: ['Reihe', 'Serie', 'Reihentitel', 'Colección', '시리즈', '系列'],
   authors: ['Autor', 'Autoren', 'Verfasser'],
@@ -54,17 +82,17 @@ const split = (raw) => [
 ]
 
 function importIssue(id, title) {
-  if (!id) return title ? 'Missing resource ID' : 'Missing title and resource ID'
-  if (!isResourceId(id)) return 'Unrecognised resource ID'
-  if (!title) return 'Missing title'
+  if (!id) return title ? t('Missing resource ID') : t('Missing title and resource ID')
+  if (!isResourceId(id)) return t('Unrecognised resource ID')
+  if (!title) return t('Missing title')
 }
 
 export function parseLibrary(xml) {
   if (!xml.trim() || /<!DOCTYPE|<!ENTITY/i.test(xml))
-    throw Error('Choose a Logos XML library export without document declarations or external entities.')
+    throw Error(t('Choose a Logos XML library export without document declarations or external entities.'))
   const doc = new DOMParser().parseFromString(xml, 'application/xml')
   if (all(doc, 'parsererror').length)
-    throw Error('The file contains invalid XML. Export a fresh copy from Logos and try again.')
+    throw Error(t('The file contains invalid XML. Export a fresh copy from Logos and try again.'))
   const records = new Map()
   const skipped = []
   let duplicates = 0
@@ -105,7 +133,7 @@ export function parseLibrary(xml) {
   }
   if (doc.documentElement.localName === 'Workbook') {
     for (const [index, sheet] of all(doc, 'Worksheet').entries()) {
-      const name = sheet.getAttributeNS(ss, 'Name') || 'Sheet ' + (index + 1)
+      const name = sheet.getAttributeNS(ss, 'Name') || t('Sheet {n}', { n: index + 1 })
       let number = 0
       let headers
       for (const row of all(sheet, 'Row')) {
@@ -117,7 +145,7 @@ export function parseLibrary(xml) {
           if (cell.localName !== 'Cell') continue
           const index = Number(cell.getAttributeNS(ss, 'Index'))
           if (index > 0) col = index - 1
-          if (col > 1024) throw Error('This worksheet does not look like a Logos library export.')
+          if (col > 1024) throw Error(t('This worksheet does not look like a Logos library export.'))
           values[col++] = text(cell.getElementsByTagNameNS('*', 'Data')[0])
         }
         if (!headers) {
@@ -130,7 +158,7 @@ export function parseLibrary(xml) {
         headers.forEach(({ field }, i) => {
           if (field && values[i]) rec[field] = values[i]
         })
-        add(rec, name + ', row ' + number)
+        add(rec, t('{sheet}, row {n}', { sheet: name, n: number }))
       }
     }
   } else {
@@ -148,19 +176,29 @@ export function parseLibrary(xml) {
         const value = leaf(field) || field.getAttribute('name')?.trim() || ''
         record[k] = record[k] ? record[k] + '; ' + value : value
       }
-      if (record.title || record.logostitle || record.displaytitle || record.resourceid || record.resid || record.id)
-        add(record, 'Record ' + (index + 1))
+      if (
+        record.title ||
+        record.logostitle ||
+        record.displaytitle ||
+        record.resourceid ||
+        record.resid ||
+        record.id
+      )
+        add(record, t('Record {n}', { n: index + 1 }))
     }
   }
   if (!records.size && skipped.length)
     throw Error(
-      'No resources could be imported. ' +
-        skipped[0] +
-        '. Check the Resource ID and Title columns in your Logos export. Your library has not changed.'
+      t(
+        'No resources could be imported. {issue}. Check the Resource ID and Title columns in your Logos export. Your library has not changed.',
+        { issue: skipped[0] }
+      )
     )
   if (!records.size)
     throw Error(
-      'No book records found. In the Logos Library use Print/Export → Spreadsheet (Excel, etc.) to create an XML file with Resource ID and Title columns.'
+      t(
+        'No book records found. In the Logos Library use Print/Export → Spreadsheet (Excel, etc.) to create an XML file with Resource ID and Title columns.'
+      )
     )
   return { records: [...records.values()], duplicates, skipped }
 }
@@ -186,7 +224,7 @@ async function transaction(buckets, write, action) {
     request.onerror = () => reject(request.error)
     request.onblocked = () => {
       blocked = true
-      reject(Error('Close any other copies of Folio and try again.'))
+      reject(Error(t('Close any other copies of Folio and try again.')))
     }
     request.onsuccess = () => {
       const db = request.result
@@ -223,15 +261,22 @@ export async function startup() {
       if (saved) return { ...saved, warning }
     }
   } catch {
-    warning = 'Saved library unavailable in this browser. Changes may last for this session only.'
+    warning = t('Saved library unavailable in this browser. Changes may last for this session only.')
   }
   const data = embedded.textContent.trim()
   if (!data) return { name: '', records: [], warning }
   const bytes = Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0))
   const { records, skipped } = parseLibrary(decode(gunzipSync(bytes)))
   if (skipped.length) {
-    const count = skipped.length === 1 ? '1 row' : skipped.length + ' rows'
-    warning = [warning, 'Skipped ' + count + ' in the embedded library. ' + skipped[0]].filter(Boolean).join(' ')
+    warning = [
+      warning,
+      t('Skipped {rows} in the embedded library. {issue}', {
+        rows: count(skipped.length, 'row'),
+        issue: skipped[0],
+      }),
+    ]
+      .filter(Boolean)
+      .join(' ')
   }
   return { records, name: example, warning }
 }
@@ -259,14 +304,14 @@ export function spineURLs(rows) {
 }
 export async function checkSpine(file) {
   if (!['image/jpeg', 'image/webp', 'image/png'].includes(file.type) || file.size > 8 * 1024 * 1024)
-    throw Error('Use a PNG, JPEG or WebP image under 8 MB.')
+    throw Error(t('Use a PNG, JPEG or WebP image under 8 MB.'))
   const photo = new Image()
   photo.src = URL.createObjectURL(file)
   try {
     await photo.decode()
     if (photo.naturalWidth > photo.naturalHeight) throw Error()
   } catch {
-    throw Error('Choose a readable, upright image cropped to the spine.')
+    throw Error(t('Choose a readable, upright image cropped to the spine.'))
   } finally {
     URL.revokeObjectURL(photo.src)
   }

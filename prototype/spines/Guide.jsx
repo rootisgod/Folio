@@ -1,3 +1,4 @@
+import { t, count, qty } from '../i18n.js'
 import { memo, useMemo, useState, useEffect } from 'react'
 import {
   ArrowUpRight,
@@ -11,10 +12,12 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { Mark, Modal } from '../ui.jsx'
-import { AppearanceButton } from '../appearance.jsx'
+import { rich, Mark, Modal } from '../ui.jsx'
+import { AppearanceButton, LanguagePicker, Version } from '../appearance.jsx'
+import { msg, languageCode } from '../languages.js'
+import { readPreferences } from '../preferences.js'
 import { SpineArt, binding } from '../bindings.jsx'
-import { count, fold, qty, unique, natural } from '../catalogue.js'
+import { fold, unique, natural } from '../catalogue.js'
 import {
   styles,
   byStyle,
@@ -57,16 +60,16 @@ const sorted = [...records].sort(
   (a, b) => (featured.indexOf(a.s.id) + 1 || 99) - (featured.indexOf(b.s.id) + 1 || 99)
 )
 const filters = {
-  all: 'All designs',
-  sets: 'Series only',
-  titles: 'Individual works',
-  spines: 'Spine references',
-  covers: 'Cover studies',
-  three: '3+ volumes',
-  shelf: '3+ spines',
-  draft: 'Needs more evidence',
-  chart: 'Series chart',
-  whole: 'Whole-Bible chart',
+  all: msg('All designs'),
+  sets: msg('Series only'),
+  titles: msg('Individual works'),
+  spines: msg('Spine references'),
+  covers: msg('Cover studies'),
+  three: msg('3+ volumes'),
+  shelf: msg('3+ spines'),
+  draft: msg('Needs more evidence'),
+  chart: msg('Series chart'),
+  whole: msg('Whole-Bible chart'),
 }
 function selected(row, mode) {
   const { s, samples: e } = row
@@ -157,22 +160,26 @@ const sourceType = ({ spines, covers, illustrations }) =>
 const GuideCard = memo(function GuideCard({ row, amount, choose }) {
   const { s, samples, books } = row
   return (
-    <button className="sg-card" onClick={() => choose(s.id)} aria-label={'Inspect ' + s.name}>
+    <button
+      className="sg-card"
+      onClick={() => choose(s.id)}
+      aria-label={t('Inspect {name}', { name: s.name })}
+    >
       <SampleRow books={books} />
       <span className="sg-info">
         <span className="sg-kicker">
           {s.mark}
           <span> / </span>
-          {s.single ? 'Work' : count(samples.count, 'volume')}
+          {s.single ? t('Work') : count(samples.count, 'volume')}
         </span>
         <strong>{s.name}</strong>
         <Palette s={s} />
         <span className={'sg-note' + (samples.draft ? ' draft' : '')}>
-          {samples.draft ? 'Draft · ' : ''}
+          {samples.draft ? t('Draft') + ' · ' : ''}
           {sourceType(samples)}
-          {!samples.spines && samples.covers > 0 ? ' · Cover study' : ''}
+          {!samples.spines && samples.covers > 0 ? ' · ' + t('Cover study') : ''}
         </span>
-        {!!amount && <span className="sg-owned">{count(amount, 'book')} in library</span>}
+        {!!amount && <span className="sg-owned">{t('{books} in library', { books: count(amount) })}</span>}
       </span>
       <ChevronRight className="sg-more" />
     </button>
@@ -181,14 +188,21 @@ const GuideCard = memo(function GuideCard({ row, amount, choose }) {
 
 function CopyRequest({ name, kind = 'series', existing = false }) {
   const [status, setStatus] = useState('')
+  const prompt =
+    kind === 'book'
+      ? existing
+        ? t('Refine the book design for {name}.', { name: JSON.stringify(name) })
+        : t('Add the book design for {name}.', { name: JSON.stringify(name) })
+      : existing
+        ? t('Refine the series design for {name}.', { name: JSON.stringify(name) })
+        : t('Add the series design for {name}.', { name: JSON.stringify(name) })
   const value =
     '$folio-spines ' +
-    (existing ? 'Refine' : 'Add') +
-    ' the ' +
-    kind +
-    ' design' +
-    (name ? ' for ' + JSON.stringify(name) : ' shown in my photo') +
-    '. Use the photo as a visual reference, draw original spines and update Folio and the spine guide. Keep the photo private.'
+    (name ? prompt : t('Add the series design shown in my photo.')) +
+    ' ' +
+    t(
+      'Use the photo as a visual reference, draw original spines and update Folio and the spine guide. Keep the photo private.'
+    )
   async function copy() {
     try {
       await navigator.clipboard.writeText(value)
@@ -201,15 +215,15 @@ function CopyRequest({ name, kind = 'series', existing = false }) {
     <div className="sg-copy">
       <button className="btn light" onClick={copy}>
         {status === 'copied' ? <Check /> : <Copy />}
-        {status === 'copied' ? 'Request copied' : 'Copy request'}
+        {status === 'copied' ? t('Request copied') : t('Copy request')}
       </button>
       {status === 'manual' && (
         <label>
-          Copy this text into Codex and attach your reference.
+          {t('Copy this text into Codex and attach your reference.')}
           <textarea rows={4} readOnly onFocus={(e) => e.target.select()} value={value} />
         </label>
       )}
-      <span role="status">{status === 'copied' ? 'Paste into Codex and attach a photo.' : ''}</span>
+      <span role="status">{status === 'copied' ? t('Paste into Codex and attach a photo.') : ''}</span>
     </div>
   )
 }
@@ -223,29 +237,36 @@ function SourceLink({ href, children }) {
 }
 function GuideHelp({ close }) {
   return (
-    <Modal label="Add a design" panel="sg-help" close={close}>
-      <p className="sg-kicker">Folio · Reference library</p>
-      <h2>Add or refine a design</h2>
+    <Modal label={t('Add a design')} panel="sg-help" close={close}>
+      <p className="sg-kicker">{t('Folio · Reference library')}</p>
+      <h2>{t('Add or refine a design')}</h2>
       <p>
-        Send a photo to Codex with <code>$folio-spines</code>. Include the series name if the label is hard to
-        read. A book you don’t own yet works too.
+        {rich(
+          'Send a photo to Codex with {skill}. Include the series name if the label is hard to read. A book you don’t own yet works too.',
+          { skill: <code>$folio-spines</code> }
+        )}
       </p>
       <p>
-        A straight-on shelf photo of three different volumes is ideal. One clear spine or cover is enough to
-        start a draft. The guide keeps the design notes and draws the pattern locally.
+        {t(
+          'A straight-on shelf photo of three different volumes is ideal. One clear spine or cover is enough to start a draft. The guide keeps the design notes and draws the pattern locally.'
+        )}
       </p>
       <CopyRequest />
       <hr />
       <p>
-        Best Bible Commentaries provided the <SourceLink href={chartUrl}>series list</SourceLink> and the{' '}
-        <SourceLink href={wholeUrl}>whole-Bible chart</SourceLink>. The{' '}
-        <SourceLink href={catalogueUrl}>Best Commentaries catalogue</SourceLink>, publishers and booksellers
-        supplied visual references. Open a design to see its sources.
+        {rich(
+          'Best Bible Commentaries provided the {series} and the {whole}. The {catalogue}, publishers and booksellers supplied visual references. Open a design to see its sources.',
+          {
+            series: <SourceLink href={chartUrl}>{t('series list')}</SourceLink>,
+            whole: <SourceLink href={wholeUrl}>{t('whole-Bible chart')}</SourceLink>,
+            catalogue: <SourceLink href={catalogueUrl}>{t('Best Commentaries catalogue')}</SourceLink>,
+          }
+        )}
       </p>
       <p>
-        Counts refer to different volumes. A single photo can show several books. A volume seen from both
-        angles appears in both view counts but only once in its volume count. A cover study estimates the
-        spine from the cover. Series with fewer than three examples are marked as drafts.
+        {t(
+          'Counts refer to different volumes. A single photo can show several books. A volume seen from both angles appears in both view counts but only once in its volume count. A cover study estimates the spine from the cover. Series with fewer than three examples are marked as drafts.'
+        )}
       </p>
     </Modal>
   )
@@ -260,8 +281,8 @@ function DesignDetails({ row, owned, close, navigate, inspect, choose }) {
         <SampleRow books={books} large />
         <div>
           <div className="sg-kicker">
-            {s.mark} · {s.single ? 'Individual work' : count(samples.count, 'volume')}
-            {samples.draft ? ' · Draft' : ''}
+            {s.mark} · {s.single ? t('Individual work') : count(samples.count, 'volume')}
+            {samples.draft ? ' · ' + t('Draft') : ''}
           </div>
           <h2>{s.name}</h2>
           <p>{s.cues}</p>
@@ -270,11 +291,13 @@ function DesignDetails({ row, owned, close, navigate, inspect, choose }) {
           {!samples.spines && (
             <p className="muted">
               {samples.illustrations
-                ? 'Drawn from a printed illustration.'
-                : 'Inferred from cover art. The printed spine may differ.'}
+                ? t('Drawn from a printed illustration.')
+                : t('Inferred from cover art. The printed spine may differ.')}
             </p>
           )}
-          {samples.draft && <p className="sg-draft">A clear shelf photo would help confirm this design.</p>}
+          {samples.draft && (
+            <p className="sg-draft">{t('A clear shelf photo would help confirm this design.')}</p>
+          )}
         </div>
       </div>
       {owned?.length > 0 && (
@@ -287,7 +310,7 @@ function DesignDetails({ row, owned, close, navigate, inspect, choose }) {
                 onClick={() => navigate('all', 'series', { focus: series })}
               >
                 <BookOpen />
-                {groups.length > 1 ? series : 'View series on shelf'}
+                {groups.length > 1 ? series : t('View series on shelf')}
               </button>
             ))
           ) : (
@@ -299,17 +322,19 @@ function DesignDetails({ row, owned, close, navigate, inspect, choose }) {
               }}
             >
               <BookOpen />
-              View book
+              {t('View book')}
             </button>
           )}
           <span>{count(owned.length, 'matching resource')}</span>
         </div>
       )}
       <section className="sg-sources">
-        <h3>Reference volumes</h3>
+        <h3>{t('Reference volumes')}</h3>
         {s.references.map((r, i) => (
           <div className="sg-source" key={i}>
-            <span>{r.view}</span>
+            <span>
+              {{ cover: t('Cover'), spine: t('Spine'), illustration: t('Illustration') }[r.view] || r.view}
+            </span>
             <span>
               {r.volumes.join(' · ')}
               {r.by ? ' — ' + r.by : ''}
@@ -323,17 +348,19 @@ function DesignDetails({ row, owned, close, navigate, inspect, choose }) {
         ))}
         {s.chart && (
           <p className="muted">
-            Listed in the <SourceLink href={chartUrl}>Best Bible Commentaries comparison chart</SourceLink>
+            {t('Listed in the')}{' '}
+            <SourceLink href={chartUrl}>{t('Best Bible Commentaries comparison chart')}</SourceLink>
           </p>
         )}
         {s.wholeChart && (
           <p className="muted">
-            Listed in the <SourceLink href={wholeUrl}>Best Bible Commentaries whole-Bible chart</SourceLink>
+            {t('Listed in the')}{' '}
+            <SourceLink href={wholeUrl}>{t('Best Bible Commentaries whole-Bible chart')}</SourceLink>
           </p>
         )}
         {companion && (
           <p className="muted">
-            Companion series ·{' '}
+            {t('Companion series ·')}{' '}
             <button className="text-btn" onClick={() => choose(companion.id)}>
               {companion.name} ({companion.mark}) <ChevronRight />
             </button>
@@ -342,9 +369,11 @@ function DesignDetails({ row, owned, close, navigate, inspect, choose }) {
       </section>
       <div className="sg-assist">
         <div>
-          <b>Have a better reference?</b>
+          <b>{t('Have a better reference?')}</b>
           <p>
-            Copy a <code>$folio-spines</code> request and send it with your photo.
+            {rich('Copy a {skill} request and send it with your photo.', {
+              skill: <code>$folio-spines</code>,
+            })}
           </p>
         </div>
         <CopyRequest name={s.name} existing kind={s.single ? 'book' : 'series'} />
@@ -357,11 +386,11 @@ function Missing({ entries, words, inspect }) {
   if (!rows.length)
     return (
       <div className="sg-empty">
-        <h3>{entries.size ? 'No matching titles' : 'All commentaries have a design'}</h3>
+        <h3>{entries.size ? t('No matching titles') : t('All commentaries have a design')}</h3>
         <p>
           {entries.size
-            ? 'Try another search.'
-            : 'You can still refine a design with a photo of your edition.'}
+            ? t('Try another search.')
+            : t('You can still refine a design with a photo of your edition.')}
         </p>
       </div>
     )
@@ -372,7 +401,7 @@ function Missing({ entries, words, inspect }) {
           <div>
             <h3>{name}</h3>
             <button className="text-btn" onClick={() => inspect(list[0])}>
-              {count(list.length, 'book')} · View example
+              {count(list.length, 'book')} {'· ' + t('View example')}
               <ChevronRight />
             </button>
           </div>
@@ -384,6 +413,7 @@ function Missing({ entries, words, inspect }) {
 }
 
 export function Guide({ library }) {
+  const [guideLanguage, setGuideLanguage] = useState(() => languageCode(readPreferences().language))
   const nav = library?.nav
   const hasBooks = !!library?.lib.books.length
   const params = new URLSearchParams(location.search)
@@ -441,7 +471,9 @@ export function Guide({ library }) {
           <div>
             <Mark />
             <strong>Folio</strong>
-            <span>Reference library</span>
+            <span>{t('Reference library')}</span>
+            <Version />
+            <LanguagePicker compact guideLanguage={guideLanguage} onGuideChange={setGuideLanguage} />
             <AppearanceButton />
           </div>
         </div>
@@ -455,23 +487,24 @@ export function Guide({ library }) {
                 onClick={() => (library.canGoBack ? library.goBack() : library.navigate('home'))}
               >
                 <ChevronLeft />
-                {hasBooks ? 'Back to library' : 'Back to import'}
+                {hasBooks ? t('Back to library') : t('Back to import')}
               </button>
             )}
-            <h1>Spine guide</h1>
+            <h1>{t('Spine guide')}</h1>
             <p>
-              {seriesCount} series designs <span>·</span> {records.length - seriesCount} individual works{' '}
-              <span>·</span> {qty(volumes)} reference volumes
+              {t('{n} series designs', { n: qty(seriesCount) })} <span>·</span>{' '}
+              {t('{n} individual works', { n: qty(records.length - seriesCount) })} <span>·</span>{' '}
+              {t('{n} reference volumes', { n: qty(volumes) })}
             </p>
           </div>
           <div className="sg-tools">
             <button className="btn light" onClick={() => window.print()}>
               <Printer />
-              Print
+              {t('Print')}
             </button>
             <button className="btn" onClick={() => setHelp(true)}>
               <ImagePlus />
-              Add a design
+              {t('Add a design')}
             </button>
           </div>
         </div>
@@ -480,70 +513,72 @@ export function Guide({ library }) {
             <Search />
             <input
               type="search"
-              aria-label="Search spine designs"
+              aria-label={t('Search spine designs')}
               placeholder={
-                missing ? 'Search missing designs…' : 'Find a series, abbreviation, book or colour…'
+                missing ? t('Search missing designs…') : t('Find a series, abbreviation, book or colour…')
               }
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
             {query && (
-              <button className="icon-btn" aria-label="Clear design search" onClick={() => setQuery('')}>
+              <button className="icon-btn" aria-label={t('Clear design search')} onClick={() => setQuery('')}>
                 <X />
               </button>
             )}
           </label>
           {!missing && (
             <select
-              aria-label="Filter designs by reference"
+              aria-label={t('Filter designs by reference')}
               value={mode}
               onChange={(e) => setMode(e.target.value)}
             >
               {Object.entries(filters).map(([k, label]) => (
                 <option key={k} value={k}>
-                  {label}
+                  {t(label)}
                 </option>
               ))}
             </select>
           )}
           {hasBooks && (
             <select
-              aria-label="Filter designs by library"
+              aria-label={t('Filter designs by library')}
               value={holdings}
               onChange={(e) => setHoldings(e.target.value)}
             >
-              <option value="all">Any library</option>
-              <option value="in">In my library</option>
-              <option value="outside">Outside my library</option>
-              <option value="missing">Missing designs ({index.missing.size})</option>
+              <option value="all">{t('Any library')}</option>
+              <option value="in">{t('In my library')}</option>
+              <option value="outside">{t('Outside my library')}</option>
+              <option value="missing">{t('Missing designs ({n})', { n: qty(index.missing.size) })}</option>
             </select>
           )}
           {!missing && (
             <select
-              aria-label="Sort designs"
+              aria-label={t('Sort designs')}
               value={alpha ? 'az' : 'featured'}
               onChange={(e) => setAlpha(e.target.value === 'az')}
             >
-              <option value="featured">Featured first</option>
-              <option value="az">A to Z</option>
+              <option value="featured">{t('Featured first')}</option>
+              <option value="az">{t('A to Z')}</option>
             </select>
           )}
         </div>
         <div className="sg-meta">
           <span role="status">
-            {missing ? 'Commentaries using a fallback design' : count(rows.length, 'design')}
-            {hasBooks && ' · ' + qty(index.matched) + ' of ' + qty(index.total) + ' commentaries matched'}
+            {missing ? t('Commentaries using a fallback design') : count(rows.length, 'design')}
+            {hasBooks &&
+              ' · ' +
+                t('{n} of {total} commentaries matched', { n: qty(index.matched), total: qty(index.total) })}
           </span>
           <span className="sg-meta-help">
             {missing
-              ? 'Copy a request and attach a reference photo in Codex'
+              ? t('Copy a request and attach a reference photo in Codex')
               : mode === 'chart'
-                ? chartCount + ' chart entries, including companion sets'
-                : 'Select a design for colours and sources'}
+                ? t('{n} chart entries, including companion sets', { n: qty(chartCount) })
+                : t('Select a design for colours and sources')}
           </span>
           {(query || mode !== 'all' || holdings !== 'all') && (
             <button onClick={reset} className="text-btn">
-              Reset
+              {t('Reset')}
             </button>
           )}
         </div>
@@ -560,7 +595,7 @@ export function Guide({ library }) {
                   <GuideCard row={row} amount={index.owned.get(row.s.id)?.length} choose={choose} />
                   {link && (
                     <a href={link} className="sg-print-ref" target="_blank" rel="noreferrer">
-                      View source
+                      {t('View source')}
                     </a>
                   )}
                 </div>
@@ -569,11 +604,11 @@ export function Guide({ library }) {
           </div>
         ) : (
           <div className="sg-empty">
-            <h2>No designs match</h2>
-            <p>Try a shorter name or add a reference for this series.</p>
+            <h2>{t('No designs match')}</h2>
+            <p>{t('Try a shorter name or add a reference for this series.')}</p>
             <div>
               <button className="text-btn" onClick={reset}>
-                Show all designs
+                {t('Show all designs')}
               </button>
               {query.trim() && <CopyRequest name={query.trim()} />}
             </div>
@@ -581,13 +616,16 @@ export function Guide({ library }) {
         )}
         <footer className="sg-foot">
           <p>
-            A cover study estimates the spine from the jacket. Draft series have fewer than three sample
-            volumes. Editions vary.
+            {t(
+              'A cover study estimates the spine from the jacket. Draft series have fewer than three sample volumes. Editions vary.'
+            )}
           </p>
           <p>
-            Explore the <SourceLink href={chartUrl}>series chart</SourceLink>,{' '}
-            <SourceLink href={wholeUrl}>whole-Bible chart</SourceLink> and{' '}
-            <SourceLink href={catalogueUrl}>series catalogue</SourceLink>.
+            {rich('Explore the {series}, {whole} and {catalogue}.', {
+              series: <SourceLink href={chartUrl}>{t('series chart')}</SourceLink>,
+              whole: <SourceLink href={wholeUrl}>{t('whole-Bible chart')}</SourceLink>,
+              catalogue: <SourceLink href={catalogueUrl}>{t('series catalogue')}</SourceLink>,
+            })}
           </p>
         </footer>
       </div>

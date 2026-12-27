@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { gunzipSync } from 'fflate'
 import { saveStrips } from './imports.js'
 import { sampleCover, stripHeight } from './cover-sampler.js'
@@ -36,7 +37,7 @@ async function drawStrips(images, palettes) {
   canvas.width = 1
   canvas.height = stripHeight * images.length
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw Error('Couldn’t open the drawing surface. Close other tabs and try again.')
+  if (!ctx) throw Error(t('Couldn’t open the drawing surface. Close other tabs and try again.'))
   const valid = await Promise.all(
     images.map(async ([, bytes], index) => {
       const type = imageType(bytes)
@@ -45,7 +46,7 @@ async function drawStrips(images, palettes) {
       try {
         if (bitmap.width <= 10 || bitmap.height <= 10) return false
         const strip = sampleCover(bitmap)
-        if (!strip) throw Error('Couldn’t draw the next spine. Close other tabs and try again.')
+        if (!strip) throw Error(t('Couldn’t draw the next spine. Close other tabs and try again.'))
         ctx.drawImage(strip.canvas, 0, index * stripHeight)
         return true
       } finally {
@@ -64,10 +65,10 @@ async function drawStrips(images, palettes) {
 function readBatch(worker, message, signal) {
   return new Promise((resolve, reject) => {
     signal.onabort = () => reject(signal.reason)
-    worker.onmessage = ({ data }) => (data.error ? reject(Error(data.error)) : resolve(data))
+    worker.onmessage = ({ data }) => (data.error ? reject(Error(t(data.error))) : resolve(data))
     worker.onerror = () =>
       reject(
-        Error('This browser couldn’t start the local catalogue reader. Try an up-to-date desktop browser.')
+        Error(t('This browser couldn’t start the local catalogue reader. Try an up-to-date desktop browser.'))
       )
     const transfer = message?.file instanceof Uint8Array ? [message.file.buffer] : []
     worker.postMessage(message, transfer)
@@ -77,7 +78,7 @@ function readBatch(worker, message, signal) {
 export async function refreshSpines(file, jobs, signal, progress) {
   const signature = await file.slice(0, 16).text()
   if (signature !== 'SQLite format 3\0')
-    throw Error('Choose catalog.db from the LibraryCatalog folder in your Logos profile.')
+    throw Error(t('Choose catalog.db from the LibraryCatalog folder in your Logos profile.'))
   signal.throwIfAborted()
   const code = gunzipSync(Uint8Array.from(atob(FOLIO_REFRESH_WORKER), (c) => c.charCodeAt(0)))
   const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))
@@ -100,7 +101,7 @@ export async function refreshSpines(file, jobs, signal, progress) {
           await saveStrips(rows)
         } catch {
           throw Error(
-            'Couldn’t save more spines. Check browser storage permissions and free space, then try again.'
+            t('Couldn’t save more spines. Check browser storage permissions and free space, then try again.')
           )
         }
       }

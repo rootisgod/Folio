@@ -7,8 +7,12 @@ import { createServer } from 'node:http'
 import { basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateSpines } from './prototype/spines/validate.mjs'
+import { checkTranslations } from './scripts/check-translations.mjs'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 
+const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Expected a numeric Folio release version.')
+checkTranslations()
 await validateSpines()
 const pages = process.argv.includes('--pages')
 // The two app editions and the smaller standalone guide work offline.
@@ -73,12 +77,12 @@ function html({ data = '', entry = 'main', site } = {}) {
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%232b1e18' width='32' height='32' rx='7'/%3E%3Cpath fill='none' stroke='%23efca82' stroke-width='2' stroke-linejoin='round' d='M16 25Q11 21 5 21V8Q11 8 16 12Q21 8 27 8V21Q21 21 16 25V12'/%3E%3C/svg%3E">
 <meta name="description" content="Browse your Logos library on virtual bookshelves. Open an XML export in your desktop browser or download Folio to use offline.">`
     : '<meta name="robots" content="noindex,nofollow">'
-  return `<!doctype html><html lang="en-GB" data-profile="${profile}"${site ? ' data-hosted' : ''}>
+  return `<!doctype html><html lang="en-GB" data-profile="${profile}" data-version="${version}"${site ? ' data-hosted' : ''}>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">${meta}
 <script>${firstPaint}</script>
 <title>Folio · ${entry === 'main' ? 'Logos library' : 'Spine guide'}</title><style>${files[entry + '.css'].text}</style></head>
-<body><div id="root"><div class="loading">Opening Folio…</div></div>
+<body><div id="root"><div class="loading">Folio…</div></div>
 ${entry === 'main' ? `<script type="application/octet-stream" data-name="${data ? source : ''}" data-opening="${data ? opening : ''}" id="library">${data}</script>` : ''}
 <script>${script}</script><!-- ${licences.join('\n').replaceAll('--', '- -')} --></body></html>`
 }

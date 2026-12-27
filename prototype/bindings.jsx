@@ -1,3 +1,4 @@
+import { msg } from './languages.js'
 import { memo, createContext, useContext } from 'react'
 import { digest } from './catalogue.js'
 import { findStyle, palette, testamentOf, printedVolume } from './spines/registry.js'
@@ -62,16 +63,18 @@ export const SpinePhotos = createContext(new Map())
 export const BindingChoices = createContext({})
 export function availableStyles(book) {
   const kind = binding(book).kind
-  const options = { auto: 'Series design' }
-  if (kind === 'tyndale') Object.assign(options, { pattern: 'Patterned IVP', tyndaleBand: 'Colour panels' })
-  if (kind === 'bstWood') Object.assign(options, { bstWood: 'Walnut and gold', bstColour: 'Colour edition' })
-  if (kind === 'application') Object.assign(options, { niv: 'Parchment' })
+  const options = { auto: msg('Series design') }
+  if (kind === 'tyndale')
+    Object.assign(options, { pattern: msg('Patterned IVP'), tyndaleBand: msg('Colour panels') })
+  if (kind === 'bstWood')
+    Object.assign(options, { bstWood: msg('Walnut and gold'), bstColour: msg('Colour edition') })
+  if (kind === 'application') Object.assign(options, { niv: msg('Parchment') })
   return {
     ...options,
-    navy: 'Midnight cloth',
-    wine: 'Burgundy leather',
-    green: 'Green cloth',
-    sand: 'Ochre paperback',
+    navy: msg('Midnight cloth'),
+    wine: msg('Burgundy leather'),
+    green: msg('Green cloth'),
+    sand: msg('Ochre paperback'),
   }
 }
 function seriesChoice(book, choices) {
