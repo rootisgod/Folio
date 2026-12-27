@@ -14,6 +14,8 @@ Folio runs in a desktop browser. Both versions start with empty shelves. Your br
 2. **Export your books from Logos.** In the Logos desktop app, open **Library**, clear all filters and select all your books. Choose **⋮ → Print/Export → Spreadsheet (Excel, etc.)** and save the [XML spreadsheet](https://community.logos.com/forums/topic/202863/export-library-to-excel/). If you see a choice of formats, select **XML**. Folio needs a file ending in `.xml`.
 3. **Fill your shelves.** Drop the `.xml` file onto Folio and check the book count. Leave **Look up cover images** on to fetch a cover when you open a book’s details, or switch it off to keep book IDs on your computer while browsing. Choose **Open library**. Select a spine to see its details, then open the book in Logos on the web or desktop.
 
+**Seeing skipped rows?** Expand the warning in **Review import** to see the row numbers and reasons. Folio uses the Logos title or an abbreviated title when the main title is blank. If you’re updating your library, check the **removed** count before you confirm. Use **Choose another file** to go back without changing your library.
+
 Already have a `.folio` file? Choose **Restore a backup** on the welcome screen. After importing, you can open **Settings → Explore sample library** in a separate tab.
 
 The six books stacked on the left are your menu. The current view is gold. Open **Library sections** to see the nine sections and their book counts, or **Browse by** to explore Bible books, topics, themes, book types, series and authors. [**Refresh Spines**](#refresh-spines-for-your-whole-library), **Import library** and **Settings** are at the bottom of the sidebar.

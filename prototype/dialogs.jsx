@@ -470,6 +470,21 @@ function SampleEntry() {
   )
 }
 
+function SkippedRows({ rows }) {
+  const [open, setOpen] = useState(false)
+  if (!rows.length) return null
+  return (
+    <details className="import-skipped" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>{count(rows.length, 'row')} will be skipped</summary>
+      {open && (
+        <ul tabIndex={0} aria-label="Skipped rows">
+          {rows.map((issue, index) => <li key={index}>{issue}</li>)}
+        </ul>
+      )}
+    </details>
+  )
+}
+
 function CoverSetting({ checked, change, disabled }) {
   return (
     <div className="setting">
@@ -603,9 +618,10 @@ export function Importer({ close, initial }) {
             {preview.name}
           </div>
           <p>
-            {count(preview.records.length, 'resource')} in this export
-            {preview.duplicates ? ' · ' + qty(preview.duplicates) + ' duplicate IDs merged' : ''}.
+            {count(preview.records.length, 'resource')} ready to import
+            {preview.duplicates ? ' · ' + count(preview.duplicates, 'duplicate ID') + ' merged' : ''}.
           </p>
+          <SkippedRows rows={preview.skipped} />
           <div className="delta">
             {['added', 'updated', 'removed'].map((key) => (
               <div key={key}>

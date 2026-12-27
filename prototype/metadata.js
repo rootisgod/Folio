@@ -1,3 +1,6 @@
+// An imported ID must also survive a full backup and a shelf-only merge.
+export const isResourceId = (value) => typeof value === 'string' && /^[\w.-]+:[\w.:-]+$/.test(value)
+
 export const fold = (s) =>
   String(s)
     .normalize('NFKD')

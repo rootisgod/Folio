@@ -1,4 +1,5 @@
 import { gunzipSync } from 'fflate'
+import { isResourceId } from './metadata.js'
 import { shelfDefinitions } from './smart.js'
 import { profile } from './preferences.js'
 // Read only metadata. Imported values never become markup, URLs or executable rules.
@@ -18,6 +19,13 @@ const split = (raw) => [
       .filter(Boolean)
   ),
 ]
+
+function importIssue(id, title) {
+  if (!id) return title ? 'Missing resource ID' : 'Missing title and resource ID'
+  if (!isResourceId(id)) return 'Unrecognised resource ID'
+  if (!title) return 'Missing title'
+}
+
 export function parseLibrary(xml) {
   if (!xml.trim() || /<!DOCTYPE|<!ENTITY/i.test(xml))
     throw Error('Choose a Logos XML library export without document declarations or external entities.')
@@ -25,21 +33,25 @@ export function parseLibrary(xml) {
   if (all(doc, 'parsererror').length)
     throw Error('The file contains invalid XML. Export a fresh copy from Logos and try again.')
   const records = new Map()
+  const skipped = []
   let duplicates = 0
-  function add(r) {
-    const id = (r.resourceid || r.id || r.resid || '').trim()
-    const title = r.title || r.logostitle || r.displaytitle
-    if (!title && !id) return
-    if (!title || !/^[\w.-]+:[\w.:-]+$/.test(id))
-      throw Error(
-        'A resource is missing its title or valid Logos ID. Your current library is safe. Check the export and try again.'
-      )
+  function add(r, location) {
+    const id = r.resourceid || r.id || r.resid || ''
+    const short = r.abbreviatedtitle || r.logosabbreviatedtitle || r.shorttitle || ''
+    const title = r.title || r.logostitle || r.displaytitle || short
+    // An incomplete entry must not discard the other rows or overwrite a good
+    // copy of the same book. Never invent a resource ID from a title or file name.
+    const issue = importIssue(id, title)
+    if (issue) {
+      skipped.push([location, issue, title, id].filter(Boolean).join(' · '))
+      return
+    }
     if (records.has(id)) duplicates++
     records.set(id, {
       id,
       title,
       original: r.logostitle || title,
-      short: r.abbreviatedtitle || r.logosabbreviatedtitle || r.shorttitle || '',
+      short,
       type: r.resourcetype || r.type || 'Other',
       edition: r.edition || '',
       authors: split(r.authors || r.author),
@@ -59,9 +71,13 @@ export function parseLibrary(xml) {
     })
   }
   if (doc.documentElement.localName === 'Workbook') {
-    for (const sheet of all(doc, 'Worksheet')) {
+    for (const [index, sheet] of all(doc, 'Worksheet').entries()) {
+      const name = sheet.getAttributeNS(ss, 'Name') || 'Sheet ' + (index + 1)
+      let number = 0
       let headers
       for (const row of all(sheet, 'Row')) {
+        const rowIndex = Number(row.getAttributeNS(ss, 'Index'))
+        number = Number.isSafeInteger(rowIndex) && rowIndex > 0 ? rowIndex : number + 1
         let col = 0
         const values = []
         for (const cell of row.children) {
@@ -72,14 +88,16 @@ export function parseLibrary(xml) {
           values[col++] = text(cell.getElementsByTagNameNS('*', 'Data')[0])
         }
         if (!headers) {
-          if (values.some((v) => key(v) === 'resourceid')) headers = values.map(key)
+          if (values.some((v) => key(v) === 'resourceid'))
+            headers = values.map((label) => ({ label, field: key(label) }))
           continue
         }
+        if (!values.some(Boolean) || headers.every(({ label }, i) => !label || values[i] === label)) continue
         const rec = {}
-        headers.forEach((name, i) => {
-          if (name) rec[name] = values[i] || ''
+        headers.forEach(({ field }, i) => {
+          if (field && values[i]) rec[field] = values[i]
         })
-        add(rec)
+        add(rec, name + ', row ' + number)
       }
     }
   } else {
@@ -89,22 +107,29 @@ export function parseLibrary(xml) {
     const nodes = Array.from(doc.getElementsByTagName('*')).filter((n) =>
       /^(resource|record|book|item|libraryresource|libraryitem)$/i.test(n.localName)
     )
-    for (const node of nodes) {
+    for (const [index, node] of nodes.entries()) {
       const record = {}
-      for (const attr of node.attributes) record[key(attr.localName)] = attr.value
+      for (const attr of node.attributes) record[key(attr.localName)] = attr.value.trim()
       for (const field of node.children) {
         const k = key(field.localName)
-        const value = leaf(field) || field.getAttribute('name') || ''
+        const value = leaf(field) || field.getAttribute('name')?.trim() || ''
         record[k] = record[k] ? record[k] + '; ' + value : value
       }
-      if (record.title || record.logostitle || record.resourceid) add(record)
+      if (record.title || record.logostitle || record.displaytitle || record.resourceid || record.resid || record.id)
+        add(record, 'Record ' + (index + 1))
     }
   }
+  if (!records.size && skipped.length)
+    throw Error(
+      'No resources could be imported. ' +
+        skipped[0] +
+        '. Check the Resource ID and Title columns in your Logos export. Your library has not changed.'
+    )
   if (!records.size)
     throw Error(
       'No book records found. In the Logos Library use Print/Export → Spreadsheet (Excel, etc.) to create an XML file with Resource ID and Title columns.'
     )
-  return { records: [...records.values()], duplicates }
+  return { records: [...records.values()], duplicates, skipped }
 }
 export function decode(buffer) {
   const signature = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 2))
@@ -170,7 +195,12 @@ export async function startup() {
   const data = embedded.textContent.trim()
   if (!data) return { name: '', records: [], warning }
   const bytes = Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0))
-  return { ...parseLibrary(decode(gunzipSync(bytes))), name: example, warning }
+  const { records, skipped } = parseLibrary(decode(gunzipSync(bytes)))
+  if (skipped.length) {
+    const count = skipped.length === 1 ? '1 row' : skipped.length + ' rows'
+    warning = [warning, 'Skipped ' + count + ' in the embedded library. ' + skipped[0]].filter(Boolean).join(' ')
+  }
+  return { records, name: example, warning }
 }
 export async function commitLibrary({ name, records, arrivals }) {
   localStorage.setItem(profile + '-imported', '1')

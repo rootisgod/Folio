@@ -76,6 +76,101 @@ async function importBooks(page, records, replace = false) {
   await page.locator('dialog').waitFor({ state: 'detached' })
 }
 
+const sheet = (rows) => `<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="Books"><Table>
+    <Row><Cell><Data>Resource ID</Data></Cell><Cell><Data>Title</Data></Cell>
+      <Cell><Data>Logos Title</Data></Cell><Cell><Data>Abbreviated Title</Data></Cell></Row>
+    ${rows}
+  </Table></Worksheet></Workbook>`
+
+async function reviewXML(page, contents) {
+  await page.locator('input[accept*=".xml"]').setInputFiles({
+    name: 'Library.xml',
+    mimeType: 'application/xml',
+    buffer: Buffer.from(contents),
+  })
+  const form = page.locator('.welcome, dialog[aria-label="Import library"]')
+  await form.locator('.delta, [role="alert"]').first().waitFor()
+  return form
+}
+
+test('a single incomplete spreadsheet row cannot block the rest of a Logos export', async (t) => {
+  const page = await blank(t)
+  const review = await reviewXML(page, sheet(`
+    <Row><Cell><Data>LLS:ONE</Data></Cell><Cell><Data>First title</Data></Cell></Row>
+    <Row><Cell><Data>LLS:NO_TITLE</Data></Cell></Row>
+    <Row ss:Index="8"><Cell ss:Index="2"><Data>Missing identifier</Data></Cell></Row>
+    <Row><Cell><Data>not an id</Data></Cell><Cell><Data>Unknown identifier</Data></Cell></Row>
+    <Row/>
+    <Row><Cell><Data>Resource ID</Data></Cell><Cell><Data>Title</Data></Cell>
+      <Cell><Data>Logos Title</Data></Cell><Cell><Data>Abbreviated Title</Data></Cell></Row>
+    <Row><Cell><Data>LLS:TWO</Data></Cell><Cell ss:Index="3"><Data>Original title</Data></Cell></Row>
+    <Row><Cell><Data>LLS:THREE</Data></Cell><Cell ss:Index="4"><Data>Short title</Data></Cell></Row>
+    <Row><Cell><Data>LLS:ONE</Data></Cell><Cell><Data>Updated title</Data></Cell></Row>
+  `))
+  assert.deepEqual(await review.getByRole('alert').allTextContents(), [])
+  assert.match(await review.innerText(), /3 resources ready to import/)
+  assert.match(await review.innerText(), /1 duplicate ID merged/)
+  await review.getByText(/3 rows will be skipped/).click()
+  const issues = await review.getByRole('list', { name: 'Skipped rows' }).innerText()
+  assert.match(issues, /Books, row 3.*Missing title.*LLS:NO_TITLE/)
+  assert.match(issues, /Books, row 8.*Missing resource ID.*Missing identifier/)
+  assert.match(issues, /Books, row 9.*Unrecognised resource ID.*Unknown identifier/)
+  await button(page, 'Open library').click()
+  await heading(page, 'My library')
+  await page.reload()
+  await button(page, 'All books').click()
+  assert.deepEqual(await ids(page), ['LLS:ONE', 'LLS:THREE', 'LLS:TWO'])
+  for (const title of ['Updated title', 'Original title', 'Short title'])
+    assert.ok(await button(page, title).isVisible(), title)
+  await button(page, 'Import library').click()
+  const corrected = await reviewXML(page, sheet(`
+    <Row><Cell><Data>LLS:ONE</Data></Cell><Cell><Data>Updated title</Data></Cell></Row>
+    <Row><Cell><Data>LLS:TWO</Data></Cell><Cell><Data>Original title</Data></Cell></Row>
+    <Row><Cell><Data>LLS:THREE</Data></Cell><Cell ss:Index="4"><Data>Short title</Data></Cell></Row>
+    <Row><Cell><Data>LLS:NO_TITLE</Data></Cell><Cell><Data>Recovered book</Data></Cell></Row>
+  `))
+  assert.equal(await corrected.locator('details').count(), 0)
+  assert.equal(await corrected.locator('.delta strong').first().innerText(), '1')
+  await button(page, 'Replace library').click()
+  await button(page, '1 new arrival').click()
+  assert.deepEqual(await ids(page), ['LLS:NO_TITLE'])
+})
+
+test('failed and cancelled XML replacements leave the saved catalogue and Working Shelf intact', async (t) => {
+  const page = await blank(t)
+  await importBooks(page, books.slice(0, 2))
+  await page.locator('.spine[data-book="LLS:FIRST"]').first().press('w')
+  await button(page, 'Import library').click()
+  const bad = sheet('<Row><Cell><Data>LLS:BAD</Data></Cell></Row>')
+  for (const [input, message] of [
+    [bad, /No resources could be imported.*Books, row 2.*Missing title/i],
+    ['<library><book></library>', /invalid XML/],
+    ['<!DOCTYPE library><library/>', /external entities/],
+    [sheet(''), /Resource ID and Title/],
+  ]) {
+    const review = await reviewXML(page, input)
+    assert.match(await review.getByRole('alert').innerText(), message)
+    assert.equal(await button(page, 'Replace library').count(), 0)
+  }
+  const partial =
+    '<library><book id="LLS:FIRST"><title>Romans</title></book>' +
+    '<book id="bad id"><title>Letters of Paul</title></book><book id="LLS:FIRST"/></library>'
+  const review = await reviewXML(page, partial)
+  await review.getByText(/2 rows will be skipped/).click()
+  const issues = await review.getByRole('list', { name: 'Skipped rows' }).innerText()
+  assert.match(issues, /Record 2.*Unrecognised resource ID/)
+  assert.match(issues, /Record 3.*Missing title.*LLS:FIRST/)
+  assert.equal(await review.locator('.delta strong').last().innerText(), '1')
+  await button(page, 'Choose another file').click()
+  await button(page, 'Close').click()
+  await page.reload()
+  await button(page, 'All books').click()
+  assert.deepEqual(await ids(page), ['LLS:FIRST', 'LLS:SECOND'])
+  await page.getByRole('button', { name: /^Working Shelf\s*1$/ }).waitFor()
+})
+
 test('appearance follows the system until overridden, survives import and reload, and leaves books alone', async (t) => {
   const page = await blank(t)
   const expectTheme = (scheme) =>

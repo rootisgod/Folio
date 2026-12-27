@@ -92,8 +92,13 @@ test('Pages serves an empty library at a project path and keeps imports in this 
   await page.locator('.welcome input[accept*=".xml"]').setInputFiles({
     name: 'Private.xml',
     mimeType: 'application/xml',
-    buffer: Buffer.from('<library><book id="LLS:PRIVATE"><title>Local example</title></book></library>'),
+    buffer: Buffer.from(
+      '<library><book id="LLS:INCOMPLETE"/><book id="LLS:PRIVATE"><title>Local example</title></book></library>'
+    ),
   })
+  await page.getByText('1 row will be skipped').click()
+  const skipped = await page.getByRole('list', { name: 'Skipped rows' }).innerText()
+  assert.match(skipped, /Record 1.*Missing title.*LLS:INCOMPLETE/)
   await page.getByRole('button', { name: 'Open library' }).click()
   await page.locator('.spine').first().waitFor()
   await page.reload()

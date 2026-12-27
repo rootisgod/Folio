@@ -1550,6 +1550,7 @@ small,
 .welcome .error {
   color: var(--danger, #993c2c);
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
 .modal .notice {
   border-radius: 8px;
@@ -1603,6 +1604,34 @@ small,
   font-weight: 600;
   color: var(--pine);
   overflow-wrap: anywhere;
+}
+.import-skipped {
+  background: var(--notice, #fff3da);
+  color: var(--notice-ink, #704b25);
+  border: 1px solid var(--rule, #e4cca4);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.import-skipped summary {
+  padding: 11px 14px;
+  font-weight: 650;
+}
+.import-skipped ul {
+  list-style: none;
+  max-height: min(24vh, 180px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0 10px 10px;
+  padding: 0 4px;
+}
+.import-skipped li {
+  border-top: 1px solid var(--rule, #e4cca4);
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+}
+.import-skipped :focus-visible {
+  outline: 2px solid var(--focus, #95662b);
+  outline-offset: -2px;
 }
 .delta {
   display: grid;

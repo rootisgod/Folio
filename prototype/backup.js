@@ -1,5 +1,6 @@
 import { strToU8, strFromU8, unzipSync, zipSync } from 'fflate'
 import { colors, fold } from './catalogue.js'
+import { isResourceId as isId } from './metadata.js'
 import { validRule } from './smart.js'
 import { stripHeight } from './cover-sampler.js'
 
@@ -11,7 +12,6 @@ const maxBackup = 256 * MiB
 const maxMetadata = 96 * MiB
 const stripLength = Math.ceil((stripHeight * 4) / 3) * 4 // RGBA bytes encoded as base64
 const isString = (value) => typeof value === 'string'
-const isId = (value) => isString(value) && /^[\w.-]+:[\w.:-]+$/.test(value)
 const isList = (items, valid) => Array.isArray(items) && items.every(valid)
 const distinct = (items) => new Set(items).size === items.length
 const textFields = [
