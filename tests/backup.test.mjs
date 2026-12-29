@@ -65,6 +65,21 @@ test('one file carries the catalogue, Study Shelves, missing references, Working
   assert.ok(Number.isFinite(Date.parse(restored.savedAt)))
 })
 
+test('syntax graph IDs survive full and shelves-only backups without accepting arbitrary bare IDs', async () => {
+  const ids = ['CSGNT', 'CSGNTSBL', 'afsyntaxgraphs', 'LexhamSGNTGraph', 'LEXHAMSGNTGRAPHSBL']
+  const records = ids.map((id) => ({ ...library.records[0], id, lastUpdated: '2026' }))
+  const shelves = { ...workspace, desk: ids, projects: [{ ...workspace.projects[0], ids }] }
+  const setup = await readBackup(await createBackup({ ...library, records }, shelves, []))
+  assert.deepEqual(setup.library.records, records)
+  assert.deepEqual(setup.workspace, shelves)
+  const merged = await previewRooms(createRoomsBackup(shelves), { projects: [], desk: [] })
+  assert.deepEqual(merged.projects[0].ids, ids)
+  assert.deepEqual(merged.desk, ids)
+  for (const id of ['unknown', 'constructor', 'CSGNTSBL.lbxclv', 'afsyntaxgraphs/other']) {
+    await assert.rejects(createBackup(library, { ...workspace, desk: [id] }, []))
+  }
+})
+
 test('cover lookup and estimated spine preferences are independent and optional for older backups', async () => {
   for (const choices of [workspace, { ...workspace, covers: false, coverSpines: true }]) {
     const file = await createBackup(library, choices, [])

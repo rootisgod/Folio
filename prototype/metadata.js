@@ -1,5 +1,8 @@
-// An imported ID must also survive a full backup and a shelf-only merge.
-export const isResourceId = (value) => typeof value === 'string' && /^[\w.-]+:[\w.:-]+$/.test(value)
+// Logos exports these clause visualizations without a namespace. Keep the original ID
+// distinct from the corresponding DB:SYNTAX-… dataset through imports and backups.
+const clauseVisualizationId = /^(?:CSGNT(?:SBL)?|afsyntaxgraphs|LEXHAMSGNTGRAPH(?:SBL)?)$/i
+export const isResourceId = (value) =>
+  typeof value === 'string' && (/^[\w.-]+:[\w.:-]+$/.test(value) || clauseVisualizationId.test(value))
 
 export const fold = (s) =>
   String(s)

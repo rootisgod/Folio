@@ -151,6 +151,32 @@ function worksheet(headers, ...rows) {
     '</Table></Worksheet>'
 }
 
+test('Logos syntax graphs keep their unprefixed IDs alongside books and syntax databases', async (t) => {
+  const page = await blank(t)
+  const graphs = [
+    ['CSGNTSBL', 'Cascadia Syntax Graphs of the New Testament: SBL Edition'],
+    ['afsyntaxgraphs', 'The Hebrew Bible: Andersen–Forbes Phrase Marker Analysis'],
+    ['LEXHAMSGNTGRAPHSBL', 'The Lexham Syntactic Greek New Testament, SBL Edition: Sentence Analysis'],
+  ]
+  const rows = [...graphs, ['DB:SYNTAX-CSGNTSBL', 'Cascadia dataset'], ['LLS:ONE', 'Romans']]
+  const workbook = '<Workbook>' + worksheet(['Resource ID', 'Title'], ...rows) + '</Workbook>'
+  const review = await reviewXML(page, workbook)
+  assert.match(await review.innerText(), /5 resources ready to import/)
+  assert.equal(await review.locator('details').count(), 0)
+  await button(page, 'Open library').click()
+  await heading(page, 'My library')
+  await page.reload()
+  await button(page, 'All books').click()
+  assert.deepEqual(await ids(page), rows.map(([id]) => id).sort())
+  for (const [id] of graphs) {
+    await page.locator('.spine[data-book="' + id + '"]').click()
+    const link = (name) => page.getByRole('link', { name, exact: true }).getAttribute('href')
+    assert.equal(await link('Logos web'), 'https://app.logos.com/books/' + id)
+    assert.equal(await link('Open in Logos'), 'logosres:' + id.toLowerCase())
+    await button(page, 'Close').click()
+  }
+})
+
 test('German resource types appear in Commentaries after reloading a saved library', async (t) => {
   const page = await blank(t)
   await importBooks(page, [
