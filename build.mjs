@@ -37,6 +37,9 @@ const worker = await build({
   define: { 'import.meta.url': 'self.location.href' },
 })
 const refreshWorker = gzipSync(worker.outputFiles[0].contents).toString('base64')
+const coverWorker = (pages || server)
+  ? (await build({ ...options, entryPoints: ['prototype/cover-worker.js'] })).outputFiles[0].text
+  : null
 const firstPaint = (await build({ ...options, entryPoints: ['prototype/first-paint.js'] })).outputFiles[0]
   .text
 const scriptHash = (text) => "'sha256-" + createHash('sha256').update(text).digest('base64') + "'"
@@ -83,7 +86,7 @@ function html({ mode, files }, { data = '', entry = 'main' } = {}) {
       : 'folio-spine-guide'
   const meta =
     site || remote
-      ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none';${remote ? " connect-src 'self';" : ''} base-uri 'none'; form-action 'none'; script-src ${scriptHash(firstPaint)} ${scriptHash(script)} 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://covers.logoscdn.com">
+      ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none';${remote ? " connect-src 'self';" : ''} base-uri 'none'; form-action 'none'; script-src ${scriptHash(firstPaint)} ${scriptHash(script)} 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://covers.logoscdn.com">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%232b1e18' width='32' height='32' rx='7'/%3E%3Cpath fill='none' stroke='%23efca82' stroke-width='2' stroke-linejoin='round' d='M16 25Q11 21 5 21V8Q11 8 16 12Q21 8 27 8V21Q21 21 16 25V12'/%3E%3C/svg%3E">
 <meta name="description" content="Browse your Logos library on virtual bookshelves. Open an XML export in your desktop browser or download Folio to use offline.">`
       : '<meta name="robots" content="noindex,nofollow">'
@@ -116,7 +119,7 @@ function blankZip(blank) {
 const app = await bundle(server ? 'server' : 'offline')
 const blank = checkBlank(html(app))
 if (server) {
-  await packageServer(blank, version)
+  await packageServer(blank, version, coverWorker)
 } else if (pages) {
   // Build both public copies from source without even opening the personal catalogue.
   // The website fetches shelf artwork only when it is first displayed.
@@ -124,6 +127,7 @@ if (server) {
   const files = new Map([
     ['.nojekyll', ''],
     ['Folio.zip', blankZip(blank)],
+    ['folio-covers.js', coverWorker],
     ['rooms.png', site.files['rooms.png'].contents],
     ['shelf.png', site.files['shelf.png'].contents],
     ['index.html', checkBlank(html(site))],

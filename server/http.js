@@ -106,9 +106,9 @@ async function api(req, res, url, db, version) {
   return json(req, res, await update(req, path, db, expected))
 }
 
-// The server serves exactly one blank application and its private API. Never
+// Serve the blank application, its cover worker and its private API. Never
 // resolve a URL to a filesystem path, including within the data directory.
-export function createFolioServer(config, db, page, version) {
+export function createFolioServer(config, db, page, version, coverWorker) {
   const authorised = authentication(config.password)
   const zipped = gzipSync(page)
   async function handle(req, res) {
@@ -133,6 +133,10 @@ export function createFolioServer(config, db, page, version) {
     if (!authorised(req.headers.authorization)) {
       res.setHeader('WWW-Authenticate', 'Basic realm="Folio", charset="UTF-8"')
       throw new HttpError(401)
+    }
+    if (coverWorker && url.pathname === '/folio-covers.js' && ['GET', 'HEAD'].includes(req.method)) {
+      res.setHeader('Content-Type', 'text/javascript; charset=utf-8')
+      return res.end(coverWorker)
     }
     if (url.pathname === '/' && ['GET', 'HEAD'].includes(req.method)) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8')

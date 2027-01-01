@@ -4,6 +4,8 @@ Can a reader recognise a familiar set at a glance, discover nearby books, and ga
 
 Use one full Logos library XML export. Keep the library and personal workspace in the desktop browser. The December 2026 example is a SpreadsheetML workbook with 1,693 unique resources. Preserve resource IDs, custom titles, subjects, tags, languages, book types, series and licence status. A subsequent full export replaces the catalogue by ID. Show changes before replacement and retain saved choices and shelf membership.
 
+Keep namespaced identifiers, bare resource codes and braced timeline GUIDs intact in the catalogue, saved lists, artwork, server and backups. Desktop links remove only a leading `LLS:` and lowercase the remaining identifier, including any braces. Never synthesise a namespace.
+
 Open on a visual library overview. Folio groups books into nine automatic library sections. A reader can name a Study Shelf and choose its contents. Books can appear in several sections and on several shelves. Views include all books, biblical books, topics, themes, book types and series. Filters narrow a view by author, publisher, language and tags. Search the whole library, show matching spines and let the reader locate a match in context.
 
 Render individual spines with distinct series, publisher and edition cues. Keep their appearance consistent across sections and shelves. Moving the pointer or keyboard focus between spines updates one shared title preview immediately. Each button stays under the pointer while its artwork lifts. Prefer natural volume and biblical order. Use local metadata for related books and explain the connection. A reader can inspect a book, open it in Logos desktop or on the web, gather it on the Working Shelf or put it on one or more Study Shelves.
@@ -41,6 +43,8 @@ The December export produces 29 non-empty discoveries covering all 1,693 resourc
 The shelf, searchable guide and printable A4 reference share the same design data. Retain records for books outside the current export. Match specific series names, aliases and individual works. Respect saved personal choices and per-book photos. Use plum for Tyndale Old Testament volumes and forest green for the New Testament. Keep the patterned IVP edition available in Spine artwork.
 
 For new setups, offer automatic cover lookup when inspecting one Logos book. Respect saved preferences and let the reader switch it off before import. Keep browsing, hover, multiselect and the sample library free of cover requests. Cancel brief visits, space new requests at least two seconds apart and reuse recent successes and failures.
+
+Where supported, remember up to 16 recent covers per browser for seven days. Replay locally without background requests to Logos. Keep a clear action in Settings. In the browser editions, allow a reader to keep or remove a small front-cover preview from a chosen file, even offline. Keep these previews separate from saved spine photographs, shared server data and backups.
 
 When a cover loads, estimate its main colour bands across the jacket as a temporary background for a generic spine. Reduce interference from trim, shadows and lettering. Keep the existing layout and adapt the ink to the light and dark parts of the jacket. Protect recognised books and series, manually chosen designs and photos. Show which spine is in use under the cover.
 

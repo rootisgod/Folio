@@ -2073,6 +2073,8 @@ small,
   height: 100%;
   object-fit: fill;
   border-radius: inherit;
+}
+.spine-photo {
   pointer-events: none;
 }
 .cover img {
@@ -2581,6 +2583,20 @@ small,
   font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.cover-file summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.cover-file[open] {
+  flex-basis: 100%;
+  padding-block: 6px;
+}
+.cover-file p {
+  margin: 6px 0;
+}
+.cover-file .text-btn + .text-btn {
+  margin-inline-start: 14px;
 }
 
 .crumbs .previous {

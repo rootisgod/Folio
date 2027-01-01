@@ -211,22 +211,74 @@ const spineLabels = {
   photo: msg('Your spine photo'),
 }
 
-function coverCaption(image, source, strip) {
+function CoverFile({ id, saved, change, image }) {
+  const input = useRef()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function apply(file) {
+    setBusy(true)
+    setError('')
+    try {
+      await change(id, file)
+    } catch (e) {
+      setError(e.name === 'Error' ? e.message : t('Unable to save this image. Check browser storage.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <details className="cover-file">
+      <summary>{saved ? t('Saved cover') : t('Keep a cover')}</summary>
+      {image && !saved && (
+        <p>{t('To keep the cover shown above, right-click it and save the image first.')}</p>
+      )}
+      <p>
+        {t('Choose a front cover from your computer. This browser keeps a small copy. Backups exclude it.')}
+      </p>
+      <input
+        type="file"
+        hidden
+        ref={input}
+        aria-label={t('Choose cover file')}
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(event) => {
+          const file = event.target.files[0]
+          if (file) apply(file)
+          event.target.value = ''
+        }}
+      />
+      <button className="text-btn" disabled={busy} onClick={() => input.current.click()}>
+        {t('Choose cover file')}
+      </button>
+      {saved && (
+        <button className="text-btn" disabled={busy} onClick={() => apply(null)}>
+          {t('Remove saved cover')}
+        </button>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </details>
+  )
+}
+
+function coverCaption(image, source, strip, file) {
   if (image === undefined) return t('Looking up cover…')
   const spine =
     t(spineLabels[source]) ||
-    (strip?.colours ? t('Saved local spine') : strip ? t('Estimated spine') : t('Illustrated spine'))
-  return (image ? t('Logos cover') : t('Cover unavailable')) + ' · ' + spine
+    (strip?.digest ? t('Saved local spine') : strip ? t('Estimated spine') : t('Illustrated spine'))
+  const cover = file ? t('Saved cover') : t('Logos cover')
+  return (image ? cover : t('Cover unavailable')) + ' · ' + spine
 }
 
 function BookPreview({ book, children }) {
   const { workspace, sample, coverSession } = useLibrary()
   const { source, strip } = useSpineSource(book)
-  const { lookup, update } = coverSession
+  const { lookup, update, changeFile } = coverSession
+  const file = coverSession.files.get(book.id)?.file
   const { available, requested, image, request } = useBookCover(
     sample ? '' : book.id,
     lookup,
-    workspace.covers
+    workspace.covers,
+    file
   )
   // Keep dragging local to the preview. Only Apply changes the shelf.
   const [draft, setDraft] = useState(null)
@@ -281,7 +333,7 @@ function BookPreview({ book, children }) {
         </div>
         {children}
       </div>
-      {(available || (saved && !source)) && (
+      {(available || changeFile || (saved && !source)) && (
         <div className="cover-status">
           {adjusting ? (
             <>
@@ -320,7 +372,7 @@ function BookPreview({ book, children }) {
                   )}
                 </>
               ) : (
-                <span role="status">{coverCaption(image, source, strip)}</span>
+                <span role="status">{coverCaption(image, source, strip, file)}</span>
               )}
               {strip && image && (
                 <button
@@ -351,6 +403,7 @@ function BookPreview({ book, children }) {
                       : t('Use cover colours')}
                 </button>
               )}
+              {changeFile && <CoverFile id={book.id} saved={!!file} change={changeFile} image={image} />}
             </>
           )}
         </div>

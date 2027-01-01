@@ -211,9 +211,12 @@ export const hosted = document.documentElement.hasAttribute('data-hosted')
 export function spineURLs(rows) {
   return new Map(rows.map(({ id, file }) => [id, URL.createObjectURL(file)]))
 }
-export async function checkSpine(file) {
+export function checkImageFile(file) {
   if (!['image/jpeg', 'image/webp', 'image/png'].includes(file.type) || file.size > maxPhoto)
     throw Error(t('Use a PNG, JPEG or WebP image under 8 MB.'))
+}
+export async function checkSpine(file) {
+  checkImageFile(file)
   const photo = new Image()
   photo.src = URL.createObjectURL(file)
   try {

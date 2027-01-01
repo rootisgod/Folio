@@ -64,6 +64,12 @@ The visible edge of a book on a **Shelf**, with the design cues that distinguish
 **Spine design**\
 A reusable pattern of colours, lettering, markings and proportions for a **Series** or an individual work. A reader can override the design for a single **Resource** with a personal photograph.
 
+**Recent covers**\
+Front covers that a browser remembers temporarily after the reader opens a **Resource**. Clearing recent covers leaves **Saved covers**, **Saved spine colours** and personal spine photographs intact.
+
+**Saved cover**\
+A small front cover preview that the reader chooses from an image file. It stays in this browser and is excluded from backups.
+
 **Saved spine colours**\
 Colour bands that Folio estimates from a local front cover during **Refresh Spines**. They follow a **Resource** across shelves and library updates. A recognised **Spine design**, a reader’s series choice or a personal photograph takes priority.
 

@@ -16,7 +16,7 @@ function start() {
   process.umask(0o077)
   mkdirSync(config.data, { recursive: true })
   const db = openLibrary(join(config.data, 'folio.db'))
-  const server = createFolioServer(config, db, page, release.version)
+  const server = createFolioServer(config, db, page, release.version, FOLIO_COVER_WORKER)
   server.once('error', (error) => {
     db.close()
     console.error(

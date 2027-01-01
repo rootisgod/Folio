@@ -91,6 +91,8 @@ Other visible tabs check for changes every five seconds and when you return to t
 
 The browser parses your XML and sends the catalogue data, including tags and ratings, to your server. **Refresh Spines** reads the Logos database locally and sends resource IDs, cover fingerprints and colour strips. Uploaded spine photos are stored on your server. Online cover lookup still sends an individual resource ID directly to Logos when enabled.
 
+On HTTPS or localhost a supported browser can keep up to 16 recent Logos covers for seven days. The cover cache is private to that browser profile. It stays out of SQLite and backups. Use **Settings → Clear recent covers** on each device to remove these previews. For a reverse proxy, serve `/folio-covers.js` from Folio alongside the application. If the browser blocks the worker, individual lookups still work for the current session.
+
 ## Update or troubleshoot
 
 - **Before an update**, download a full backup. For Node, stop the server, replace the application files with the new ZIP contents and keep `data/`, `.env` and your certificates. For Docker, retain the same Compose project and volume, replace the distribution files and run `docker compose up -d --build`. Reload open tabs.

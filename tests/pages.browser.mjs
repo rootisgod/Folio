@@ -17,6 +17,7 @@ test('Pages serves an empty library at a project path and keeps imports in this 
   assert.deepEqual((await readdir(site)).sort(), [
     '.nojekyll',
     'Folio.zip',
+    'folio-covers.js',
     'index.html',
     'rooms.png',
     'shelf.png',
@@ -58,6 +59,7 @@ test('Pages serves an empty library at a project path and keeps imports in this 
   // Serve only the exact public paths. Even a query string on a request would send data.
   const assets = new Map([
     ['/Folio/', ['text/html; charset=utf-8', web]],
+    ['/Folio/folio-covers.js', ['text/javascript; charset=utf-8', await read('folio-covers.js')]],
     ['/Folio/rooms.png', ['image/png', await read('rooms.png')]],
     ['/Folio/shelf.png', ['image/png', await read('shelf.png')]],
     ['/Folio/Folio.zip', ['application/zip', zip]],
@@ -146,8 +148,108 @@ test('Pages serves an empty library at a project path and keeps imports in this 
   assert.equal(await page.locator('.spine').getAttribute('data-book'), 'LLS:PRIVATE')
   await page.getByRole('button', { name: /^Working Shelf\s*0$/ }).waitFor()
   assert.ok(requests.includes('/Folio/shelf.png'))
-  assert.deepEqual(unexpected, [])
   const visitor = await browser.newPage()
   await visitor.goto(base)
   await visitor.locator('.welcome').waitFor({ timeout: 5000 })
+  await t.test('a hosted cover survives reopening without a second lookup or a library-wide download', (t) =>
+    checkRecentCovers(t, browser, base)
+  )
+  assert.deepEqual(unexpected, [])
 })
+
+async function checkRecentCovers(t, browser, base) {
+  const unexpected = []
+  const page = await browser.newPage()
+  t.after(() => page.close())
+  page.setDefaultTimeout(5500)
+  const lookups = []
+  page.on('pageerror', (error) => unexpected.push(error.message))
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'onLine', { value: true })
+  })
+  await page.context().route('https://covers.logoscdn.com/**', (route) => {
+    lookups.push([route.request().url(), route.request().headers().referer])
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect width="80" height="120" fill="#503875"/></svg>',
+    })
+  })
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const first = page.locator('.spine[data-book="LLS:ONE"]')
+  const second = page.locator('.spine[data-book="LLS:TWO"]')
+  await page.goto(base)
+  await page.locator('.welcome input[accept*=".xml"]').setInputFiles({
+    name: 'Example.xml',
+    mimeType: 'application/xml',
+    buffer: Buffer.from(
+      '<library><book id="LLS:ONE"><title>First</title></book><book id="LLS:TWO"><title>Second</title></book></library>'
+    ),
+  })
+  await button('Open library').click()
+  await first.waitFor()
+  assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0)
+  // Simulate a full cache without making sixteen lookups. An expired entry
+  // should disappear even if it was inserted more recently than the others.
+  const name = 'folio-covers-v1:' + base
+  await page.evaluate(async (name) => {
+    const cache = await caches.open(name)
+    for (let i = 0; i <= 16; i++) {
+      const url = new URL('folio-cover/' + crypto.randomUUID(), location.href)
+      url.searchParams.set('key', 'old' + i)
+      url.searchParams.set('at', i === 16 ? Date.now() - 8 * 86400000 : Date.now())
+      await cache.put(url, new Response('unused'))
+    }
+  }, name)
+  const saved = () => page.evaluate(async (name) => {
+    const cache = await caches.open(name)
+    return (await cache.keys()).map((request) => new URL(request.url).searchParams.get('key'))
+  }, name)
+  await first.click()
+  await page.locator('.preview .cover img').waitFor()
+  await first.locator('.cover-strip').waitFor()
+  assert.deepEqual(await saved(), [...Array.from({ length: 15 }, (_, i) => 'old' + (i + 1)), 'lls_one'])
+  await button('Close').click()
+  await page.reload()
+  await first.locator('.cover-strip').waitFor()
+  assert.equal(await second.locator('.cover-strip').count(), 0)
+  await first.click()
+  const preview = page.locator('.preview .cover img')
+  await preview.waitFor()
+  assert.match(await preview.getAttribute('src'), /\/Folio\/folio-cover\/[\da-f-]+$/)
+  await button('Close').click()
+  await button('Settings').click()
+  await page.getByLabel('Look up cover images').uncheck()
+  await button('Done').click()
+  await page.reload()
+  await first.click()
+  await button('Look up cover on Logos').waitFor()
+  assert.equal(await preview.count(), 0)
+  assert.equal(await first.locator('.cover-strip').count(), 0)
+  await button('Close').click()
+  // A cover deliberately kept from a file is separate from the online cache.
+  await second.click()
+  await page.locator('.cover-file summary').click()
+  const png = await page.evaluate(() => document.createElement('canvas').toDataURL().split(',')[1])
+  await page.locator('.cover-file input').setInputFiles({
+    name: 'front.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(png, 'base64'),
+  })
+  await preview.waitFor()
+  await button('Close').click()
+  await button('Settings').click()
+  await page.getByLabel('Look up cover images').check()
+  await first.locator('.cover-strip').waitFor()
+  await button('Clear recent covers').click()
+  await page.getByText('Recent covers cleared.').waitFor()
+  await button('Done').click()
+  await page.reload()
+  await second.locator('.cover-strip').waitFor()
+  await second.click()
+  await preview.waitFor()
+  assert.match(await preview.getAttribute('src'), /^blob:/)
+  assert.equal(await first.locator('.cover-strip').count(), 0)
+  assert.deepEqual(await saved(), [])
+  assert.deepEqual(lookups, [['https://covers.logoscdn.com/lls_one/cover.jpg', undefined]])
+  assert.deepEqual(unexpected, [])
+}

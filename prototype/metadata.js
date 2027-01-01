@@ -1,8 +1,17 @@
-// Logos exports these clause visualizations without a namespace. Keep the original ID
-// distinct from the corresponding DB:SYNTAX-… dataset through imports and backups.
-const clauseVisualizationId = /^(?:CSGNT(?:SBL)?|afsyntaxgraphs|LEXHAMSGNTGRAPH(?:SBL)?)$/i
-export const isResourceId = (value) =>
-  typeof value === 'string' && (/^[\w.-]+:[\w.:-]+$/.test(value) || clauseVisualizationId.test(value))
+// Keep the exported ID intact. Logos uses namespaced IDs, bare codes and braced
+// timeline GUIDs. XML, both backup formats and Folio Server share this check.
+const timelineId = /^(?:[\w.-]+:)?\{[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}\}$/i
+export function isResourceId(value) {
+  if (typeof value !== 'string') return false
+  if (timelineId.test(value) || /^[\w.-]+:[\w.:-]+$/.test(value)) return true
+  // A bare code can also be a lookup key. Exclude inherited names and Logos filenames.
+  return (
+    /^[\w.-]+$/.test(value) &&
+    /[a-z\d]/i.test(value) &&
+    !Object.hasOwn(Object.prototype, value) &&
+    !/\.(?:lbxclv|lbxlls|lbxtml|logos4)$/i.test(value)
+  )
+}
 
 export const fold = (s) =>
   String(s)

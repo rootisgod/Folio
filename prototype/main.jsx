@@ -137,7 +137,25 @@ function Library({ initial, sample, startSample, exitSample }) {
   const workspace = { ...saved, projects }
   const [savedStrips, setSavedStrips] = useState(() => stripMap(initial.artwork?.strips || []))
   const [artworkReady, setArtworkReady] = useState(initial.artwork ? true : null)
-  const coverSession = useCoverSession(workspace.coverSpines, savedStrips)
+  const [coverFiles, setCoverFiles] = useState(new Map())
+  const coverSession = useCoverSession({
+    automatic: workspace.coverSpines,
+    online: workspace.covers,
+    saved: savedStrips,
+    books: lib.books,
+    remember: !sample && (hosted || serverMode) && 'serviceWorker' in navigator && 'caches' in window,
+    files: coverFiles,
+    saveFile: !sample && !serverMode && artworkReady ? changeCover : null,
+  })
+  async function changeCover(id, file) {
+    const row = await storage.storeCover(id, file)
+    setCoverFiles((current) => {
+      const next = new Map(current)
+      if (row) next.set(id, row)
+      else next.delete(id)
+      return next
+    })
+  }
   function addStrips(rows) {
     if (rows.length) setSavedStrips((previous) => new Map([...previous, ...stripMap(rows)]))
   }
@@ -151,12 +169,13 @@ function Library({ initial, sample, startSample, exitSample }) {
     let active = true
     storage
       .readArtwork()
-      .then(({ photos, strips }) => {
+      .then(({ photos, strips, covers }) => {
         if (!active) {
           for (const url of photos.values()) URL.revokeObjectURL(url)
           return
         }
         setPhotos(photos)
+        setCoverFiles(covers)
         setSavedStrips(stripMap(strips))
         setArtworkReady(true)
       })

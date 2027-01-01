@@ -2,7 +2,8 @@ import { count, t } from './i18n.js'
 import { gunzipSync } from 'fflate'
 import { shelfDefinitions } from './smart.js'
 import { profile } from './preferences.js'
-import { parseLibrary, decode, spineURLs } from './imports.js'
+import { parseLibrary, decode, spineURLs, checkImageFile } from './imports.js'
+import { sampleCover, stripHeight } from './cover-sampler.js'
 import { createBackup } from './backup.js'
 
 async function transaction(buckets, write, action) {
@@ -98,6 +99,40 @@ async function storeSpine(id, file) {
   await storage('artwork', true, (store) => (file ? store.put({ id, file }, id) : store.delete(id)))
 }
 
+// Reader-selected front covers stay on this device, outside the backup and
+// spine-photo stores. Keep a small preview and its colours, never the source file.
+async function frontCover(id, file) {
+  checkImageFile(file)
+  const bitmap = await createImageBitmap(file).catch(() => null)
+  if (!bitmap || bitmap.width <= 10 || bitmap.height <= 10) {
+    bitmap?.close()
+    throw Error(t('Choose a readable front cover image.'))
+  }
+  const canvas = document.createElement('canvas')
+  const scale = Math.min(1, 480 / bitmap.width, 720 / bitmap.height)
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+  try {
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#f8f6f0'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  } finally {
+    bitmap.close()
+  }
+  const preview = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9))
+  const strip = sampleCover(canvas)
+  if (!preview || !strip) throw Error(t('Unable to save this image. Check browser storage.'))
+  const pixels = strip.canvas.getContext('2d').getImageData(0, 0, 1, stripHeight).data
+  return { id, file: preview, colours: btoa(String.fromCharCode(...pixels)), position: null }
+}
+async function storeCover(id, file) {
+  const row = file && (await frontCover(id, file))
+  const key = 'cover:' + id
+  await storage('catalogue', true, (store) => (row ? store.put(row, key) : store.delete(key)))
+  return row
+}
+
 // Keep the current profile until the new catalogue and every photo have been written.
 // If browser settings cannot be saved, abort both IndexedDB stores together.
 async function restoreSetup({ library, workspace, artwork, strips = [] }) {
@@ -139,8 +174,12 @@ function saveWorkspace(workspace) {
 }
 
 async function readArtwork() {
-  const [rows, strips] = await Promise.all([getArtwork(), getSavedStrips()])
-  return { photos: spineURLs(rows), strips }
+  const [rows, strips, covers] = await Promise.all([
+    getArtwork(),
+    getSavedStrips(),
+    storage('catalogue', false, (store) => store.getAll(IDBKeyRange.bound('cover:', 'cover:\uffff'))),
+  ])
+  return { photos: spineURLs(rows), strips, covers: new Map(covers.map((cover) => [cover.id, cover])) }
 }
 
 async function backup(data, workspace) {
@@ -153,6 +192,7 @@ export const browserStorage = {
   commitLibrary,
   readArtwork,
   storeSpine,
+  storeCover,
   saveStrips,
   restoreSetup,
   backup,

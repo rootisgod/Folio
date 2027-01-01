@@ -730,8 +730,34 @@ export function Importer({ close, initial }) {
   )
 }
 
+function RecentCovers({ clear }) {
+  const [status, setStatus] = useState('')
+  async function empty() {
+    setStatus('busy')
+    try {
+      await clear()
+      setStatus('cleared')
+    } catch {
+      setStatus('error')
+    }
+  }
+  return (
+    <div className="setting">
+      <div>
+        <b>{t('Recent covers')}</b>
+        <small>{t('This browser can keep up to 16 Logos covers for seven days. Backups exclude them.')}</small>
+        {status === 'cleared' && <small role="status">{t('Recent covers cleared.')}</small>}
+        {status === 'error' && <small role="alert">{t('Couldn’t clear recent covers. Check browser storage.')}</small>}
+      </div>
+      <button className="btn light" onClick={empty} disabled={status === 'busy' || status === 'cleared'}>
+        {t('Clear recent covers')}
+      </button>
+    </div>
+  )
+}
+
 function Preferences({ close }) {
-  const { workspace, modify, data, variant, setDesign, serverStatus } = useLibrary()
+  const { workspace, modify, data, variant, setDesign, serverStatus, coverSession } = useLibrary()
   const [backup, setBackup] = useState(null)
   if (backup) return <ReviewBackup backup={backup} cancel={() => setBackup(null)} />
   return (
@@ -771,12 +797,13 @@ function Preferences({ close }) {
         </select>
       </div>
       <CoverSetting checked={workspace.covers} change={(covers) => modify({ covers })} />
+      {coverSession.clearCache && <RecentCovers clear={coverSession.clearCache} />}
       <div className="setting">
         <label htmlFor="cover-spines">
           {t('Use cover colours for unknown spines')}
           <small>
             {t(
-              'Estimate colours from online covers for this session. Saved local colours, known designs and photos stay intact.'
+              'Estimate colours from covers. Saved local colours, known designs and photos stay intact.'
             )}
           </small>
         </label>

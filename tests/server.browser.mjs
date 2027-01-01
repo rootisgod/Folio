@@ -139,6 +139,45 @@ test('the advanced ZIP is blank, includes only the launchers and runtime, and le
   )
 })
 
+test('the packaged server restores recent covers only in the browser that requested them', async (t) => {
+  const url = await serve(t)
+  const page = await browser.newPage({ httpCredentials: { username: 'folio', password } })
+  t.after(() => page.close())
+  page.setDefaultTimeout(8000)
+  const lookups = []
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'onLine', { value: true })
+  })
+  await page.context().route('https://covers.logoscdn.com/**', (route) => {
+    lookups.push(route.request().url())
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect width="80" height="120" fill="green"/></svg>',
+    })
+  })
+  await page.goto(url)
+  await page.locator('input[accept*=".xml"]').setInputFiles(fixture())
+  await button(page, 'Open library').click()
+  const first = spine(page, 'ONE')
+  await first.click()
+  await page.locator('.preview .cover img').waitFor()
+  await button(page, 'Close').click()
+  await page.reload()
+  await first.locator('.cover-strip').waitFor()
+  await first.click()
+  await page.locator('.preview .cover img').waitFor()
+  assert.equal(await page.locator('.cover-file').count(), 0)
+  await button(page, 'Close').click()
+  const other = await open(t, url)
+  await spine(other, 'ONE').waitFor()
+  assert.equal(await other.locator('.cover-strip').count(), 0)
+  await button(other, 'Settings').click()
+  const setup = await readBackup(new Blob([(await download(other)).buffer]))
+  assert.deepEqual(setup.artwork, [])
+  assert.deepEqual(setup.strips, [])
+  assert.deepEqual(lookups, ['https://covers.logoscdn.com/lls_one/cover.jpg'])
+})
+
 test('two browsers share edits, photos, locally sampled strips, smart matches and new books through the packaged server', async (t) => {
   const url = await serve(t)
   const a = await open(t, url)
@@ -237,9 +276,13 @@ test('two browsers share edits, photos, locally sampled strips, smart matches an
   await local.reload()
   await button(local, 'Settings').click()
   const portable = await download(local)
+  const fromBrowser = await readBackup(new Blob([portable.buffer]))
+  assert.deepEqual(fromBrowser.workspace.desk, backup.workspace.desk)
   const fresh = await open(t, await serve(t))
   await fresh.locator('input[accept=".folio"]').setInputFiles(portable)
+  const restored = fresh.waitForResponse((response) => new URL(response.url()).pathname === '/api/restore')
   await button(fresh, 'Restore setup').click()
+  assert.equal((await restored).status(), 200)
   await working(fresh, 1)
   await fresh.reload()
   await button(fresh, 'All books').click()

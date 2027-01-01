@@ -107,6 +107,30 @@ test('SQLite survives reopening, including new arrivals, shelf definitions, phot
   }
 })
 
+test('SQLite imports and restores original timeline and bare IDs in the catalogue, shelves and artwork', async (t) => {
+  const ids = ['{0AF5CA4B-7D90-40FC-B93A-53E7A2CF93CC}', 'LXXSESB', 'CSGNT', 'OPENTEXTGRAPH']
+  const records = ids.map((id) => ({ ...book, id }))
+  const setup = { ...workspace, desk: ids, projects: [{ ...workspace.projects[0], ids }] }
+  const db = openLibrary(join(directory(t), 'folio.db'))
+  try {
+    const first = db.importLibrary(db.snapshot().revision, { ...library, records, arrivals: ids }, setup)
+    const second = db.savePhoto(first.revision, ids[0], 'image/png', png)
+    const third = db.saveStrips(second.revision, [{ ...strip, id: ids[1] }])
+    const backup = await db.backup(third.revision)
+    const changed = db.importLibrary(third.revision, library, workspace)
+    await db.restore(changed.revision, backup)
+    const restored = db.snapshot()
+    assert.deepEqual(restored.library.records, records)
+    assert.deepEqual(restored.library.arrivals, ids)
+    assert.deepEqual(restored.workspace.desk, ids)
+    assert.deepEqual(restored.workspace.projects[0].ids, ids)
+    assert.equal(restored.photos[0].id, ids[0])
+    assert.deepEqual(restored.strips, [{ ...strip, id: ids[1] }])
+  } finally {
+    db.close()
+  }
+})
+
 test('stale edits and restores are rejected even across two server connections or after a restart', async (t) => {
   const file = join(directory(t), 'folio.db')
   const a = openLibrary(file)
@@ -147,7 +171,7 @@ test('restore validates the full setup, keeps old language preferences, and roll
     await assert.rejects(db.restore(before.revision, new Blob(['invalid'])))
     assert.throws(() => db.saveStrips(before.revision, [{ ...strip, colours: 'invalid' }]), BackupError)
     assert.throws(() => db.savePhoto(before.revision, book.id, 'image/png', Buffer.from('bad')), BackupError)
-    assert.throws(() => db.saveWorkspace(before.revision, { ...workspace, desk: ['bad'] }), BackupError)
+    assert.throws(() => db.saveWorkspace(before.revision, { ...workspace, desk: ['bad id'] }), BackupError)
     assert.throws(
       () => db.importLibrary(before.revision, { ...library, records: [book, book] }, workspace),
       BackupError
@@ -251,7 +275,7 @@ const authorization = 'Basic ' + Buffer.from('folio:' + password).toString('base
 async function start(t, env = {}) {
   const config = configuration(env, directory(t))
   const db = openLibrary(':memory:')
-  const server = createFolioServer(config, db, 'Blank Folio', release.version)
+  const server = createFolioServer(config, db, 'Blank Folio', release.version, '/* cover worker */')
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(async () => {
@@ -271,7 +295,7 @@ async function start(t, env = {}) {
 
 test('password gates the application and the API, with no directory serving or cross-origin writes', async (t) => {
   const { request, api } = await start(t, { FOLIO_PASSWORD: password })
-  for (const path of ['/', '/api/state', '/api/backup', '/api/photos/' + 'a'.repeat(36)]) {
+  for (const path of ['/', '/folio-covers.js', '/api/state', '/api/backup', '/api/photos/' + 'a'.repeat(36)]) {
     const response = await request(path)
     assert.equal(response.status, 401)
     assert.match(response.headers.get('www-authenticate'), /Basic realm="Folio"/)
@@ -280,6 +304,9 @@ test('password gates the application and the API, with no directory serving or c
   assert.equal((await request('/', { headers: { authorization: 'Basic failed' } })).status, 401)
   const app = await request('/', { headers: { authorization } })
   assert.equal(await app.text(), 'Blank Folio')
+  const worker = await request('/folio-covers.js', { headers: { authorization } })
+  assert.match(worker.headers.get('content-type'), /^text\/javascript/)
+  assert.equal(await worker.text(), '/* cover worker */')
   assert.match(app.headers.get('content-security-policy'), /frame-ancestors 'none'/)
   for (const path of ['/data/folio.db', '/.env', '/server.js', '/Folio.html', '/package.json']) {
     assert.equal((await request(path, { headers: { authorization } })).status, 404)

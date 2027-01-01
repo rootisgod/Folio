@@ -16,6 +16,8 @@ Most readers only need a desktop browser. The website and offline HTML file both
 
 **Seeing skipped rows?** Expand the warning in **Review import** to see the row numbers and reasons. Folio uses the Logos title or an abbreviated title when the main title is blank. If you’re updating your library, check the **removed** count before you confirm. Use **Choose another file** to go back without changing your library.
 
+**Missing timelines or syntax resources?** In Folio 0.4.2 or later, choose **Import library** and select your original, unedited Logos XML again. Folio keeps IDs such as `LXXSESB`, `CSGNT`, `OPENTEXTGRAPH` and timeline IDs in braces. Adding `RES:` or `LLS:` yourself can break desktop links. If you previously rewrote the IDs, save a backup first. Folio treats rewritten IDs and originals as different resources, so check your Study Shelves afterwards.
+
 Already have a `.folio` file? Choose **Restore a backup** on the welcome screen. After importing, you can open **Settings → Explore sample library** in a separate tab.
 
 ### Choose your language and check your version
@@ -131,11 +133,17 @@ Folio checks every book, including books outside the current search or shelf. Bu
 
 Each lookup sends the book’s resource ID to Logos. Your XML stays on your computer. Importing, browsing, hovering, selecting books and exploring the sample library make no cover requests. Folio waits briefly before a lookup, remembers recent results and starts at most one new request every two seconds per tab.
 
+**Will a cover still be there next time?**
+
+- **On the website or Folio Server**, supported browsers can keep up to 16 recent Logos covers for seven days. Reopen Folio in the same browser to see those covers and their estimated spine colours again. **Settings → Clear recent covers** removes these previews. Browser storage limits and private browsing can shorten their lifetime.
+- **To keep a favourite on the website or in the offline HTML**, open the book and choose **Keep a cover → Choose cover file**. Select a front cover in JPEG, PNG or WebP format up to 8 MB. If you already see the image in Folio, you can first right-click it and choose **Save image as**. Folio keeps a small copy in this browser, even with online lookup off. Use **Saved cover → Remove saved cover** to remove it. The offline HTML needs this file step to remember a front cover.
+- Front covers stay on this device and are excluded from backups. Keep the original files. For spine colours that move with your backup, use **Refresh Spines**.
+
 **Use cover colours for unknown spines** is on by default. When a cover loads, Folio samples across it from top to bottom. This keeps the main colour bands and reduces streaks from borders, shadows and printed words. Lettering switches between light and dark to stay readable. Folio keeps built-in book and series designs, your series choices and your spine photos.
 
 To pick a single strip yourself, choose **Adjust colours**. Drag on the cover or use the arrow keys to preview a position. **Reset** previews the automatic estimate again. Choose **Apply colours** to update the shelf, **Cancel** to keep the previous estimate or **Restore illustrated spine** to go back to Folio’s artwork. Adjusting colours uses the same image and makes no extra requests.
 
-To choose book by book, turn the setting off in **Settings** and select **Use cover colours** under a loaded cover. Online estimates and manual adjustments last until you reload, change libraries or close the tab. Your settings are saved. Online lookups leave saved local spine colours intact, and backups exclude online covers and temporary estimates.
+To choose book by book, turn the setting off in **Settings** and select **Use cover colours** under a loaded cover. Manual adjustments last until you reload, change libraries or close the tab. Your settings are saved. Colours from **Refresh Spines** take priority over estimates from a front cover.
 
 If you only see **Cover from Logos** under a cover, you’re running an older version. Reload the website or download the latest ZIP. If you use the offline file, save a [full backup](#keep-your-library-safe) before replacing it.
 
@@ -201,9 +209,9 @@ Set the release number with `npm version <major.minor.patch> --no-git-tag-versio
 
 ### Host a blank browser copy
 
-Run `npm run pages` and serve just the contents of `output/pages/` over HTTPS. The website needs `index.html`, `rooms.png`, `shelf.png` and `Folio.zip` together. Their relative links also work under a project path. The build checks that both copies have empty libraries and stops if it finds an unexpected file in the publishing folder.
+Run `npm run pages` and serve just the contents of `output/pages/` over HTTPS. The website needs `index.html`, `folio-covers.js`, `rooms.png`, `shelf.png` and `Folio.zip` together. Their relative links also work under a project path. The build checks that both copies have empty libraries and stops if it finds an unexpected file in the publishing folder.
 
-This project publishes from the root of the [`gh-pages` branch](https://github.com/rootisgod/Folio/tree/gh-pages). To update the site, build from `main`, copy only those four files and the empty `.nojekyll` file to a checkout of `gh-pages`, then commit and push that branch. Pushing `main` alone leaves the live site unchanged. For a new deployment, follow [GitHub’s instructions for publishing from a branch](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+This project publishes from the root of the [`gh-pages` branch](https://github.com/rootisgod/Folio/tree/gh-pages). To update the site, build from `main`, copy only those five files and the empty `.nojekyll` file to a checkout of `gh-pages`, then commit and push that branch. Pushing `main` alone leaves the live site unchanged. For a new deployment, follow [GitHub’s instructions for publishing from a branch](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
 The hosting provider handles page and asset requests. Folio reads XML and backups locally. [GitHub Pages logs visitor IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). For an entirely local copy, extract the offline ZIP and open `Folio.html`.
 

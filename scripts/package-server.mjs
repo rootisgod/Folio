@@ -4,12 +4,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 // Only package this allowlist. The generated folder can contain an existing
 // data/ directory, .env, TLS keys and unrelated backups from an earlier run.
-export async function packageServer(html, version) {
+export async function packageServer(html, version, coverWorker) {
   const { outputFiles } = await build({
     entryPoints: ['server/index.js'],
     bundle: true,
     platform: 'node',
     target: 'node24',
+    define: { FOLIO_COVER_WORKER: JSON.stringify(coverWorker) },
     format: 'esm',
     write: false,
   })

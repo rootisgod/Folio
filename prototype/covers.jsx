@@ -8,7 +8,8 @@ import {
   useRef,
   useState,
 } from 'react'
-import { stripHeight } from './cover-sampler.js'
+import { sampleCover, stripHeight } from './cover-sampler.js'
+import { cachedCovers, clearCoverCache, coverKey, enableCoverCache } from './cover-cache.js'
 
 // Only the details panel asks for covers. Keep a small set of recent responses,
 // including misses, so returning from a related book needs no second request.
@@ -32,15 +33,17 @@ function loadImage(url) {
   })
 }
 
-function coverLookup() {
+function coverLookup(remember) {
   const recent = new Map()
   let pending = null
   let nextStart = 0
-  return (id, manual, show) => {
-    const key = id.toLowerCase().replace(':', '_')
+  function lookup(id, manual, show) {
+    const key = coverKey(id)
     let cancelled = false
     let timer
-    function start() {
+    async function start() {
+      if (cancelled) return
+      if (remember) await enableCoverCache()
       if (cancelled) return
       const cached = recent.get(key)
       if (cached) {
@@ -64,6 +67,8 @@ function coverLookup() {
       if (recent.size > 48) recent.delete(recent.keys().next().value)
       pending.then((image) => {
         pending = null
+        // A no-CORS response has no readable status. A failed decode is a miss.
+        if (!image && remember) clearCoverCache(key).catch(() => {})
         if (!cancelled) show(image)
       })
     }
@@ -74,15 +79,70 @@ function coverLookup() {
       clearTimeout(timer)
     }
   }
+
+  async function restore(books, files) {
+    const entries = await cachedCovers()
+    if (!entries.size) return new Map()
+    const strips = new Map()
+    const matches = []
+    for (const book of books) {
+      if (!/^LLS:/i.test(book.id) || files.has(book.id)) continue
+      const key = coverKey(book.id)
+      const url = entries.get(key)
+      if (!url) continue
+      // These URLs are random local handles. A miss cannot start a remote lookup.
+      if (!recent.has(key)) recent.set(key, loadImage(url))
+      matches.push({ id: book.id, key })
+    }
+    for (const { id, key } of matches) {
+      const image = await recent.get(key)
+      if (image) strips.set(id, sampleCover(image))
+      else {
+        recent.delete(key)
+        await clearCoverCache(key).catch(() => {})
+      }
+    }
+    return strips
+  }
+  return { lookup, restore }
 }
 
 export { sampleCover } from './cover-sampler.js'
 
 export const CoverStrips = createContext(new Map())
 
-export function useCoverSession(automatic, saved) {
-  const [lookup] = useState(coverLookup)
+export function useCoverSession({ automatic, online, saved, books, remember, files, saveFile }) {
+  const [covers, setCovers] = useState(() => coverLookup(remember))
+  const [restored, setRestored] = useState(new Map())
   const [choices, setChoices] = useState(new Map())
+  useEffect(() => {
+    if (!remember || !online || !books.length) return
+    let active = true
+    covers
+      .restore(books, files)
+      .then((strips) => {
+        if (active) setRestored(strips)
+      })
+      .catch(() => {}) // A disabled cache cannot prevent the library from opening.
+    return () => {
+      active = false
+    }
+  }, [covers, books, remember, online, files])
+  async function clearCache() {
+    await clearCoverCache()
+    setCovers(coverLookup(remember))
+    setRestored(new Map())
+    setChoices((old) => new Map([...old].filter(([, choice]) => choice.manual)))
+  }
+  async function changeFile(id, file) {
+    await saveFile(id, file)
+    setChoices((old) => {
+      if (old.get(id)?.manual || !old.has(id)) return old
+      const next = new Map(old)
+      next.delete(id)
+      return next
+    })
+  }
   const update = useCallback(
     (id, strip, manual = true) => {
       setChoices((previous) => {
@@ -99,31 +159,58 @@ export function useCoverSession(automatic, saved) {
   )
   const strips = useMemo(() => {
     const visible = new Map(saved)
+    if (automatic) {
+      if (online) {
+        for (const [id, strip] of restored) if (strip && !saved.has(id)) visible.set(id, strip)
+      }
+      for (const [id, file] of files) if (!saved.has(id)) visible.set(id, file)
+    }
     for (const [id, choice] of choices) {
       if (choice.manual && !choice.strip) visible.delete(id)
       else if (choice.manual || (automatic && !saved.has(id) && choice.strip)) visible.set(id, choice.strip)
     }
     return visible
-  }, [choices, automatic, saved])
+  }, [choices, automatic, online, saved, restored, files])
   return {
-    lookup,
+    lookup: covers.lookup,
+    clearCache: remember ? clearCache : null,
+    files,
+    changeFile: saveFile ? changeFile : null,
     strips,
     update,
     saved,
-    hasChoice: (id) => choices.has(id) || saved.has(id),
+    hasChoice: (id) => choices.has(id) || saved.has(id) || files.has(id) || (online && restored.has(id)),
     manual: (id) => choices.get(id)?.manual,
-    reset: () => setChoices(new Map()),
+    reset() {
+      setChoices(new Map())
+      setRestored(new Map())
+    },
   }
 }
 
-export function useBookCover(id, lookup, enabled) {
+export function useBookCover(id, lookup, enabled, file) {
   const [manual, setManual] = useState(false)
-  const [image, setImage] = useState()
+  const [result, setResult] = useState()
   const available = /^LLS:[\w.:-]+$/i.test(id)
-  const requested = available && (enabled || manual)
+  const requested = !!file || (available && (enabled || manual))
+  const source = file || id
+  // Never sample the previous image while replacing or removing a local file.
+  const image = requested && result?.source === source ? result.image : undefined
   useEffect(() => {
-    if (requested) return lookup(id, manual, setImage)
-  }, [requested, id, manual, lookup])
+    const show = (image) => setResult({ source, image })
+    if (file) {
+      const url = URL.createObjectURL(file)
+      let active = true
+      loadImage(url).then((image) => {
+        if (active) show(image)
+      })
+      return () => {
+        active = false
+        URL.revokeObjectURL(url)
+      }
+    }
+    if (requested) return lookup(id, manual, show)
+  }, [requested, id, manual, lookup, file, source])
   return { available, requested, image, request: () => setManual(true) }
 }
 

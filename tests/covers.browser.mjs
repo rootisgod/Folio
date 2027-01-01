@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { readBackup } from '../prototype/backup.js'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright-core'
 import { findBrowser } from '../scripts/browser.mjs'
@@ -122,6 +124,12 @@ test('inspecting a book reuses its cover for an unknown spine by default', async
   assert.equal(await page.locator('.preview .cover-strip').count(), 1)
   assert.equal(await page.locator('.preview .cover-strip').getAttribute('width'), '1')
   assert.equal(await page.locator('.preview .cover img').count(), 1)
+  // The browser offers Save Image As only when the image receives the click.
+  const preview = page.locator('.preview .cover img')
+  assert.ok(await preview.evaluate((img) => {
+    const { x, y, width, height } = img.getBoundingClientRect()
+    return document.elementFromPoint(x + width / 2, y + height / 2) === img
+  }))
   assert.equal(await spine(page, 'SECOND').locator('.cover-strip').count(), 0)
   await button(page, 'Close').click()
   await button(page, 'Overview').click()
@@ -161,14 +169,67 @@ test('turning lookup off at import persists and a one-off cover can colour just 
   assert.equal(requests.length, 1)
 })
 
+test('an offline front cover file survives reload, respects protected spines and can be removed', async (t) => {
+  const { page, requests, png } = await prepare(t)
+  await page.getByLabel('Look up cover images').uncheck()
+  await start(page)
+  const cover = { name: 'Front.png', mimeType: 'image/png', buffer: png }
+  const picker = page.locator('.cover-file input')
+  const preview = page.locator('.preview .cover img')
+  const openFile = () => page.locator('.cover-file summary').click()
+  await spine(page, 'FIRST').click()
+  await openFile()
+  await picker.setInputFiles({ ...cover, buffer: Buffer.from('not an image') })
+  await page.locator('.cover-file [role="alert"]').waitFor()
+  await picker.setInputFiles(cover)
+  await preview.waitFor()
+  assert.match(await preview.getAttribute('src'), /^blob:/)
+  await spine(page, 'FIRST').locator('.cover-strip').waitFor()
+  await button(page, 'Close').click()
+  await spine(page, 'TNTC1').click()
+  await openFile()
+  await picker.setInputFiles(cover)
+  await preview.waitFor()
+  assert.equal(await page.locator('.preview .cover-strip').count(), 0)
+  await button(page, 'Close').click()
+  await button(page, 'Settings').click()
+  const download = page.waitForEvent('download')
+  await button(page, 'Save full backup').click()
+  const backup = await readBackup(new Blob([await readFile(await (await download).path())]))
+  assert.deepEqual(backup.artwork, [])
+  assert.deepEqual(backup.strips, [])
+  await page.reload()
+  await spine(page, 'FIRST').locator('.cover-strip').waitFor()
+  assert.equal(await spine(page, 'TNTC1').locator('.cover-strip').count(), 0)
+  await spine(page, 'FIRST').click()
+  await preview.waitFor()
+  assert.equal(await preview.evaluate((img) => img.naturalWidth), 80)
+  await openFile()
+  await button(page, 'Remove saved cover').click()
+  await button(page, 'Look up cover on Logos').waitFor()
+  assert.equal(await preview.count(), 0)
+  assert.equal(await spine(page, 'FIRST').locator('.cover-strip').count(), 0)
+  await page.reload()
+  await spine(page, 'FIRST').click()
+  await button(page, 'Look up cover on Logos').waitFor()
+  assert.equal(await page.locator('.cover-strip').count(), 0)
+  assert.deepEqual(requests, [])
+})
+
 test('turning automatic spine colours off survives reload and keeps the per-book option', async (t) => {
   const { page, requests } = await prepare(t)
   await start(page)
   await button(page, 'Settings').click()
-  await page.getByLabel('Use cover colours for unknown spines').uncheck()
+  const automatic = page.getByLabel('Use cover colours for unknown spines')
+  await automatic.uncheck()
   await button(page, 'Done').click()
   await page.reload()
+  await button(page, 'Settings').click()
+  assert.equal(await automatic.isChecked(), false)
+  assert.equal(await page.getByLabel('Look up cover images').isChecked(), true)
+  await button(page, 'Done').click()
   await spine(page, 'FIRST').click()
+  await page.locator('.preview .cover img').waitFor()
   await button(page, 'Use cover colours').waitFor()
   assert.equal(await page.locator('.cover-strip').count(), 0)
   await button(page, 'Use cover colours').click()

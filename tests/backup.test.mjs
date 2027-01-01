@@ -65,17 +65,32 @@ test('one file carries the catalogue, Study Shelves, missing references, Working
   assert.ok(Number.isFinite(Date.parse(restored.savedAt)))
 })
 
-test('syntax graph IDs survive full and shelves-only backups without accepting arbitrary bare IDs', async () => {
-  const ids = ['CSGNT', 'CSGNTSBL', 'afsyntaxgraphs', 'LexhamSGNTGraph', 'LEXHAMSGNTGRAPHSBL']
+test('timeline and bare resource IDs survive full backups, dates, artwork and shelf merges verbatim', async () => {
+  const ids = [
+    '{0AF5CA4B-7D90-40FC-B93A-53E7A2CF93CC}',
+    'LXXSESB', 'CSGNT', 'OPENTEXTGRAPH', 'CSGNTSBL', 'afsyntaxgraphs', 'LexhamSGNTGraph',
+    'LEXHAMSGNTGRAPHSBL', 'another.code_1-2', 'LLS:1.0.710', 'DB:SYNTAX-CSGNTSBL',
+  ]
   const records = ids.map((id) => ({ ...library.records[0], id, lastUpdated: '2026' }))
   const shelves = { ...workspace, desk: ids, projects: [{ ...workspace.projects[0], ids }] }
-  const setup = await readBackup(await createBackup({ ...library, records }, shelves, []))
-  assert.deepEqual(setup.library.records, records)
+  const data = { ...library, records, arrivals: ids }
+  const photos = [{ id: ids[0], file: new Blob([png], { type: 'image/png' }) }]
+  const strips = [{ id: 'LXXSESB', digest: Buffer.alloc(32).toString('base64'), colours: 'A'.repeat(432) }]
+  const setup = await readBackup(await createBackup(data, shelves, photos, strips))
+  assert.deepEqual(setup.library, data)
   assert.deepEqual(setup.workspace, shelves)
+  assert.equal(setup.artwork[0].id, ids[0])
+  assert.deepEqual(setup.strips, strips)
   const merged = await previewRooms(createRoomsBackup(shelves), { projects: [], desk: [] })
   assert.deepEqual(merged.projects[0].ids, ids)
   assert.deepEqual(merged.desk, ids)
-  for (const id of ['unknown', 'constructor', 'CSGNTSBL.lbxclv', 'afsyntaxgraphs/other']) {
+})
+
+test('invalid resource IDs still fail validation in saved shelves', async () => {
+  for (const id of [
+    '', 'not an id', 'LLS:', ':invalid', 'A<B', 'A>B', 'A;B', 'A"B', "A'B", 'A/B', 'A?x', 'A#ref',
+    'constructor', '__proto__', 'toString', '..', '{}', '{broken', 'CSGNTSBL.lbxclv', 'afsyntaxgraphs/other',
+  ]) {
     await assert.rejects(createBackup(library, { ...workspace, desk: [id] }, []))
   }
 })
